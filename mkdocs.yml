@@ -1,0 +1,146 @@
+site_name: Data Structure Playbook
+site_description: From fundamentals to advanced — data structures, algorithms, complexity analysis and FAANG-grade interview preparation in modern Java.
+site_author: Data Structure Playbook
+repo_name: khiruashish/data-structure-playbook
+repo_url: https://github.com/khiruashish/data-structure-playbook
+edit_uri: edit/main/docs/
+copyright: Built for engineers who want to think in data structures.
+
+theme:
+  name: material
+  custom_dir: overrides
+  language: en
+  font:
+    text: Inter
+    code: JetBrains Mono
+  icon:
+    logo: material/cube-outline
+    repo: fontawesome/brands/github
+  favicon: assets/favicon.svg
+  palette:
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+  features:
+    - navigation.instant
+    - navigation.instant.progress
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+    - content.tooltips
+
+extra_css:
+  - stylesheets/3d.css
+extra_javascript:
+  - javascripts/3d.js
+
+plugins:
+  - search
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.betterem
+  - pymdownx.caret
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.smartsymbols
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+nav:
+  - Home: index.md
+  - Master Prompt: master-prompt.md
+  - Roadmap: roadmap.md
+  - Fundamentals:
+      - fundamentals/index.md
+      - Big-O, Time & Space Complexity: fundamentals/complexity.md
+      - Modern Java for DSA: fundamentals/modern-java.md
+      - Recursion & the Call Stack: fundamentals/recursion.md
+      - Bit Manipulation: fundamentals/bit-manipulation.md
+  - Data Structures:
+      - data-structures/index.md
+      - Arrays & Strings: data-structures/arrays-strings.md
+      - Linked Lists: data-structures/linked-list.md
+      - Stacks & Queues: data-structures/stacks-queues.md
+      - Hashing: data-structures/hashing.md
+      - Trees & Binary Trees: data-structures/trees.md
+      - Binary Search Trees & Balanced Trees: data-structures/bst.md
+      - Heaps & Priority Queues: data-structures/heaps.md
+      - Tries: data-structures/tries.md
+      - Graphs: data-structures/graphs.md
+      - Union-Find (DSU): data-structures/union-find.md
+      - Segment Tree & Fenwick Tree: data-structures/segment-fenwick.md
+      - Advanced Structures: data-structures/advanced.md
+  - Algorithms:
+      - algorithms/index.md
+      - Sorting: algorithms/sorting.md
+      - Searching & Binary Search: algorithms/searching.md
+      - Two Pointers & Sliding Window: algorithms/two-pointers-sliding-window.md
+      - Graph Algorithms: algorithms/graph-algorithms.md
+      - Dynamic Programming: algorithms/dynamic-programming.md
+      - Greedy: algorithms/greedy.md
+      - Backtracking: algorithms/backtracking.md
+      - String Algorithms: algorithms/string-algorithms.md
+  - Interview Prep:
+      - interview/index.md
+      - The 20 Coding Patterns: interview/patterns.md
+      - Amazon: interview/amazon.md
+      - Google: interview/google.md
+      - Microsoft: interview/microsoft.md
+      - Meta, Apple, Netflix & Others: interview/other-product.md
+      - Service-Based Companies: interview/service-based.md
+      - Interview Framework: interview/framework.md
+  - Cheat Sheet: cheatsheet.md
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/khiruashish/data-structure-playbook
