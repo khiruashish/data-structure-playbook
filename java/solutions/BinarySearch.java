@@ -1,0 +1,100 @@
+import java.util.Arrays;
+
+/**
+ * Interview solutions: binary search. Run (Java 21+):  java BinarySearch.java
+ */
+public class BinarySearch {
+
+    // --8<-- [start:searchRotated]
+    // LC 33 Search in Rotated Sorted Array: one half of [lo, hi] is always sorted;
+    // check whether the target lies inside that sorted half, else go to the other half. O(log n).
+    static int search(int[] a, int target) {
+        int lo = 0, hi = a.length - 1;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] == target) return mid;
+            if (a[lo] <= a[mid]) {                                       // left half is sorted
+                if (a[lo] <= target && target < a[mid]) hi = mid - 1;
+                else lo = mid + 1;
+            } else {                                                     // right half is sorted
+                if (a[mid] < target && target <= a[hi]) lo = mid + 1;
+                else hi = mid - 1;
+            }
+        }
+        return -1;
+    }
+    // --8<-- [end:searchRotated]
+
+    // --8<-- [start:minEatingSpeed]
+    // LC 875 Koko Eating Bananas: binary search on the ANSWER (speed k).
+    // "Can finish within h hours at speed k" is monotonic in k, so find the first k that works.
+    // O(n log maxPile) time.
+    static int minEatingSpeed(int[] piles, int h) {
+        int lo = 1, hi = Arrays.stream(piles).max().orElse(1);
+        while (lo < hi) {
+            int k = lo + (hi - lo) / 2;
+            long hours = 0;
+            for (int p : piles) hours += (p + k - 1) / k;                // ceil(p / k)
+            if (hours <= h) hi = k;                                      // k works: try slower
+            else lo = k + 1;                                             // too slow
+        }
+        return lo;
+    }
+    // --8<-- [end:minEatingSpeed]
+
+    // --8<-- [start:splitArray]
+    // LC 410 Split Array Largest Sum: binary search on the largest allowed subarray sum.
+    // Greedy check: how many pieces do we need if no piece may exceed `cap`? O(n log sum).
+    static int splitArray(int[] nums, int k) {
+        long lo = Arrays.stream(nums).max().orElse(0), hi = Arrays.stream(nums).asLongStream().sum();
+        while (lo < hi) {
+            long cap = lo + (hi - lo) / 2;
+            int pieces = 1;
+            long cur = 0;
+            for (int x : nums) {
+                if (cur + x > cap) { pieces++; cur = 0; }               // start a new piece
+                cur += x;
+            }
+            if (pieces <= k) hi = cap;                                   // feasible: try a smaller cap
+            else lo = cap + 1;
+        }
+        return (int) lo;
+    }
+    // --8<-- [end:splitArray]
+
+    public static void main(String[] args) {
+        check("LC 33   search([4,5,6,7,0,1,2], 0)", search(new int[]{4, 5, 6, 7, 0, 1, 2}, 0), 4);
+        check("LC 33   search([4,5,6,7,0,1,2], 3)", search(new int[]{4, 5, 6, 7, 0, 1, 2}, 3), -1);
+        check("LC 33   search([1], 1)", search(new int[]{1}, 1), 0);
+        check("LC 33   search([3,1], 1)", search(new int[]{3, 1}, 1), 1);
+
+        check("LC 875  minEatingSpeed([3,6,7,11], 8)", minEatingSpeed(new int[]{3, 6, 7, 11}, 8), 4);
+        check("LC 875  minEatingSpeed([30,11,23,4,20], 5)", minEatingSpeed(new int[]{30, 11, 23, 4, 20}, 5), 30);
+        check("LC 875  minEatingSpeed([30,11,23,4,20], 6)", minEatingSpeed(new int[]{30, 11, 23, 4, 20}, 6), 23);
+
+        check("LC 410  splitArray([7,2,5,10,8], 2)", splitArray(new int[]{7, 2, 5, 10, 8}, 2), 18);
+        check("LC 410  splitArray([1,2,3,4,5], 2)", splitArray(new int[]{1, 2, 3, 4, 5}, 2), 9);
+        done();
+    }
+
+    // ------------------------------------------------------------------ tiny test harness
+    static int failed = 0;
+
+    static void check(String label, Object got, Object want) {
+        String g = show(got), w = show(want);
+        boolean ok = g.equals(w);
+        if (!ok) failed++;
+        System.out.printf("%s  %s -> %s%s%n", ok ? "PASS" : "FAIL", label, g, ok ? "" : "   (expected " + w + ")");
+    }
+
+    static String show(Object o) {
+        if (o instanceof int[] a) return Arrays.toString(a);
+        if (o instanceof Object[] a) return Arrays.deepToString(a);
+        return String.valueOf(o);
+    }
+
+    static void done() {
+        System.out.println(failed == 0 ? "All tests passed." : failed + " test(s) FAILED");
+        if (failed > 0) System.exit(1);
+    }
+}

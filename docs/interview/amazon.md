@@ -19,72 +19,72 @@
 ### Arrays, strings & hashing
 | # | Problem | Level |
 |---|---|---|
-| 1 | Two Sum | <span class="e">Easy</span> |
-| 121 | Best Time to Buy and Sell Stock | <span class="e">Easy</span> |
+| 1 | [Two Sum](solutions/arrays-hashing.md#lc-1) | <span class="e">Easy</span> |
+| 121 | [Best Time to Buy and Sell Stock](solutions/intervals-greedy.md#lc-121) | <span class="e">Easy</span> |
 | 937 | Reorder Data in Log Files | <span class="m">Medium</span> |
 | 819 | Most Common Word | <span class="e">Easy</span> |
-| 238 | Product of Array Except Self | <span class="m">Medium</span> |
-| 49 | Group Anagrams | <span class="m">Medium</span> |
-| 3 | Longest Substring Without Repeating Characters | <span class="m">Medium</span> |
-| 5 | Longest Palindromic Substring | <span class="m">Medium</span> |
+| 238 | [Product of Array Except Self](solutions/arrays-hashing.md#lc-238) | <span class="m">Medium</span> |
+| 49 | [Group Anagrams](solutions/arrays-hashing.md#lc-49) | <span class="m">Medium</span> |
+| 3 | [Longest Substring Without Repeating Characters](solutions/two-pointers-window.md#lc-3) | <span class="m">Medium</span> |
+| 5 | [Longest Palindromic Substring](solutions/strings.md#lc-5) | <span class="m">Medium</span> |
 | 11 | Container With Most Water | <span class="m">Medium</span> |
-| 15 | 3Sum | <span class="m">Medium</span> |
-| 56 | Merge Intervals | <span class="m">Medium</span> |
+| 15 | [3Sum](solutions/two-pointers-window.md#lc-15) | <span class="m">Medium</span> |
+| 56 | [Merge Intervals](solutions/intervals-greedy.md#lc-56) | <span class="m">Medium</span> |
 | 763 | Partition Labels | <span class="m">Medium</span> |
-| 560 | Subarray Sum Equals K | <span class="m">Medium</span> |
-| 76 | Minimum Window Substring | <span class="h">Hard</span> |
-| 42 | Trapping Rain Water | <span class="h">Hard</span> |
-| 41 | First Missing Positive | <span class="h">Hard</span> |
+| 560 | [Subarray Sum Equals K](solutions/arrays-hashing.md#lc-560) | <span class="m">Medium</span> |
+| 76 | [Minimum Window Substring](solutions/two-pointers-window.md#lc-76) | <span class="h">Hard</span> |
+| 42 | [Trapping Rain Water](solutions/two-pointers-window.md#lc-42) | <span class="h">Hard</span> |
+| 41 | [First Missing Positive](solutions/arrays-hashing.md#lc-41) | <span class="h">Hard</span> |
 
 ### Linked lists, stacks, heaps
 | # | Problem | Level |
 |---|---|---|
-| 21 | Merge Two Sorted Lists | <span class="e">Easy</span> |
-| 2 | Add Two Numbers | <span class="m">Medium</span> |
-| 138 | Copy List with Random Pointer | <span class="m">Medium</span> |
-| 146 | **LRU Cache** | <span class="m">Medium</span> |
-| 20 | Valid Parentheses | <span class="e">Easy</span> |
-| 155 | Min Stack | <span class="m">Medium</span> |
-| 739 | Daily Temperatures | <span class="m">Medium</span> |
-| 973 | K Closest Points to Origin | <span class="m">Medium</span> |
-| 347 | Top K Frequent Elements | <span class="m">Medium</span> |
+| 21 | [Merge Two Sorted Lists](solutions/linked-lists.md#lc-21) | <span class="e">Easy</span> |
+| 2 | [Add Two Numbers](solutions/linked-lists.md#lc-2) | <span class="m">Medium</span> |
+| 138 | [Copy List with Random Pointer](solutions/linked-lists.md#lc-138) | <span class="m">Medium</span> |
+| 146 | [**LRU Cache**](solutions/design.md#lc-146) | <span class="m">Medium</span> |
+| 20 | [Valid Parentheses](solutions/stacks.md#lc-20) | <span class="e">Easy</span> |
+| 155 | [Min Stack](solutions/stacks.md#lc-155) | <span class="m">Medium</span> |
+| 739 | [Daily Temperatures](solutions/stacks.md#lc-739) | <span class="m">Medium</span> |
+| 973 | [K Closest Points to Origin](solutions/heaps.md#lc-973) | <span class="m">Medium</span> |
+| 347 | [Top K Frequent Elements](solutions/heaps.md#lc-347) | <span class="m">Medium</span> |
 | 692 | Top K Frequent Words | <span class="m">Medium</span> |
 | 1167 | Minimum Cost to Connect Sticks | <span class="m">Medium</span> |
-| 23 | Merge k Sorted Lists | <span class="h">Hard</span> |
-| 295 | Find Median from Data Stream | <span class="h">Hard</span> |
-| 25 | Reverse Nodes in k-Group | <span class="h">Hard</span> |
+| 23 | [Merge k Sorted Lists](solutions/linked-lists.md#lc-23) | <span class="h">Hard</span> |
+| 295 | [Find Median from Data Stream](solutions/heaps.md#lc-295) | <span class="h">Hard</span> |
+| 25 | [Reverse Nodes in k-Group](solutions/linked-lists.md#lc-25) | <span class="h">Hard</span> |
 
 ### Trees & graphs
 | # | Problem | Level |
 |---|---|---|
-| 200 | **Number of Islands** (very frequent) | <span class="m">Medium</span> |
-| 994 | Rotting Oranges | <span class="m">Medium</span> |
+| 200 | [**Number of Islands** (very frequent)](solutions/graphs.md#lc-200) | <span class="m">Medium</span> |
+| 994 | [Rotting Oranges](solutions/graphs.md#lc-994) | <span class="m">Medium</span> |
 | 207 / 210 | Course Schedule I / II | <span class="m">Medium</span> |
 | 102 / 103 | Level Order / Zigzag Traversal | <span class="m">Medium</span> |
-| 236 | Lowest Common Ancestor | <span class="m">Medium</span> |
-| 98 | Validate BST | <span class="m">Medium</span> |
-| 199 | Binary Tree Right Side View | <span class="m">Medium</span> |
+| 236 | [Lowest Common Ancestor](solutions/trees.md#lc-236) | <span class="m">Medium</span> |
+| 98 | [Validate BST](solutions/trees.md#lc-98) | <span class="m">Medium</span> |
+| 199 | [Binary Tree Right Side View](solutions/trees.md#lc-199) | <span class="m">Medium</span> |
 | 863 | All Nodes Distance K | <span class="m">Medium</span> |
-| 1192 | Critical Connections in a Network | <span class="h">Hard</span> |
+| 1192 | [Critical Connections in a Network](solutions/graphs.md#lc-1192) | <span class="h">Hard</span> |
 | 127 | Word Ladder | <span class="h">Hard</span> |
-| 297 | Serialize and Deserialize Binary Tree | <span class="h">Hard</span> |
-| 124 | Binary Tree Maximum Path Sum | <span class="h">Hard</span> |
-| 212 | Word Search II | <span class="h">Hard</span> |
+| 297 | [Serialize and Deserialize Binary Tree](solutions/trees.md#lc-297) | <span class="h">Hard</span> |
+| 124 | [Binary Tree Maximum Path Sum](solutions/trees.md#lc-124) | <span class="h">Hard</span> |
+| 212 | [Word Search II](solutions/backtracking.md#lc-212) | <span class="h">Hard</span> |
 | 1268 | Search Suggestions System | <span class="m">Medium</span> |
 
 ### DP, greedy, backtracking
 | # | Problem | Level |
 |---|---|---|
-| 70 | Climbing Stairs | <span class="e">Easy</span> |
-| 322 | Coin Change | <span class="m">Medium</span> |
-| 139 | Word Break | <span class="m">Medium</span> |
-| 300 | Longest Increasing Subsequence | <span class="m">Medium</span> |
-| 1143 | Longest Common Subsequence | <span class="m">Medium</span> |
+| 70 | [Climbing Stairs](solutions/dynamic-programming.md#lc-70) | <span class="e">Easy</span> |
+| 322 | [Coin Change](solutions/dynamic-programming.md#lc-322) | <span class="m">Medium</span> |
+| 139 | [Word Break](solutions/dynamic-programming.md#lc-139) | <span class="m">Medium</span> |
+| 300 | [Longest Increasing Subsequence](solutions/dynamic-programming.md#lc-300) | <span class="m">Medium</span> |
+| 1143 | [Longest Common Subsequence](solutions/dynamic-programming.md#lc-1143) | <span class="m">Medium</span> |
 | 221 | Maximal Square | <span class="m">Medium</span> |
-| 55 | Jump Game | <span class="m">Medium</span> |
-| 79 | Word Search | <span class="m">Medium</span> |
-| 17 | Letter Combinations of a Phone Number | <span class="m">Medium</span> |
-| 22 | Generate Parentheses | <span class="m">Medium</span> |
+| 55 | [Jump Game](solutions/intervals-greedy.md#lc-55) | <span class="m">Medium</span> |
+| 79 | [Word Search](solutions/backtracking.md#lc-79) | <span class="m">Medium</span> |
+| 17 | [Letter Combinations of a Phone Number](solutions/backtracking.md#lc-17) | <span class="m">Medium</span> |
+| 22 | [Generate Parentheses](solutions/backtracking.md#lc-22) | <span class="m">Medium</span> |
 | 1335 | Minimum Difficulty of a Job Schedule | <span class="h">Hard</span> |
 | 472 | Concatenated Words | <span class="h">Hard</span> |
 

@@ -1,0 +1,10 @@
+PASS  LC 33   search([4,5,6,7,0,1,2], 0) -> 4
+PASS  LC 33   search([4,5,6,7,0,1,2], 3) -> -1
+PASS  LC 33   search([1], 1) -> 0
+PASS  LC 33   search([3,1], 1) -> 1
+PASS  LC 875  minEatingSpeed([3,6,7,11], 8) -> 4
+PASS  LC 875  minEatingSpeed([30,11,23,4,20], 5) -> 30
+PASS  LC 875  minEatingSpeed([30,11,23,4,20], 6) -> 23
+PASS  LC 410  splitArray([7,2,5,10,8], 2) -> 18
+PASS  LC 410  splitArray([1,2,3,4,5], 2) -> 9
+All tests passed.

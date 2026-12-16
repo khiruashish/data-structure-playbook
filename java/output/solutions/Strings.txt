@@ -1,0 +1,12 @@
+PASS  LC 5    longestPalindrome("babad") -> bab
+PASS  LC 5    longestPalindrome("cbbd") -> bb
+PASS  LC 5    longestPalindrome("forgeeksskeegfor") -> geeksskeeg
+PASS  LC 8    myAtoi("   -42") -> -42
+PASS  LC 8    myAtoi("4193 with words") -> 4193
+PASS  LC 8    myAtoi("-91283472332") -> -2147483648
+PASS  LC 8    myAtoi("2147483648") -> 2147483647
+PASS  LC 8    myAtoi("words 987") -> 0
+PASS  LC 68   fullJustify([This,is,an,example,of,text,justification.], 16) -> [This    is    an, example  of text, justification.  ]
+PASS  LC 443  compress("aabbccc") -> 6 a2b2c3
+PASS  LC 443  compress("abbbbbbbbbbbb") -> 4 ab12
+All tests passed.

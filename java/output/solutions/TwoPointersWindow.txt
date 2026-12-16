@@ -1,0 +1,11 @@
+PASS  LC 15   threeSum([-1,0,1,2,-1,-4]) -> [[-1, -1, 2], [-1, 0, 1]]
+PASS  LC 15   threeSum([0,0,0,0]) -> [[0, 0, 0]]
+PASS  LC 15   threeSum([0,1,1]) -> []
+PASS  LC 42   trap([0,1,0,2,1,0,1,3,2,1,2,1]) -> 6
+PASS  LC 42   trap([4,2,0,3,2,5]) -> 9
+PASS  LC 3    lengthOfLongestSubstring("abcabcbb") -> 3
+PASS  LC 3    lengthOfLongestSubstring("bbbbb") -> 1
+PASS  LC 3    lengthOfLongestSubstring("abba") -> 2
+PASS  LC 76   minWindow("ADOBECODEBANC", "ABC") -> BANC
+PASS  LC 76   minWindow("a", "aa") -> 
+All tests passed.

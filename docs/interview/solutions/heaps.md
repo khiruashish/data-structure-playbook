@@ -1,0 +1,138 @@
+# :material-pyramid: Heaps & Top-K: Solved Interview Questions
+
+Reach for a heap when you need **the best few** of something, or **the current extreme** as data streams in. The key trick for top-k: keep a heap of size k holding the *opposite* extreme, so the item you evict is the one that can never be in the answer.
+
+!!! tip "How to use each answer in an interview"
+    1. **Restate and clarify** the input size, duplicates, negatives and empty input.
+    2. **Say the brute force** and its complexity. It shows you can always get *something* working.
+    3. **Name the key insight**: that one sentence is what the interviewer is listening for.
+    4. **Code it**, talking through each step.
+    5. **Test it** on the sample, then on the edge cases listed, and state the time and space complexity.
+
+| # | Problem | Level | Pattern | Time | Asked at |
+|---|---|---|---|---|---|
+| 215 | [Kth Largest Element in an Array](#lc-215) | <span class="m">Medium</span> | Min-heap of size k (or quickselect) | O(n log k) | Meta |
+| 347 | [Top K Frequent Elements](#lc-347) | <span class="m">Medium</span> | Count + bucket sort | O(n) | Amazon |
+| 295 | [Find Median from Data Stream](#lc-295) | <span class="h">Hard</span> | Two heaps | add O(log n), median O(1) | Amazon, Google, Adobe / Salesforce / Oracle |
+| 973 | [K Closest Points to Origin](#lc-973) | <span class="m">Medium</span> | Max-heap of size k | O(n log k) | Amazon, Meta |
+
+## 215. Kth Largest Element in an Array {#lc-215}
+
+<span class="m">Medium</span> · **Pattern:** Min-heap of size k (or quickselect) · **Asked at:** Meta
+
+**Problem.** Return the k-th largest element.
+
+**Brute force.** Sort descending and index: O(n log n).
+
+**Key insight.** A min-heap holding the k largest values seen so far has the k-th largest at its top. Anything smaller than the top can never be in the answer.
+
+**Approach.**
+
+1. Push each number.
+2. If the size exceeds k, poll (this removes the smallest).
+3. Return `peek()`.
+
+```java
+--8<-- "java/solutions/Heaps.java:findKthLargest"
+```
+
+**Complexity.** Time **O(n log k)** · Space **O(k)**
+
+**Edge cases & follow-ups.**
+
+- Quickselect: O(n) average, O(n²) worst case (randomise the pivot). The playbook's Sorting page has it.
+- Duplicates count separately: `[3,3,3]`, k = 2 → 3.
+
+## 347. Top K Frequent Elements {#lc-347}
+
+<span class="m">Medium</span> · **Pattern:** Count + bucket sort · **Asked at:** Amazon
+
+**Problem.** Return the k most frequent values.
+
+**Brute force.** Count, then sort the entries by frequency: O(n log n). A size-k heap gives O(n log k).
+
+**Key insight.** A frequency is at most n, so use buckets indexed by frequency. Walk them from high to low. That's linear.
+
+**Approach.**
+
+1. Count with a HashMap.
+2. `buckets[f]` = the values with frequency f.
+3. Collect from `f = n` down to 1 until you have k values.
+
+```java
+--8<-- "java/solutions/Heaps.java:topKFrequent"
+```
+
+**Complexity.** Time **O(n)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- Ties: any order is accepted (clarify this).
+- Top K Frequent **Words** (LC 692) needs ties broken alphabetically: use a heap with a two-key comparator.
+
+## 295. Find Median from Data Stream {#lc-295}
+
+<span class="h">Hard</span> · **Pattern:** Two heaps · **Asked at:** Amazon, Google, Adobe / Salesforce / Oracle
+
+**Problem.** Support `addNum` and `findMedian` over a growing stream.
+
+**Brute force.** Keep a sorted list with insertion: O(n) per add.
+
+**Key insight.** Split the numbers into a **max-heap of the smaller half** and a **min-heap of the larger half**, with sizes equal or the lower half one bigger. The median is then at one or both tops.
+
+**Approach.**
+
+1. Add to `low`, then move `low`'s max to `high`. This keeps the halves ordered.
+2. If `high` is now bigger, move its min back to `low`.
+3. Median = `low.peek()` (odd count) or the average of both tops.
+
+```java
+--8<-- "java/solutions/Heaps.java:medianFinder"
+```
+
+**Complexity.** Time **add O(log n), median O(1)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- Use `(a + (double) b) / 2` to avoid integer overflow and integer division.
+- If all numbers are in 0..100: use a counting array instead.
+- Sliding-window median (LC 480) adds lazy deletion.
+
+## 973. K Closest Points to Origin {#lc-973}
+
+<span class="m">Medium</span> · **Pattern:** Max-heap of size k · **Asked at:** Amazon, Meta
+
+**Problem.** Return the k points closest to (0, 0).
+
+**Brute force.** Sort all points by distance: O(n log n).
+
+**Key insight.** This is the mirror of LC 215: keep a **max**-heap of size k, so the farthest of the current candidates gets evicted. Compare squared distances; no `sqrt` is needed.
+
+**Approach.**
+
+1. Push each point; if the size exceeds k, poll the farthest.
+2. The heap holds the answer.
+
+```java
+--8<-- "java/solutions/Heaps.java:kClosest"
+```
+
+**Complexity.** Time **O(n log k)** · Space **O(k)**
+
+**Edge cases & follow-ups.**
+
+- Compute `x*x + y*y` in `long` when coordinates can be large.
+- Quickselect gives O(n) on average.
+- Output order doesn't matter unless the interviewer says otherwise.
+
+## Run every solution on this page
+
+All of these are methods in [`java/solutions/Heaps.java`](https://github.com/khiruashish/data-structure-playbook/blob/main/java/solutions/Heaps.java). `main` runs each one on test cases with known answers and prints `PASS` or `FAIL`. CI runs it before every deploy, so a wrong solution can't reach the site.
+
+```bash
+java java/solutions/Heaps.java
+```
+
+```text
+--8<-- "java/output/solutions/Heaps.txt"
+```

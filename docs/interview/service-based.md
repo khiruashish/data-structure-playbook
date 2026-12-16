@@ -43,7 +43,7 @@ Covers **TCS (NQT / Digital / Prime), Infosys (InfyTQ / SP / DSE), Wipro (Elite 
 | 17 | Find all duplicates / the frequency of each element | HashMap / counting |
 | 18 | Move all zeros to the end | two pointers |
 | 19 | Pair with a given sum | HashSet, O(n) |
-| 20 | Maximum subarray sum | Kadane |
+| 20 | [Maximum subarray sum](solutions/intervals-greedy.md#lc-53) | Kadane |
 | 21 | Leaders in an array | right-to-left max |
 | 22 | Sort 0s, 1s, 2s | Dutch flag |
 | 23 | Merge two sorted arrays | two pointers |
@@ -54,10 +54,10 @@ Covers **TCS (NQT / Digital / Prime), Infosys (InfyTQ / SP / DSE), Wipro (Elite 
 | 28 | Remove duplicate characters from a string | LinkedHashSet |
 | 29 | Reverse the words in a sentence | split + reverse |
 | 30 | Longest common prefix | vertical scan |
-| 31 | String compression (`aaabb → a3b2`) | run-length |
+| 31 | [String compression (`aaabb → a3b2`)](solutions/strings.md#lc-443) | run-length |
 | 32 | Toggle case, capitalize each word | `Character` APIs |
 | 33 | Check string rotation (`s2` in `s1 + s1`) | contains |
-| 34 | Longest substring without repeating characters | sliding window |
+| 34 | [Longest substring without repeating characters](solutions/two-pointers-window.md#lc-3) | sliding window |
 
 ## Level 3: Core DSA (Digital / Prime / SP tiers)
 
@@ -75,9 +75,9 @@ Covers **TCS (NQT / Digital / Prime), Infosys (InfyTQ / SP / DSE), Wipro (Elite 
 | 44 | Activity selection / job sequencing with deadlines | greedy |
 | 45 | Book allocation / aggressive cows | binary search on answer |
 | 46 | Count inversions | merge sort |
-| 47 | Longest palindromic substring | expand around center |
-| 48 | Stock buy/sell for maximum profit | greedy |
-| 49 | Trapping rainwater | two pointers |
+| 47 | [Longest palindromic substring](solutions/strings.md#lc-5) | expand around center |
+| 48 | [Stock buy/sell for maximum profit](solutions/intervals-greedy.md#lc-121) | greedy |
+| 49 | [Trapping rainwater](solutions/two-pointers-window.md#lc-42) | two pointers |
 | 50 | N-Queens / rat in a maze | backtracking |
 
 ## Frequently reported company-specific themes

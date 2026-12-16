@@ -4,26 +4,26 @@ Once you recognise the pattern, the solution usually follows. Use the **trigger 
 
 | # | Pattern | Trigger words / signals | Core technique | Complexity | Canonical problems |
 |---|---|---|---|---|---|
-| 1 | **Two Pointers** | sorted array, pair or triplet sum, palindrome | `l`/`r` moving inward | O(n) | 167, 15, 11, 42 |
+| 1 | **Two Pointers** | sorted array, pair or triplet sum, palindrome | `l`/`r` moving inward | O(n) | 167, [15](solutions/two-pointers-window.md#lc-15), 11, [42](solutions/two-pointers-window.md#lc-42) |
 | 2 | **Fast & Slow Pointers** | cycle, middle, linked list, "happy number" | 1× and 2× speed | O(n) | 141, 142, 876, 202 |
-| 3 | **Sliding Window** | contiguous subarray/substring, longest/shortest with a condition | expand right, shrink left | O(n) | 3, 76, 424, 239 |
-| 4 | **Prefix Sum + Hash** | subarray sum = K, equal 0s and 1s, negatives allowed | `count[pre − k]` | O(n) | 560, 525, 974 |
-| 5 | **Merge Intervals** | overlapping, schedule, meeting rooms | sort by start or end | O(n log n) | 56, 57, 435, 253 |
-| 6 | **Cyclic Sort** | numbers in the range 1..n, missing/duplicate | place `a[i]` at index `a[i]−1` | O(n) | 268, 448, 41, 287 |
-| 7 | **In-place List Reversal** | reverse a sublist, k-group | 3 pointers + dummy | O(n) | 206, 92, 25 |
-| 8 | **Monotonic Stack** | next greater/smaller, span, histogram | increasing or decreasing stack | O(n) | 739, 84, 901, 42 |
-| 9 | **Tree BFS** | level by level, min depth, views, zigzag | queue + level size | O(n) | 102, 103, 199, 111 |
-| 10 | **Tree DFS** | path sums, height, LCA, diameter | recursion returning info upward | O(n) | 112, 124, 236, 543 |
-| 11 | **Two Heaps** | median, balance small/large halves | max-heap + min-heap | O(log n) per op | 295, 480, 502 |
+| 3 | **Sliding Window** | contiguous subarray/substring, longest/shortest with a condition | expand right, shrink left | O(n) | [3](solutions/two-pointers-window.md#lc-3), [76](solutions/two-pointers-window.md#lc-76), 424, 239 |
+| 4 | **Prefix Sum + Hash** | subarray sum = K, equal 0s and 1s, negatives allowed | `count[pre − k]` | O(n) | [560](solutions/arrays-hashing.md#lc-560), 525, 974 |
+| 5 | **Merge Intervals** | overlapping, schedule, meeting rooms | sort by start or end | O(n log n) | [56](solutions/intervals-greedy.md#lc-56), 57, 435, [253](solutions/intervals-greedy.md#lc-253) |
+| 6 | **Cyclic Sort** | numbers in the range 1..n, missing/duplicate | place `a[i]` at index `a[i]−1` | O(n) | 268, 448, [41](solutions/arrays-hashing.md#lc-41), 287 |
+| 7 | **In-place List Reversal** | reverse a sublist, k-group | 3 pointers + dummy | O(n) | [206](solutions/linked-lists.md#lc-206), 92, [25](solutions/linked-lists.md#lc-25) |
+| 8 | **Monotonic Stack** | next greater/smaller, span, histogram | increasing or decreasing stack | O(n) | [739](solutions/stacks.md#lc-739), [84](solutions/stacks.md#lc-84), 901, [42](solutions/two-pointers-window.md#lc-42) |
+| 9 | **Tree BFS** | level by level, min depth, views, zigzag | queue + level size | O(n) | 102, 103, [199](solutions/trees.md#lc-199), 111 |
+| 10 | **Tree DFS** | path sums, height, LCA, diameter | recursion returning info upward | O(n) | 112, [124](solutions/trees.md#lc-124), [236](solutions/trees.md#lc-236), 543 |
+| 11 | **Two Heaps** | median, balance small/large halves | max-heap + min-heap | O(log n) per op | [295](solutions/heaps.md#lc-295), 480, 502 |
 | 12 | **Subsets / Backtracking** | all combinations or permutations, "generate all" | choose → explore → unchoose | O(2ⁿ), O(n!) | 78, 46, 39, 51 |
-| 13 | **Modified Binary Search** | sorted/rotated, "minimum maximum", monotonic | template + answer space | O(log n) | 33, 153, 875, 410 |
-| 14 | **Top-K Elements** | k largest, smallest, frequent, closest | heap of size k / quickselect | O(n log k) | 215, 347, 973 |
-| 15 | **K-way Merge** | k sorted lists or arrays, smallest range | min-heap of heads | O(N log k) | 23, 378, 632 |
-| 16 | **Topological Sort** | prerequisites, ordering, dependencies | Kahn's in-degree BFS | O(V+E) | 207, 210, 269 |
-| 17 | **Graph BFS/DFS + Union-Find** | islands, connected, regions, shortest steps | flood fill / BFS / DSU | O(V+E) | 200, 127, 547, 721 |
-| 18 | **Dynamic Programming** | count ways, min/max cost, "can you reach", optimal | state + transition | varies | 70, 322, 300, 72 |
-| 19 | **Greedy** | earliest finish, max reach, local choice | sort + single pass | O(n log n) | 55, 435, 134 |
-| 20 | **Trie / Bit Manipulation** | prefix, dictionary, XOR maximum, single number | trie nodes / bit tricks | O(L), O(n) | 208, 212, 421, 136 |
+| 13 | **Modified Binary Search** | sorted/rotated, "minimum maximum", monotonic | template + answer space | O(log n) | [33](solutions/binary-search.md#lc-33), 153, [875](solutions/binary-search.md#lc-875), [410](solutions/binary-search.md#lc-410) |
+| 14 | **Top-K Elements** | k largest, smallest, frequent, closest | heap of size k / quickselect | O(n log k) | [215](solutions/heaps.md#lc-215), [347](solutions/heaps.md#lc-347), [973](solutions/heaps.md#lc-973) |
+| 15 | **K-way Merge** | k sorted lists or arrays, smallest range | min-heap of heads | O(N log k) | [23](solutions/linked-lists.md#lc-23), 378, 632 |
+| 16 | **Topological Sort** | prerequisites, ordering, dependencies | Kahn's in-degree BFS | O(V+E) | [207](solutions/graphs.md#lc-207), 210, 269 |
+| 17 | **Graph BFS/DFS + Union-Find** | islands, connected, regions, shortest steps | flood fill / BFS / DSU | O(V+E) | [200](solutions/graphs.md#lc-200), 127, 547, 721 |
+| 18 | **Dynamic Programming** | count ways, min/max cost, "can you reach", optimal | state + transition | varies | [70](solutions/dynamic-programming.md#lc-70), [322](solutions/dynamic-programming.md#lc-322), [300](solutions/dynamic-programming.md#lc-300), [72](solutions/dynamic-programming.md#lc-72) |
+| 19 | **Greedy** | earliest finish, max reach, local choice | sort + single pass | O(n log n) | [55](solutions/intervals-greedy.md#lc-55), 435, 134 |
+| 20 | **Trie / Bit Manipulation** | prefix, dictionary, XOR maximum, single number | trie nodes / bit tricks | O(L), O(n) | 208, [212](solutions/backtracking.md#lc-212), 421, 136 |
 
 ## Decision flowchart
 

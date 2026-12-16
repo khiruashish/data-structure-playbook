@@ -1,0 +1,15 @@
+PASS  LC 200  numIslands(grid 1) -> 1
+PASS  LC 200  numIslands(grid 2) -> 3
+PASS  LC 207  canFinish(2, [[1,0]]) -> true
+PASS  LC 207  canFinish(2, [[1,0],[0,1]]) -> false
+PASS  LC 994  orangesRotting([[2,1,1],[1,1,0],[0,1,1]]) -> 4
+PASS  LC 994  orangesRotting([[2,1,1],[0,1,1],[1,0,1]]) -> -1
+PASS  LC 994  orangesRotting([[0,2]]) -> 0
+PASS  LC 332  findItinerary([[MUC,LHR],[JFK,MUC],[SFO,SJC],[LHR,SFO]]) -> [JFK, MUC, LHR, SFO, SJC]
+PASS  LC 332  findItinerary(JFK->SFO/ATL loop) -> [JFK, ATL, JFK, SFO, ATL, SFO]
+PASS  LC 332  findItinerary(dead-end first: [[JFK,KUL],[JFK,NRT],[NRT,JFK]]) -> [JFK, NRT, JFK, KUL]
+PASS  LC 399  calcEquation(a/b=2, b/c=3; a/c, b/a, a/e, a/a, x/x) -> [6.0, 0.5, -1.0, 1.0, -1.0]
+PASS  LC 1192 criticalConnections(4, [[0,1],[1,2],[2,0],[1,3]]) -> [[1, 3]]
+PASS  LC 1293 shortestPath([[0,0,0],[1,1,0],[0,0,0],[0,1,1],[0,0,0]], 1) -> 6
+PASS  LC 1293 shortestPath([[0,1,1],[1,1,1],[1,0,0]], 1) -> -1
+All tests passed.

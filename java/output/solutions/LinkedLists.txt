@@ -1,0 +1,10 @@
+PASS  LC 206  reverseList([1,2,3,4,5]) -> [5, 4, 3, 2, 1]
+PASS  LC 206  reverseList([]) -> []
+PASS  LC 21   mergeTwoLists([1,2,4], [1,3,4]) -> [1, 1, 2, 3, 4, 4]
+PASS  LC 2    addTwoNumbers([2,4,3], [5,6,4]) -> [7, 0, 8]
+PASS  LC 2    addTwoNumbers([9,9,9,9], [9,9]) -> [8, 9, 0, 0, 1]
+PASS  LC 23   mergeKLists([1,4,5], [1,3,4], [2,6]) -> [1, 1, 2, 3, 4, 4, 5, 6]
+PASS  LC 25   reverseKGroup([1,2,3,4,5], 2) -> [2, 1, 4, 3, 5]
+PASS  LC 25   reverseKGroup([1,2,3,4,5], 3) -> [3, 2, 1, 4, 5]
+PASS  LC 138  copyRandomList([[7,null],[13,7],[11,1],[10,11],[1,7]]) -> [7,null][13,7][11,1][10,11][1,7] (deep copy)
+All tests passed.

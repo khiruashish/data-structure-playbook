@@ -92,6 +92,7 @@ markdown_extensions:
   - pymdownx.snippets:
       base_path: ["."]
       check_paths: true
+      dedent_subsections: true
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid
@@ -147,6 +148,22 @@ nav:
       - Microsoft: interview/microsoft.md
       - Meta, Apple, Netflix & Others: interview/other-product.md
       - Service-Based Companies: interview/service-based.md
+      - Solved Questions:
+          - interview/solutions/index.md
+          - Arrays & Hashing: interview/solutions/arrays-hashing.md
+          - Two Pointers & Sliding Window: interview/solutions/two-pointers-window.md
+          - Strings: interview/solutions/strings.md
+          - Stacks & Monotonic Stack: interview/solutions/stacks.md
+          - Binary Search: interview/solutions/binary-search.md
+          - Linked Lists: interview/solutions/linked-lists.md
+          - Trees: interview/solutions/trees.md
+          - Heaps & Top-K: interview/solutions/heaps.md
+          - Intervals & Greedy: interview/solutions/intervals-greedy.md
+          - Graphs: interview/solutions/graphs.md
+          - Backtracking: interview/solutions/backtracking.md
+          - Dynamic Programming: interview/solutions/dynamic-programming.md
+          - Matrix & Math: interview/solutions/matrix-math.md
+          - Design: interview/solutions/design.md
       - Interview Framework: interview/framework.md
   - Cheat Sheet: cheatsheet.md
 
