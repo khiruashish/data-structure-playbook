@@ -15,6 +15,16 @@ Greedy means making the **locally best choice** at each step and never reconside
 | Dijkstra, Prim, Kruskal | Shortest path with negative edges |
 | Jump Game | Weighted interval scheduling |
 
+<!-- dsp:viz:start -->
+## :material-play-circle: See it run
+
+Press **play**, step forward or back one frame at a time, change the speed, or type your own input and press **Apply**. Pick another algorithm from the drop-down list. Colours are explained under each player.
+
+<div class="algo-viz" data-algos="activity,mergeintervals,meetingrooms"></div>
+
+<div class="algo-viz" data-algos="jumpgame,gasstation,fractionalknapsack"></div>
+<!-- dsp:viz:end -->
+
 ## Interval patterns
 
 ```java
@@ -93,6 +103,42 @@ static int candy(int[] r) {
 ## Huffman coding (optimal prefix codes)
 
 Repeatedly merge the two least frequent nodes using a min-heap. This takes O(n log n) and is the basis of the "minimum cost to connect ropes" problem (LC 1167).
+
+<!-- dsp:pc:start -->
+## :material-scale-balance: Pros, cons & when to use
+
+<div class="pc-grid">
+<div class="pc-card"><h4>Activity selection <small>O(n log n) · O(1)</small></h4><p class="pc-pro"><b>Pros:</b> Provably optimal by an exchange argument; very fast.</p><p class="pc-con"><b>Cons:</b> Only works when sorting by end time; weighted versions need DP.</p><p class="pc-use"><b>Use when:</b> Max non-overlapping meetings, erase overlapping intervals, min arrows.</p></div>
+<div class="pc-card"><h4>Merge intervals <small>O(n log n) · O(n)</small></h4><p class="pc-pro"><b>Pros:</b> One sort plus one pass.</p><p class="pc-con"><b>Cons:</b> Sorting dominates.</p><p class="pc-use"><b>Use when:</b> Calendar merging, insert interval, union of ranges.</p></div>
+<div class="pc-card"><h4>Meeting rooms (min-heap) <small>O(n log n) · O(n)</small></h4><p class="pc-pro"><b>Pros:</b> Gives the exact peak overlap.</p><p class="pc-con"><b>Cons:</b> Needs a heap (or sweep with two sorted arrays).</p><p class="pc-use"><b>Use when:</b> Minimum rooms, platforms, CPUs, concurrent sessions.</p></div>
+<div class="pc-card"><h4>Jump game <small>O(n) · O(1)</small></h4><p class="pc-pro"><b>Pros:</b> One pass tracking the furthest reach.</p><p class="pc-con"><b>Cons:</b> Only the yes/no or min-jumps form is greedy.</p><p class="pc-use"><b>Use when:</b> Reachability on arrays, min jumps (BFS by levels).</p></div>
+<div class="pc-card"><h4>Gas station <small>O(n) · O(1)</small></h4><p class="pc-pro"><b>Pros:</b> One pass, using the &quot;reset start&quot; insight.</p><p class="pc-con"><b>Cons:</b> The proof is not obvious and must be explained.</p><p class="pc-use"><b>Use when:</b> Circular tours with a running balance.</p></div>
+<div class="pc-card"><h4>Fractional knapsack <small>O(n log n) · O(1)</small></h4><p class="pc-pro"><b>Pros:</b> Optimal by value/weight ratio.</p><p class="pc-con"><b>Cons:</b> Wrong for the 0/1 version (use DP).</p><p class="pc-use"><b>Use when:</b> Divisible resources: bandwidth, liquids, time.</p></div>
+<div class="pc-card"><h4>Huffman coding <small>O(n log n) · O(n)</small></h4><p class="pc-pro"><b>Pros:</b> Optimal prefix codes.</p><p class="pc-con"><b>Cons:</b> Needs the frequencies first; the tree must be stored.</p><p class="pc-use"><b>Use when:</b> Compression, merging ropes or files at minimum cost.</p></div>
+</div>
+<!-- dsp:pc:end -->
+
+<!-- dsp:java:start -->
+## :material-language-java: Complete runnable Java program
+
+Every algorithm on this page is a separate `static` method in **[`java/GreedyAlgorithms.java`](https://github.com/khiruashish/data-structure-playbook/blob/main/java/GreedyAlgorithms.java)**. `main` calls each one with a sample input and prints the input and the result. It's one file with no dependencies, so it runs directly (Java 21 or newer):
+
+```bash
+java GreedyAlgorithms.java
+```
+
+??? example "GreedyAlgorithms.java: full source (click to expand)"
+
+    ```java
+    --8<-- "java/GreedyAlgorithms.java"
+    ```
+
+**Output** (captured from a real run):
+
+```text
+--8<-- "java/output/GreedyAlgorithms.txt"
+```
+<!-- dsp:java:end -->
 
 ## Problem ladder
 

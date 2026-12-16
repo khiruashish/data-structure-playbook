@@ -13,6 +13,14 @@ A graph is a set of **vertices** (entities) connected by **edges** (relationship
 | Sparse / dense | E ≈ V versus E ≈ V² |
 | Bipartite | 2-colorable; contains no odd cycle |
 
+<!-- dsp:viz:start -->
+## :material-play-circle: See it run
+
+Press **play**, step forward or back one frame at a time, change the speed, or type your own input and press **Apply**. Pick another algorithm from the drop-down list. Colours are explained under each player.
+
+<div class="algo-viz" data-algos="bfs,dfs,topo,cycle,bipartite"></div>
+<!-- dsp:viz:end -->
+
 ## Representations
 
 | | Adjacency matrix | Adjacency list | Edge list |

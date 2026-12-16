@@ -20,6 +20,16 @@
 !!! info "Lower bound"
     Any **comparison-based** sort needs Ω(n log n) comparisons in the worst case. A decision tree with n! leaves has height log₂(n!) ≈ n log n. Counting, radix and bucket sort beat this bound because they don't compare elements.
 
+<!-- dsp:viz:start -->
+## :material-play-circle: See it run
+
+Press **play**, step forward or back one frame at a time, change the speed, or type your own input and press **Apply**. Pick another algorithm from the drop-down list. Colours are explained under each player.
+
+<div class="algo-viz" data-algos="bubble,selection,insertion,shell,merge,quick,heap,counting,radix,bucket"></div>
+
+<div class="algo-viz" data-algos="quickselect"></div>
+<!-- dsp:viz:end -->
+
 ## Elementary sorts
 
 === "Bubble"
@@ -199,6 +209,46 @@ static int quickSelect(int[] a, int k) {                 // k is 0-indexed
 | Linked list | Merge sort |
 | Small integer range | Counting sort |
 | Data larger than RAM | External merge sort (k-way merge with a heap) |
+
+<!-- dsp:pc:start -->
+## :material-scale-balance: Pros, cons & when to use
+
+<div class="pc-grid">
+<div class="pc-card"><h4>Bubble sort <small>O(n²) · O(1)</small></h4><p class="pc-pro"><b>Pros:</b> Very simple; stable; in place; O(n) on already-sorted input with the early exit.</p><p class="pc-con"><b>Cons:</b> Quadratic, with the most swaps of any sort. Never used in production.</p><p class="pc-use"><b>Use when:</b> Teaching, or checking whether an array is already sorted in one pass.</p></div>
+<div class="pc-card"><h4>Selection sort <small>O(n²) · O(1)</small></h4><p class="pc-pro"><b>Pros:</b> At most n − 1 swaps, the fewest writes of any sort; in place.</p><p class="pc-con"><b>Cons:</b> Always O(n²), even on sorted input; not stable.</p><p class="pc-use"><b>Use when:</b> Writes are very expensive (e.g. flash memory) and n is small.</p></div>
+<div class="pc-card"><h4>Insertion sort <small>O(n²) · O(1)</small></h4><p class="pc-pro"><b>Pros:</b> Stable, in place, online; O(n) on nearly sorted data; fastest sort for n ≲ 20.</p><p class="pc-con"><b>Cons:</b> Quadratic on random or reversed input.</p><p class="pc-use"><b>Use when:</b> Small arrays, nearly sorted data, and as the base case inside TimSort and introsort.</p></div>
+<div class="pc-card"><h4>Shell sort <small>~O(n^1.3) · O(1)</small></h4><p class="pc-pro"><b>Pros:</b> Far faster than insertion sort, no recursion, tiny code.</p><p class="pc-con"><b>Cons:</b> Not stable; complexity depends on the gap sequence and is hard to analyse.</p><p class="pc-use"><b>Use when:</b> Embedded systems with no extra memory and no recursion allowed.</p></div>
+<div class="pc-card"><h4>Merge sort <small>O(n log n) · O(n)</small></h4><p class="pc-pro"><b>Pros:</b> Guaranteed O(n log n); stable; parallelises well; ideal for linked lists.</p><p class="pc-con"><b>Cons:</b> Needs O(n) extra memory for arrays; slower than quicksort in practice.</p><p class="pc-use"><b>Use when:</b> Stability is needed, sorting linked lists, external sorting, counting inversions.</p></div>
+<div class="pc-card"><h4>Quick sort <small>O(n log n) avg · O(log n)</small></h4><p class="pc-pro"><b>Pros:</b> Fastest in practice: cache friendly and in place.</p><p class="pc-con"><b>Cons:</b> O(n²) worst case with bad pivots; not stable; recursion depth.</p><p class="pc-use"><b>Use when:</b> General-purpose sorting of primitives (randomise the pivot or use introsort).</p></div>
+<div class="pc-card"><h4>Heap sort <small>O(n log n) · O(1)</small></h4><p class="pc-pro"><b>Pros:</b> Guaranteed O(n log n) with O(1) extra space.</p><p class="pc-con"><b>Cons:</b> Not stable; poor cache locality, so it&#x27;s slower than quicksort.</p><p class="pc-use"><b>Use when:</b> Hard worst-case limits with no extra memory; the fallback inside introsort.</p></div>
+<div class="pc-card"><h4>Counting sort <small>O(n + k) · O(k)</small></h4><p class="pc-pro"><b>Pros:</b> Linear time; stable; no comparisons.</p><p class="pc-con"><b>Cons:</b> Only for integer keys in a small range k; memory grows with k.</p><p class="pc-use"><b>Use when:</b> Grades, ages, bytes, or as the inner step of radix sort.</p></div>
+<div class="pc-card"><h4>Radix sort (LSD) <small>O(d·(n + b)) · O(n + b)</small></h4><p class="pc-pro"><b>Pros:</b> Linear for fixed-width keys; stable.</p><p class="pc-con"><b>Cons:</b> Needs keys split into digits; extra memory; constant factors.</p><p class="pc-use"><b>Use when:</b> Large numbers of integers, fixed-length strings, IP addresses.</p></div>
+<div class="pc-card"><h4>Bucket sort <small>O(n + k) avg · O(n)</small></h4><p class="pc-pro"><b>Pros:</b> Linear on uniformly distributed data.</p><p class="pc-con"><b>Cons:</b> Degrades to O(n²) when everything lands in one bucket.</p><p class="pc-use"><b>Use when:</b> Floats spread uniformly in [0, 1), or other known distributions.</p></div>
+<div class="pc-card"><h4>Quickselect <small>O(n) avg · O(1)</small></h4><p class="pc-pro"><b>Pros:</b> k-th smallest without a full sort.</p><p class="pc-con"><b>Cons:</b> O(n²) worst case; reorders the array.</p><p class="pc-use"><b>Use when:</b> Top-k / median / k-th largest, when you only need one rank.</p></div>
+</div>
+<!-- dsp:pc:end -->
+
+<!-- dsp:java:start -->
+## :material-language-java: Complete runnable Java program
+
+Every algorithm on this page is a separate `static` method in **[`java/SortingAlgorithms.java`](https://github.com/khiruashish/data-structure-playbook/blob/main/java/SortingAlgorithms.java)**. `main` calls each one with a sample input and prints the input and the result. It's one file with no dependencies, so it runs directly (Java 21 or newer):
+
+```bash
+java SortingAlgorithms.java
+```
+
+??? example "SortingAlgorithms.java: full source (click to expand)"
+
+    ```java
+    --8<-- "java/SortingAlgorithms.java"
+    ```
+
+**Output** (captured from a real run):
+
+```text
+--8<-- "java/output/SortingAlgorithms.txt"
+```
+<!-- dsp:java:end -->
 
 ## Problem ladder
 

@@ -1,0 +1,18 @@
+Fibonacci(40)            -> 102334155 (memo: 102334155)
+Climb stairs n=10        -> 89
+House robber [2,7,9,3,1] -> 12
+0/1 knapsack w=[1,3,4,5] v=[1,4,5,7] W=7 -> 9
+Can partition [1,5,11,5] -> true
+Coin change [1,3,4], 6   -> 2 coins (greedy would use 3)
+Coin combos [1,2,5], 5   -> 4
+LIS [10, 9, 2, 5, 3, 7, 101, 18] -> 4 (O(n^2) check: 4)
+LCS ABCBDAB / BDCABA     -> "BCBA"
+Edit distance horse/ros  -> 3
+Unique paths 4x6, 2 walls -> 14
+Min path sum             -> 7
+Burst balloons [3,1,5,8] -> 167
+Matrix chain 10x30x5x60  -> 4500
+House robber III         -> 7
+TSP 4 cities             -> 80
+Stock cooldown [1,2,3,0,2] -> 3
+Word break leetcode      -> true

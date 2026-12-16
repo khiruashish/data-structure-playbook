@@ -21,6 +21,14 @@ Array: `[1, 3, 2, 7, 4, 5]`
 | heapify an array | **O(n)** |
 | search / remove arbitrary | O(n) |
 
+<!-- dsp:viz:start -->
+## :material-play-circle: See it run
+
+Press **play**, step forward or back one frame at a time, change the speed, or type your own input and press **Apply**. Pick another algorithm from the drop-down list. Colours are explained under each player.
+
+<div class="algo-viz" data-algos="heapops"></div>
+<!-- dsp:viz:end -->
+
 ## Implementation from scratch
 
 ```java

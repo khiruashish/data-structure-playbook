@@ -10,6 +10,14 @@
 | Suffix array + LCP | repeated substrings, distinct count | O(n log n) | O(m log n) | O(n) |
 | Aho-Corasick | many patterns at once | O(Σ|p|) | O(n + matches) | O(Σ|p|·σ) |
 
+<!-- dsp:viz:start -->
+## :material-play-circle: See it run
+
+Press **play**, step forward or back one frame at a time, change the speed, or type your own input and press **Apply**. Pick another algorithm from the drop-down list. Colours are explained under each player.
+
+<div class="algo-viz" data-algos="kmp,naivematch,zfunc,rabinkarp,palindrome"></div>
+<!-- dsp:viz:end -->
+
 ## KMP (Knuth-Morris-Pratt)
 
 `lps[i]` is the length of the longest proper prefix of `p[0..i]` that is also a suffix of it. On a mismatch, KMP falls back to `lps[j−1]` instead of restarting the match.
@@ -101,6 +109,41 @@ static String manacher(String s) {
     return s.substring(start, start + best);
 }
 ```
+
+<!-- dsp:pc:start -->
+## :material-scale-balance: Pros, cons & when to use
+
+<div class="pc-grid">
+<div class="pc-card"><h4>Naive matching <small>O(n·m) · O(1)</small></h4><p class="pc-pro"><b>Pros:</b> Trivial to write; fine for short patterns.</p><p class="pc-con"><b>Cons:</b> Quadratic worst case (aaaa…ab).</p><p class="pc-use"><b>Use when:</b> Small inputs, or as `String.indexOf` does in practice.</p></div>
+<div class="pc-card"><h4>KMP <small>O(n + m) · O(m)</small></h4><p class="pc-pro"><b>Pros:</b> Guaranteed linear; the text pointer never moves back; works on streams.</p><p class="pc-con"><b>Cons:</b> The LPS table is tricky to write correctly.</p><p class="pc-use"><b>Use when:</b> Worst-case guarantees, streaming text, repeated-pattern questions.</p></div>
+<div class="pc-card"><h4>Z-algorithm <small>O(n + m) · O(n + m)</small></h4><p class="pc-pro"><b>Pros:</b> Simple linear array; good for many prefix questions.</p><p class="pc-con"><b>Cons:</b> Needs the concatenation pattern$text.</p><p class="pc-use"><b>Use when:</b> Pattern search, string periods, prefix-function questions.</p></div>
+<div class="pc-card"><h4>Rabin-Karp <small>O(n + m) avg · O(1)</small></h4><p class="pc-pro"><b>Pros:</b> Rolling hash compares whole windows in O(1); multi-pattern search.</p><p class="pc-con"><b>Cons:</b> Hash collisions (verify on a hit); O(n·m) worst case.</p><p class="pc-use"><b>Use when:</b> Many patterns at once, plagiarism detection, longest duplicate substring.</p></div>
+<div class="pc-card"><h4>Expand around centre <small>O(n²) · O(1)</small></h4><p class="pc-pro"><b>Pros:</b> Short and easy to get right.</p><p class="pc-con"><b>Cons:</b> Quadratic.</p><p class="pc-use"><b>Use when:</b> Longest palindromic substring in interviews, counting palindromes.</p></div>
+<div class="pc-card"><h4>Manacher <small>O(n) · O(n)</small></h4><p class="pc-pro"><b>Pros:</b> Linear longest palindrome.</p><p class="pc-con"><b>Cons:</b> Hard to derive and to remember.</p><p class="pc-use"><b>Use when:</b> When O(n) is explicitly required for palindromes.</p></div>
+</div>
+<!-- dsp:pc:end -->
+
+<!-- dsp:java:start -->
+## :material-language-java: Complete runnable Java program
+
+Every algorithm on this page is a separate `static` method in **[`java/StringAlgorithms.java`](https://github.com/khiruashish/data-structure-playbook/blob/main/java/StringAlgorithms.java)**. `main` calls each one with a sample input and prints the input and the result. It's one file with no dependencies, so it runs directly (Java 21 or newer):
+
+```bash
+java StringAlgorithms.java
+```
+
+??? example "StringAlgorithms.java: full source (click to expand)"
+
+    ```java
+    --8<-- "java/StringAlgorithms.java"
+    ```
+
+**Output** (captured from a real run):
+
+```text
+--8<-- "java/output/StringAlgorithms.txt"
+```
+<!-- dsp:java:end -->
 
 ## Problem ladder
 
