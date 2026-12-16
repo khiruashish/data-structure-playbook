@@ -2,6 +2,16 @@
 
 These patterns turn O(n²) "check every pair or subarray" brute force into **O(n)**, because each pointer only ever moves forward.
 
+<!-- dsp:viz:start -->
+## :material-play-circle: See it run
+
+Press **play**, step forward or back one frame at a time, change the speed, or type your own input and press **Apply**. Pick another algorithm from the drop-down list. Colours are explained under each player.
+
+<div class="algo-viz" data-algos="twosum,container,trap"></div>
+
+<div class="algo-viz" data-algos="windowsum,longestunique,slidingmax"></div>
+<!-- dsp:viz:end -->
+
 ## Two pointers
 
 | Variant | Pointers | Typical problems |
@@ -126,6 +136,41 @@ static String minWindow(String s, String t) {
 
 !!! warning "When a sliding window does NOT work"
     With **negative numbers**, the window sum isn't monotonic, so shrinking breaks. Use **prefix sum + hash map** (Subarray Sum = K) or a **monotonic deque on prefix sums** (Shortest Subarray with Sum ≥ K, LC 862).
+
+<!-- dsp:pc:start -->
+## :material-scale-balance: Pros, cons & when to use
+
+<div class="pc-grid">
+<div class="pc-card"><h4>Opposite-end two pointers <small>O(n) · O(1)</small></h4><p class="pc-pro"><b>Pros:</b> Linear time with no extra memory.</p><p class="pc-con"><b>Cons:</b> Usually needs sorted input (sorting costs O(n log n)).</p><p class="pc-use"><b>Use when:</b> Pair sums, palindromes, container with most water, 3Sum.</p></div>
+<div class="pc-card"><h4>Fast &amp; slow pointers <small>O(n) · O(1)</small></h4><p class="pc-pro"><b>Pros:</b> In-place compaction; cycle detection with no extra memory.</p><p class="pc-con"><b>Cons:</b> Easy to get the pointer moves wrong.</p><p class="pc-use"><b>Use when:</b> Remove duplicates, move zeros, linked-list cycles and middles.</p></div>
+<div class="pc-card"><h4>Trapping rain water (two pointers) <small>O(n) · O(1)</small></h4><p class="pc-pro"><b>Pros:</b> Avoids the two prefix-max arrays.</p><p class="pc-con"><b>Cons:</b> Harder to explain than the prefix-max version.</p><p class="pc-use"><b>Use when:</b> When O(1) space is asked for.</p></div>
+<div class="pc-card"><h4>Fixed-size sliding window <small>O(n) · O(1)</small></h4><p class="pc-pro"><b>Pros:</b> Every window updated in O(1) instead of O(k).</p><p class="pc-con"><b>Cons:</b> The window size must be known.</p><p class="pc-use"><b>Use when:</b> Max/avg of every k-length subarray, anagrams of length k.</p></div>
+<div class="pc-card"><h4>Variable sliding window <small>O(n) · O(k)</small></h4><p class="pc-pro"><b>Pros:</b> Each element enters and leaves once, so it&#x27;s linear.</p><p class="pc-con"><b>Cons:</b> Only works when the condition is monotonic (no negative numbers for sums).</p><p class="pc-use"><b>Use when:</b> Longest/shortest substring with a constraint, min window substring.</p></div>
+<div class="pc-card"><h4>Monotonic deque window <small>O(n) · O(k)</small></h4><p class="pc-pro"><b>Pros:</b> Max/min of every window in amortised O(1).</p><p class="pc-con"><b>Cons:</b> More complex; stores indices.</p><p class="pc-use"><b>Use when:</b> Sliding window maximum, shortest subarray with sum ≥ K.</p></div>
+</div>
+<!-- dsp:pc:end -->
+
+<!-- dsp:java:start -->
+## :material-language-java: Complete runnable Java program
+
+Every algorithm on this page is a separate `static` method in **[`java/TwoPointersSlidingWindow.java`](https://github.com/khiruashish/data-structure-playbook/blob/main/java/TwoPointersSlidingWindow.java)**. `main` calls each one with a sample input and prints the input and the result. It's one file with no dependencies, so it runs directly (Java 21 or newer):
+
+```bash
+java TwoPointersSlidingWindow.java
+```
+
+??? example "TwoPointersSlidingWindow.java: full source (click to expand)"
+
+    ```java
+    --8<-- "java/TwoPointersSlidingWindow.java"
+    ```
+
+**Output** (captured from a real run):
+
+```text
+--8<-- "java/output/TwoPointersSlidingWindow.txt"
+```
+<!-- dsp:java:end -->
 
 ## Problem ladder
 

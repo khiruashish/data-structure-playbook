@@ -53,8 +53,15 @@ theme:
 
 extra_css:
   - stylesheets/3d.css
+  - stylesheets/algo-viz.css
 extra_javascript:
   - javascripts/3d.js
+  - javascripts/viz/core.js
+  - javascripts/viz/sorting.js
+  - javascripts/viz/arrays.js
+  - javascripts/viz/graphs.js
+  - javascripts/viz/grids.js
+  - javascripts/viz/boot.js   # must stay last: starts the players
 
 plugins:
   - search
@@ -82,6 +89,9 @@ markdown_extensions:
   - pymdownx.keys
   - pymdownx.mark
   - pymdownx.smartsymbols
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid

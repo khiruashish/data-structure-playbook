@@ -11,6 +11,14 @@ For every node: **all keys in the left subtree < node < all keys in the right su
 | Inorder successor | O(log n) | O(n) |
 | Space | O(n) | O(n) |
 
+<!-- dsp:viz:start -->
+## :material-play-circle: See it run
+
+Press **play**, step forward or back one frame at a time, change the speed, or type your own input and press **Apply**. Pick another algorithm from the drop-down list. Colours are explained under each player.
+
+<div class="algo-viz" data-algos="bstinsert"></div>
+<!-- dsp:viz:end -->
+
 ## Core operations
 
 ```java

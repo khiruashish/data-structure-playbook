@@ -20,6 +20,14 @@ DP is **recursion plus memory**. It applies when a problem has:
 | Top-down (memoization) | natural from recursion; computes only reachable states | recursion depth, overhead |
 | Bottom-up (tabulation) | no stack, easy to optimize space | must work out the iteration order |
 
+<!-- dsp:viz:start -->
+## :material-play-circle: See it run
+
+Press **play**, step forward or back one frame at a time, change the speed, or type your own input and press **Apply**. Pick another algorithm from the drop-down list. Colours are explained under each player.
+
+<div class="algo-viz" data-algos="fib,coinchange,knapsack,lis,lcs,editdistance,uniquepaths"></div>
+<!-- dsp:viz:end -->
+
 ## The 10 DP families
 
 ### 1. Linear DP: Climbing Stairs / House Robber
@@ -195,6 +203,43 @@ static int maxProfit(int[] p) {
 ```
 
 Other families: **digit DP** (count numbers ≤ N with a property), **DP on DAGs**, **probability DP**, and **DP + monotonic queue / convex hull trick** for optimization.
+
+<!-- dsp:pc:start -->
+## :material-scale-balance: Pros, cons & when to use
+
+<div class="pc-grid">
+<div class="pc-card"><h4>Top-down (memoization) <small>states × transition</small></h4><p class="pc-pro"><b>Pros:</b> Natural to write from the recursion; only computes the states it needs.</p><p class="pc-con"><b>Cons:</b> Recursion overhead and stack depth.</p><p class="pc-use"><b>Use when:</b> When the state space is sparse or the recurrence is easiest to state recursively.</p></div>
+<div class="pc-card"><h4>Bottom-up (tabulation) <small>states × transition</small></h4><p class="pc-pro"><b>Pros:</b> No recursion; easy to shrink space to 1–2 rows.</p><p class="pc-con"><b>Cons:</b> Computes every state, even unused ones; the order must be right.</p><p class="pc-use"><b>Use when:</b> Production code, large n, when space optimisation matters.</p></div>
+<div class="pc-card"><h4>0/1 &amp; unbounded knapsack <small>O(n·W)</small></h4><p class="pc-pro"><b>Pros:</b> Solves subset/partition/target-sum problems exactly.</p><p class="pc-con"><b>Cons:</b> Pseudo-polynomial: W must be small.</p><p class="pc-use"><b>Use when:</b> Budget or capacity choices, partition equal subset, coin change.</p></div>
+<div class="pc-card"><h4>LIS <small>O(n log n)</small></h4><p class="pc-pro"><b>Pros:</b> Patience sorting is short and fast.</p><p class="pc-con"><b>Cons:</b> Rebuilding the actual sequence needs extra arrays.</p><p class="pc-use"><b>Use when:</b> Russian dolls, box stacking, longest chains.</p></div>
+<div class="pc-card"><h4>LCS / edit distance <small>O(m·n)</small></h4><p class="pc-pro"><b>Pros:</b> The classic two-sequence table; easy to trace back.</p><p class="pc-con"><b>Cons:</b> O(m·n) memory unless you roll rows.</p><p class="pc-use"><b>Use when:</b> Diff tools, spell checking, DNA alignment.</p></div>
+<div class="pc-card"><h4>Grid DP <small>O(m·n)</small></h4><p class="pc-pro"><b>Pros:</b> Direct, visual recurrences.</p><p class="pc-con"><b>Cons:</b> Only works when moves are acyclic (right/down).</p><p class="pc-use"><b>Use when:</b> Unique paths, min path sum, dungeon game.</p></div>
+<div class="pc-card"><h4>Interval DP <small>O(n³)</small></h4><p class="pc-pro"><b>Pros:</b> Solves &quot;best way to split or merge a range&quot;.</p><p class="pc-con"><b>Cons:</b> Cubic time.</p><p class="pc-use"><b>Use when:</b> Burst balloons, matrix chain, palindrome partitioning.</p></div>
+<div class="pc-card"><h4>Bitmask DP <small>O(2ⁿ·n²)</small></h4><p class="pc-pro"><b>Pros:</b> Exact answers for small n (≤ 20).</p><p class="pc-con"><b>Cons:</b> Exponential.</p><p class="pc-use"><b>Use when:</b> TSP, assigning tasks to people, visiting all nodes.</p></div>
+</div>
+<!-- dsp:pc:end -->
+
+<!-- dsp:java:start -->
+## :material-language-java: Complete runnable Java program
+
+Every algorithm on this page is a separate `static` method in **[`java/DynamicProgramming.java`](https://github.com/khiruashish/data-structure-playbook/blob/main/java/DynamicProgramming.java)**. `main` calls each one with a sample input and prints the input and the result. It's one file with no dependencies, so it runs directly (Java 21 or newer):
+
+```bash
+java DynamicProgramming.java
+```
+
+??? example "DynamicProgramming.java: full source (click to expand)"
+
+    ```java
+    --8<-- "java/DynamicProgramming.java"
+    ```
+
+**Output** (captured from a real run):
+
+```text
+--8<-- "java/output/DynamicProgramming.txt"
+```
+<!-- dsp:java:end -->
 
 ## Problem ladder (the "DP 30")
 

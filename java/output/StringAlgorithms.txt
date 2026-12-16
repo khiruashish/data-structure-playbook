@@ -1,0 +1,11 @@
+Text                  : ABABDABACDABABCABAB   Pattern: ABABCABAB
+Naive search          -> [10]
+KMP lps(ABABCABAB)  -> [0, 0, 1, 2, 0, 1, 2, 3, 4]
+KMP search            -> [10]
+Z-function(aabxaab)   -> [0, 1, 0, 0, 3, 1, 0]
+Z search              -> [10]
+Rabin-Karp            -> [10]
+All 'AB' (overlapping)-> KMP [0, 2, 5, 10, 12, 15, 17]  RK [0, 2, 5, 10, 12, 15, 17]
+Longest palindrome (expand)   babad      -> bab
+Longest palindrome (Manacher) forgeeksskeegfor -> geeksskeeg
+Anagram listen/silent -> true

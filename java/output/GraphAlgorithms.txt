@@ -1,0 +1,15 @@
+BFS levels from A : A=0, B=1, C=1, D=2, E=2, F=2, G=3
+DFS order from A  : A -> B -> C -> D -> E -> G -> F
+Components        : 1
+Dijkstra from A   : A=0, B=4, C=3, D=6, E=9, F=8, G=11
+Bellman-Ford      : A=0, B=1, C=3, D=5, E=0, F=4, G=3
+Floyd-Warshall    : [[0, 3, 5, 6], [5, 0, 2, 3], [3, 6, 0, 1], [2, 5, 7, 0]]
+0-1 BFS from 0    : [0, 0, 0, 1]
+Topological order : A -> B -> C -> D -> E -> F -> G
+Has cycle (DAG)   : false
+Has cycle (B>C>D>E>B): true
+Bipartite?        : false (triangle A-B-C is an odd cycle)
+Prim MST cost     : 13
+Kruskal MST cost  : 13
+SCC count         : 3  ({A,B,C}, {D,E,F}, {G})
+Bridges           : 3-4, 1-3

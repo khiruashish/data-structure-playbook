@@ -14,6 +14,14 @@ An array is a row of numbered lockers: you can jump straight to locker `i` becau
 
 **Strings in Java** are immutable. `charAt` is O(1), `substring` is O(k) (it copies), and `+` inside a loop is O(n²), so use `StringBuilder`.
 
+<!-- dsp:viz:start -->
+## :material-play-circle: See it run
+
+Press **play**, step forward or back one frame at a time, change the speed, or type your own input and press **Apply**. Pick another algorithm from the drop-down list. Colours are explained under each player.
+
+<div class="algo-viz" data-algos="kadane,dutchflag,prefixsum"></div>
+<!-- dsp:viz:end -->
+
 ## Core techniques
 
 ### 1. Prefix sum: O(1) range sums

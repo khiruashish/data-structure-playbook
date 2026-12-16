@@ -10,6 +10,16 @@
 | Hash lookup | hashable keys | O(1) avg | O(n) |
 | BFS / DFS | graph | O(V + E) | O(V) |
 
+<!-- dsp:viz:start -->
+## :material-play-circle: See it run
+
+Press **play**, step forward or back one frame at a time, change the speed, or type your own input and press **Apply**. Pick another algorithm from the drop-down list. Colours are explained under each player.
+
+<div class="algo-viz" data-algos="binary,linear,lowerbound,exponential,interpolation,rotated,peak"></div>
+
+<div class="algo-viz" data-algos="koko"></div>
+<!-- dsp:viz:end -->
+
 ## Binary search: the one template to rule them all
 
 Think of binary search as **"find the first index where a monotonic predicate becomes true"**:
@@ -131,6 +141,43 @@ static double findMedianSortedArrays(int[] A, int[] B) {
     throw new IllegalArgumentException();
 }
 ```
+
+<!-- dsp:pc:start -->
+## :material-scale-balance: Pros, cons & when to use
+
+<div class="pc-grid">
+<div class="pc-card"><h4>Linear search <small>O(n) · O(1)</small></h4><p class="pc-pro"><b>Pros:</b> Works on any data, sorted or not; no preprocessing.</p><p class="pc-con"><b>Cons:</b> Slow for large n.</p><p class="pc-use"><b>Use when:</b> Small or unsorted data, a single lookup, linked lists.</p></div>
+<div class="pc-card"><h4>Binary search <small>O(log n) · O(1)</small></h4><p class="pc-pro"><b>Pros:</b> Extremely fast; the template generalises to any monotonic predicate.</p><p class="pc-con"><b>Cons:</b> Needs sorted, random-access data; off-by-one bugs are easy to make.</p><p class="pc-use"><b>Use when:</b> Sorted arrays, and &quot;search on the answer&quot; problems.</p></div>
+<div class="pc-card"><h4>Lower / upper bound <small>O(log n) · O(1)</small></h4><p class="pc-pro"><b>Pros:</b> Finds the first/last position, counts duplicates, gives insertion points.</p><p class="pc-con"><b>Cons:</b> Same preconditions as binary search.</p><p class="pc-use"><b>Use when:</b> Ranges of equal keys, insert position, counting occurrences.</p></div>
+<div class="pc-card"><h4>Exponential search <small>O(log i) · O(1)</small></h4><p class="pc-pro"><b>Pros:</b> Works on unbounded or streaming sorted data; fast when the target is near the front.</p><p class="pc-con"><b>Cons:</b> Slightly more steps than plain binary search when the size is known.</p><p class="pc-use"><b>Use when:</b> Infinite or unknown-length sorted sequences.</p></div>
+<div class="pc-card"><h4>Interpolation search <small>O(log log n) avg · O(1)</small></h4><p class="pc-pro"><b>Pros:</b> Beats binary search on uniformly distributed keys.</p><p class="pc-con"><b>Cons:</b> O(n) worst case on skewed data; numeric keys only.</p><p class="pc-use"><b>Use when:</b> Large, uniformly distributed numeric keys (phone books, IDs).</p></div>
+<div class="pc-card"><h4>Search in rotated array <small>O(log n) · O(1)</small></h4><p class="pc-pro"><b>Pros:</b> Still logarithmic: one half is always sorted.</p><p class="pc-con"><b>Cons:</b> Duplicates push the worst case to O(n).</p><p class="pc-use"><b>Use when:</b> Rotated sorted arrays, circular buffers.</p></div>
+<div class="pc-card"><h4>Peak finding <small>O(log n) · O(1)</small></h4><p class="pc-pro"><b>Pros:</b> Finds a local peak without sorting.</p><p class="pc-con"><b>Cons:</b> Returns any peak, not the global maximum.</p><p class="pc-use"><b>Use when:</b> Bitonic/mountain arrays, local optima.</p></div>
+<div class="pc-card"><h4>Binary search on the answer <small>O(n log range)</small></h4><p class="pc-pro"><b>Pros:</b> Turns optimisation into a yes/no check.</p><p class="pc-con"><b>Cons:</b> Needs a monotonic feasibility check.</p><p class="pc-use"><b>Use when:</b> Koko bananas, ship capacity, split array, minimise the maximum.</p></div>
+</div>
+<!-- dsp:pc:end -->
+
+<!-- dsp:java:start -->
+## :material-language-java: Complete runnable Java program
+
+Every algorithm on this page is a separate `static` method in **[`java/SearchingAlgorithms.java`](https://github.com/khiruashish/data-structure-playbook/blob/main/java/SearchingAlgorithms.java)**. `main` calls each one with a sample input and prints the input and the result. It's one file with no dependencies, so it runs directly (Java 21 or newer):
+
+```bash
+java SearchingAlgorithms.java
+```
+
+??? example "SearchingAlgorithms.java: full source (click to expand)"
+
+    ```java
+    --8<-- "java/SearchingAlgorithms.java"
+    ```
+
+**Output** (captured from a real run):
+
+```text
+--8<-- "java/output/SearchingAlgorithms.txt"
+```
+<!-- dsp:java:end -->
 
 ## Problem ladder
 

@@ -36,6 +36,14 @@ public final class ListNode {
 !!! tip "The dummy (sentinel) node trick"
     `ListNode dummy = new ListNode(0, head);` removes every "what if the head changes?" special case. Return `dummy.next`.
 
+<!-- dsp:viz:start -->
+## :material-play-circle: See it run
+
+Press **play**, step forward or back one frame at a time, change the speed, or type your own input and press **Apply**. Pick another algorithm from the drop-down list. Colours are explained under each player.
+
+<div class="algo-viz" data-algos="listreverse,floydcycle"></div>
+<!-- dsp:viz:end -->
+
 ## Must-know templates
 
 === "Reverse (iterative)"

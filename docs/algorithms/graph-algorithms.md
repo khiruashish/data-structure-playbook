@@ -13,6 +13,18 @@
 | Heuristic available (grid / map) | A* | ≤ Dijkstra | admissible heuristic |
 | At most K edges | Bellman-Ford, K rounds | O(K · E) | Cheapest Flights (LC 787) |
 
+<!-- dsp:viz:start -->
+## :material-play-circle: See it run
+
+Press **play**, step forward or back one frame at a time, change the speed, or type your own input and press **Apply**. Pick another algorithm from the drop-down list. Colours are explained under each player.
+
+<div class="algo-viz" data-algos="dijkstra,bellmanford,floyd,bfs,dfs"></div>
+
+<div class="algo-viz" data-algos="prim,kruskal"></div>
+
+<div class="algo-viz" data-algos="topo,cycle,bipartite"></div>
+<!-- dsp:viz:end -->
+
 ## Dijkstra
 
 ```java
@@ -155,6 +167,46 @@ void dfs(List<List<Integer>> g, int u, int parent) {
 | LCA with binary lifting | ancestor queries on trees | O(n log n) build, O(log n) query |
 | Johnson's | all-pairs on sparse graphs with negative edges | O(V·E log V) |
 | A* | heuristic shortest path | depends on the heuristic |
+
+<!-- dsp:pc:start -->
+## :material-scale-balance: Pros, cons & when to use
+
+<div class="pc-grid">
+<div class="pc-card"><h4>BFS <small>O(V + E) · O(V)</small></h4><p class="pc-pro"><b>Pros:</b> Shortest path in unweighted graphs; level order.</p><p class="pc-con"><b>Cons:</b> Memory grows with the frontier width.</p><p class="pc-use"><b>Use when:</b> Fewest moves or edges, word ladder, multi-source spreading (rotting oranges).</p></div>
+<div class="pc-card"><h4>DFS <small>O(V + E) · O(V)</small></h4><p class="pc-pro"><b>Pros:</b> Simple; low memory on deep, narrow graphs; the basis of topo sort, SCC and bridges.</p><p class="pc-con"><b>Cons:</b> No shortest paths; recursion can overflow the stack.</p><p class="pc-use"><b>Use when:</b> Connectivity, cycle detection, components, backtracking over graphs.</p></div>
+<div class="pc-card"><h4>Dijkstra <small>O((V + E) log V) · O(V)</small></h4><p class="pc-pro"><b>Pros:</b> Fast single-source shortest paths.</p><p class="pc-con"><b>Cons:</b> Wrong with negative edges.</p><p class="pc-use"><b>Use when:</b> Road networks, network latency, any non-negative weights.</p></div>
+<div class="pc-card"><h4>Bellman-Ford <small>O(V·E) · O(V)</small></h4><p class="pc-pro"><b>Pros:</b> Handles negative edges; detects negative cycles; limits hop count.</p><p class="pc-con"><b>Cons:</b> Much slower than Dijkstra.</p><p class="pc-use"><b>Use when:</b> Negative weights, currency arbitrage, &quot;at most k stops&quot;.</p></div>
+<div class="pc-card"><h4>Floyd-Warshall <small>O(V³) · O(V²)</small></h4><p class="pc-pro"><b>Pros:</b> All pairs in three loops; handles negative edges.</p><p class="pc-con"><b>Cons:</b> Cubic: only for V ≲ 400.</p><p class="pc-use"><b>Use when:</b> Small dense graphs, transitive closure, all-pairs queries.</p></div>
+<div class="pc-card"><h4>0-1 BFS <small>O(V + E) · O(V)</small></h4><p class="pc-pro"><b>Pros:</b> Dijkstra speed without a heap.</p><p class="pc-con"><b>Cons:</b> Only for weights of 0 or 1.</p><p class="pc-use"><b>Use when:</b> Grids where some moves are free (min obstacles to remove).</p></div>
+<div class="pc-card"><h4>Topological sort (Kahn) <small>O(V + E) · O(V)</small></h4><p class="pc-pro"><b>Pros:</b> Orders dependencies and detects cycles at the same time.</p><p class="pc-con"><b>Cons:</b> Only defined for DAGs.</p><p class="pc-use"><b>Use when:</b> Build systems, course schedule, task scheduling.</p></div>
+<div class="pc-card"><h4>Prim&#x27;s MST <small>O(E log V) · O(V)</small></h4><p class="pc-pro"><b>Pros:</b> Good on dense graphs; grows one tree.</p><p class="pc-con"><b>Cons:</b> Needs an adjacency list and a heap.</p><p class="pc-use"><b>Use when:</b> Dense graphs, when you already have adjacency lists.</p></div>
+<div class="pc-card"><h4>Kruskal&#x27;s MST <small>O(E log E) · O(V)</small></h4><p class="pc-pro"><b>Pros:</b> Simple with Union-Find; good on sparse graphs.</p><p class="pc-con"><b>Cons:</b> Sorting all edges first.</p><p class="pc-use"><b>Use when:</b> Sparse graphs, edge lists, clustering.</p></div>
+<div class="pc-card"><h4>Kosaraju / Tarjan <small>O(V + E) · O(V)</small></h4><p class="pc-pro"><b>Pros:</b> Linear-time SCCs, bridges and articulation points.</p><p class="pc-con"><b>Cons:</b> Tricky to implement correctly under pressure.</p><p class="pc-use"><b>Use when:</b> Critical connections, 2-SAT, condensing a graph into a DAG.</p></div>
+<div class="pc-card"><h4>Bipartite check <small>O(V + E) · O(V)</small></h4><p class="pc-pro"><b>Pros:</b> Simple 2-colouring.</p><p class="pc-con"><b>Cons:</b> Only answers yes/no (plus a colouring).</p><p class="pc-use"><b>Use when:</b> Possible bipartition, two teams, odd-cycle detection.</p></div>
+</div>
+<!-- dsp:pc:end -->
+
+<!-- dsp:java:start -->
+## :material-language-java: Complete runnable Java program
+
+Every algorithm on this page is a separate `static` method in **[`java/GraphAlgorithms.java`](https://github.com/khiruashish/data-structure-playbook/blob/main/java/GraphAlgorithms.java)**. `main` calls each one with a sample input and prints the input and the result. It's one file with no dependencies, so it runs directly (Java 21 or newer):
+
+```bash
+java GraphAlgorithms.java
+```
+
+??? example "GraphAlgorithms.java: full source (click to expand)"
+
+    ```java
+    --8<-- "java/GraphAlgorithms.java"
+    ```
+
+**Output** (captured from a real run):
+
+```text
+--8<-- "java/output/GraphAlgorithms.txt"
+```
+<!-- dsp:java:end -->
 
 ## Problem ladder
 
