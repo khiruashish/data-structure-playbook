@@ -21,8 +21,8 @@
 |---|---|---|
 | 1 | [Two Sum](solutions/arrays-hashing.md#lc-1) | <span class="e">Easy</span> |
 | 121 | [Best Time to Buy and Sell Stock](solutions/intervals-greedy.md#lc-121) | <span class="e">Easy</span> |
-| 937 | Reorder Data in Log Files | <span class="m">Medium</span> |
-| 819 | Most Common Word | <span class="e">Easy</span> |
+| 937 | [Reorder Data in Log Files](solutions/strings.md#lc-937) | <span class="m">Medium</span> |
+| 819 | [Most Common Word](solutions/arrays-hashing.md#lc-819) | <span class="e">Easy</span> |
 | 238 | [Product of Array Except Self](solutions/arrays-hashing.md#lc-238) | <span class="m">Medium</span> |
 | 49 | [Group Anagrams](solutions/arrays-hashing.md#lc-49) | <span class="m">Medium</span> |
 | 3 | [Longest Substring Without Repeating Characters](solutions/two-pointers-window.md#lc-3) | <span class="m">Medium</span> |
@@ -59,8 +59,8 @@
 |---|---|---|
 | 200 | [**Number of Islands** (very frequent)](solutions/graphs.md#lc-200) | <span class="m">Medium</span> |
 | 994 | [Rotting Oranges](solutions/graphs.md#lc-994) | <span class="m">Medium</span> |
-| 207 / 210 | Course Schedule I / II | <span class="m">Medium</span> |
-| 102 / 103 | Level Order / Zigzag Traversal | <span class="m">Medium</span> |
+| [207](solutions/graphs.md#lc-207) / 210 | Course Schedule I / II | <span class="m">Medium</span> |
+| 102 / [103](solutions/trees.md#lc-103) | Level Order / Zigzag Traversal | <span class="m">Medium</span> |
 | 236 | [Lowest Common Ancestor](solutions/trees.md#lc-236) | <span class="m">Medium</span> |
 | 98 | [Validate BST](solutions/trees.md#lc-98) | <span class="m">Medium</span> |
 | 199 | [Binary Tree Right Side View](solutions/trees.md#lc-199) | <span class="m">Medium</span> |
@@ -70,7 +70,7 @@
 | 297 | [Serialize and Deserialize Binary Tree](solutions/trees.md#lc-297) | <span class="h">Hard</span> |
 | 124 | [Binary Tree Maximum Path Sum](solutions/trees.md#lc-124) | <span class="h">Hard</span> |
 | 212 | [Word Search II](solutions/backtracking.md#lc-212) | <span class="h">Hard</span> |
-| 1268 | Search Suggestions System | <span class="m">Medium</span> |
+| 1268 | [Search Suggestions System](solutions/binary-search.md#lc-1268) | <span class="m">Medium</span> |
 
 ### DP, greedy, backtracking
 | # | Problem | Level |
@@ -85,8 +85,8 @@
 | 79 | [Word Search](solutions/backtracking.md#lc-79) | <span class="m">Medium</span> |
 | 17 | [Letter Combinations of a Phone Number](solutions/backtracking.md#lc-17) | <span class="m">Medium</span> |
 | 22 | [Generate Parentheses](solutions/backtracking.md#lc-22) | <span class="m">Medium</span> |
-| 1335 | Minimum Difficulty of a Job Schedule | <span class="h">Hard</span> |
-| 472 | Concatenated Words | <span class="h">Hard</span> |
+| 1335 | [Minimum Difficulty of a Job Schedule](solutions/dynamic-programming.md#lc-1335) | <span class="h">Hard</span> |
+| 472 | [Concatenated Words](solutions/dynamic-programming.md#lc-472) | <span class="h">Hard</span> |
 
 ### Online-assessment style (frequently reported themes)
 - Count the items between compartments (prefix sums + binary search)

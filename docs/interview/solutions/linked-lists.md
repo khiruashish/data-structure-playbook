@@ -23,6 +23,8 @@ Linked-list questions test pointer discipline. Two habits prevent most bugs: a *
 | 138 | [Copy List with Random Pointer](#lc-138) | <span class="m">Medium</span> | Hash map old → new | O(n) | Amazon, Microsoft |
 | 142 | [Linked List Cycle II](#lc-142) | <span class="m">Medium</span> | Floyd's tortoise and hare | O(n) | Microsoft |
 | 160 | [Intersection of Two Linked Lists](#lc-160) | <span class="e">Easy</span> | Two pointers switching lists | O(m + n) | Microsoft |
+| 237 | [Delete Node in a Linked List](#lc-237) | <span class="m">Medium</span> | Copy the next node into this one | O(1) | Microsoft |
+| 430 | [Flatten a Multilevel Doubly Linked List](#lc-430) | <span class="m">Medium</span> | DFS with a stack of pending nexts | O(n) | Microsoft |
 
 ## 206. Reverse Linked List {#lc-206}
 
@@ -241,6 +243,61 @@ Linked-list questions test pointer discipline. Two habits prevent most bugs: a *
 - Compare **nodes**, not values: equal values can belong to different nodes.
 - Lists of equal length meet in the first pass.
 - This same trick gives LCA with parent pointers (LC 1650).
+
+## 237. Delete Node in a Linked List {#lc-237}
+
+<span class="m">Medium</span> · **Pattern:** Copy the next node into this one · **Asked at:** Microsoft
+
+**Problem.** Delete a node from a singly linked list when you're given **only that node**, not the head. It is never the tail.
+
+**Brute force.** Without the head you can't find the previous node, so the usual unlink is impossible.
+
+**Key insight.** You can't remove *this* node, but you can make it **become** its successor: copy the next node's value in, then unlink the next node.
+
+**Approach.**
+
+1. `node.val = node.next.val`.
+2. `node.next = node.next.next`.
+
+```java
+--8<-- "java/solutions/LinkedLists.java:deleteNode"
+```
+
+**Complexity.** Time **O(1)** · Space **O(1)**
+
+**Edge cases & follow-ups.**
+
+- It fails on the tail node. The problem rules that out; say so.
+- Talk about the trade-off: anything holding a reference to the *next* node now points at a node that was dropped from the list.
+- This is a common warm-up question; the follow-up discussion is what's being tested.
+
+## 430. Flatten a Multilevel Doubly Linked List {#lc-430}
+
+<span class="m">Medium</span> · **Pattern:** DFS with a stack of pending nexts · **Asked at:** Microsoft
+
+**Problem.** Nodes can have a `child` list. Flatten so that each child list comes right after its parent, before the parent's old `next`.
+
+**Brute force.** Collect the nodes in DFS order into an array, then relink them: O(n) extra space.
+
+**Key insight.** It's a preorder walk. At a node with a child, splice the child list in as `next` and push the old `next` on a stack. When a list ends, pop the saved node and attach it. Keep `prev` correct and clear `child`.
+
+**Approach.**
+
+1. Walk `cur` along `next`.
+2. If `cur.child`: push `cur.next` (if any), then link `cur ↔ child` and set `child = null`.
+3. Else if `cur.next == null` and the stack isn't empty: pop and link `cur ↔ popped`.
+
+```java
+--8<-- "java/solutions/LinkedLists.java:flattenMultilevel"
+```
+
+**Complexity.** Time **O(n)** · Space **O(depth)**
+
+**Edge cases & follow-ups.**
+
+- Our test checks the list **both ways** (forward | backward), which catches a missing `prev` link.
+- A child on the tail node: nothing is pushed, and the child simply continues the list.
+- Recursive version: `flattenTail(node)` returns the last node of the flattened part.
 
 ## Run every solution on this page
 

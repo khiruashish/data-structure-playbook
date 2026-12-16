@@ -30,4 +30,25 @@ PASS  LC 269  alienOrder([abc,ab])  (prefix) ->
 PASS  LC 1631 minimumEffortPath([[1,2,2],[3,8,2],[5,3,5]]) -> 2
 PASS  LC 1631 minimumEffortPath([[1,2,3],[3,8,4],[5,3,5]]) -> 1
 PASS  LC 1631 minimumEffortPath(all-1 corridor) -> 0
+PASS  LC 305  numIslands2(3, 3, [[0,0],[0,1],[1,2],[2,1]]) -> [1, 1, 2, 3]
+PASS  LC 305  numIslands2(1, 1, [[0,0]]) -> [1]
+PASS  LC 305  numIslands2(2, 2, [[0,0],[0,0],[1,1],[0,1]])  (repeat, then a merge) -> [1, 1, 2, 1]
+PASS  LC 778  swimInWater([[0,2],[1,3]]) -> 3
+PASS  LC 778  swimInWater(5x5 spiral) -> 16
+PASS  LC 778  swimInWater([[0]]) -> 0
+PASS  LC 815  numBusesToDestination([[1,2,7],[3,6,7]], 1, 6) -> 2
+PASS  LC 815  numBusesToDestination(5 routes, 15, 12)  (unreachable) -> -1
+PASS  LC 815  numBusesToDestination([[1,2]], 1, 1)  (already there) -> 0
+PASS  LC 1101 earliestAcq(8 logs, n = 6) -> 20190301
+PASS  LC 1101 earliestAcq(5 logs, n = 4) -> 3
+PASS  LC 1101 earliestAcq(never connected) -> -1
+PASS  LC 1197 minKnightMoves(2, 1) -> 1
+PASS  LC 1197 minKnightMoves(5, 5) -> 4
+PASS  LC 1197 minKnightMoves(1, 1)  (path dips below zero) -> 2
+PASS  LC 1197 minKnightMoves(0, 0) -> 0
+PASS  LC 1197 minKnightMoves(-1, 0) -> 3
+PASS  LC 1197 minKnightMoves(300, 0) -> 150
+PASS  LC 1376 numOfMinutes(1, 0, [-1], [0]) -> 0
+PASS  LC 1376 numOfMinutes(6, 2, star) -> 1
+PASS  LC 1376 numOfMinutes(7, 6, chain) -> 21
 All tests passed.

@@ -17,21 +17,21 @@
     | 560 | [Subarray Sum Equals K](solutions/arrays-hashing.md#lc-560) | <span class="m">Medium</span> |
     | 528 | [Random Pick with Weight](solutions/design.md#lc-528) | <span class="m">Medium</span> |
     | 199 | [Binary Tree Right Side View](solutions/trees.md#lc-199) | <span class="m">Medium</span> |
-    | 938 | Range Sum of BST | <span class="e">Easy</span> |
-    | 408 | Valid Word Abbreviation | <span class="e">Easy</span> |
-    | 1762 | Buildings With an Ocean View | <span class="m">Medium</span> |
+    | 938 | [Range Sum of BST](solutions/trees.md#lc-938) | <span class="e">Easy</span> |
+    | 408 | [Valid Word Abbreviation](solutions/strings.md#lc-408) | <span class="e">Easy</span> |
+    | 1762 | [Buildings With an Ocean View](solutions/stacks.md#lc-1762) | <span class="m">Medium</span> |
     | 50 | [Pow(x, n)](solutions/matrix-math.md#lc-50) | <span class="m">Medium</span> |
     | 71 | [Simplify Path](solutions/stacks.md#lc-71) | <span class="m">Medium</span> |
     | 523 | [Continuous Subarray Sum](solutions/arrays-hashing.md#lc-523) | <span class="m">Medium</span> |
     | 31 | [Next Permutation](solutions/matrix-math.md#lc-31) | <span class="m">Medium</span> |
     | 227 | [Basic Calculator II](solutions/stacks.md#lc-227) | <span class="m">Medium</span> |
-    | 498 | Diagonal Traverse | <span class="m">Medium</span> |
-    | 339 | Nested List Weight Sum | <span class="m">Medium</span> |
+    | 498 | [Diagonal Traverse](solutions/matrix-math.md#lc-498) | <span class="m">Medium</span> |
+    | 339 | [Nested List Weight Sum](solutions/stacks.md#lc-339) | <span class="m">Medium</span> |
     | 15 | [3Sum](solutions/two-pointers-window.md#lc-15) | <span class="m">Medium</span> |
     | 76 | [Minimum Window Substring](solutions/two-pointers-window.md#lc-76) | <span class="h">Hard</span> |
     | 23 | [Merge k Sorted Lists](solutions/linked-lists.md#lc-23) | <span class="h">Hard</span> |
     | 297 | [Serialize and Deserialize Binary Tree](solutions/trees.md#lc-297) | <span class="h">Hard</span> |
-    | 301 | Remove Invalid Parentheses | <span class="h">Hard</span> |
+    | 301 | [Remove Invalid Parentheses](solutions/backtracking.md#lc-301) | <span class="h">Hard</span> |
 
 === "Apple"
 
@@ -41,18 +41,18 @@
     |---|---|---|
     | 1 | [Two Sum](solutions/arrays-hashing.md#lc-1) | <span class="e">Easy</span> |
     | 20 | [Valid Parentheses](solutions/stacks.md#lc-20) | <span class="e">Easy</span> |
-    | 191 | Number of 1 Bits | <span class="e">Easy</span> |
+    | 191 | [Number of 1 Bits](solutions/matrix-math.md#lc-191) | <span class="e">Easy</span> |
     | 146 | [LRU Cache](solutions/design.md#lc-146) | <span class="m">Medium</span> |
     | 48 | [Rotate Image](solutions/matrix-math.md#lc-48) | <span class="m">Medium</span> |
     | 56 | [Merge Intervals](solutions/intervals-greedy.md#lc-56) | <span class="m">Medium</span> |
     | 200 | [Number of Islands](solutions/graphs.md#lc-200) | <span class="m">Medium</span> |
     | 238 | [Product of Array Except Self](solutions/arrays-hashing.md#lc-238) | <span class="m">Medium</span> |
     | 380 | [Insert Delete GetRandom O(1)](solutions/design.md#lc-380) | <span class="m">Medium</span> |
-    | 384 | Shuffle an Array (Fisher-Yates) | <span class="m">Medium</span> |
-    | 341 | Flatten Nested List Iterator | <span class="m">Medium</span> |
+    | 384 | [Shuffle an Array (Fisher-Yates)](solutions/matrix-math.md#lc-384) | <span class="m">Medium</span> |
+    | 341 | [Flatten Nested List Iterator](solutions/stacks.md#lc-341) | <span class="m">Medium</span> |
     | 22 | [Generate Parentheses](solutions/backtracking.md#lc-22) | <span class="m">Medium</span> |
     | 42 | [Trapping Rain Water](solutions/two-pointers-window.md#lc-42) | <span class="h">Hard</span> |
-    | 149 | Max Points on a Line | <span class="h">Hard</span> |
+    | 149 | [Max Points on a Line](solutions/matrix-math.md#lc-149) | <span class="h">Hard</span> |
 
 === "Netflix"
 
@@ -74,8 +74,8 @@
     | 17 | [Letter Combinations of a Phone Number](solutions/backtracking.md#lc-17) | <span class="m">Medium</span> |
     | 49 | [Group Anagrams](solutions/arrays-hashing.md#lc-49) | <span class="m">Medium</span> |
     | 399 | [Evaluate Division](solutions/graphs.md#lc-399) | <span class="m">Medium</span> |
-    | 731 | My Calendar II | <span class="m">Medium</span> |
-    | 815 | Bus Routes | <span class="h">Hard</span> |
+    | 731 | [My Calendar II](solutions/intervals-greedy.md#lc-731) | <span class="m">Medium</span> |
+    | 815 | [Bus Routes](solutions/graphs.md#lc-815) | <span class="h">Hard</span> |
     | 1293 | [Shortest Path with Obstacles Elimination](solutions/graphs.md#lc-1293) | <span class="h">Hard</span> |
     | 332 | [Reconstruct Itinerary](solutions/graphs.md#lc-332) | <span class="h">Hard</span> |
     | 37 | [Sudoku Solver](solutions/backtracking.md#lc-37) | <span class="h">Hard</span> |
@@ -110,7 +110,7 @@
     | 1235 | [Maximum Profit in Job Scheduling](solutions/dynamic-programming.md#lc-1235) | <span class="h">Hard</span> |
     | 410 | [Split Array Largest Sum](solutions/binary-search.md#lc-410) | <span class="h">Hard</span> |
     | 875 | [Koko Eating Bananas](solutions/binary-search.md#lc-875) | <span class="m">Medium</span> |
-    | 968 | Binary Tree Cameras | <span class="h">Hard</span> |
+    | 968 | [Binary Tree Cameras](solutions/trees.md#lc-968) | <span class="h">Hard</span> |
     | — | Machine coding: Splitwise, Snake & Ladder, Parking Lot, Rate Limiter, In-memory KV store with TTL | — |
 
 === "Goldman Sachs / Morgan Stanley / JPMorgan"
@@ -122,9 +122,9 @@
     | 3 | [Longest Substring Without Repeating](solutions/two-pointers-window.md#lc-3) | <span class="m">Medium</span> |
     | 49 | [Group Anagrams](solutions/arrays-hashing.md#lc-49) | <span class="m">Medium</span> |
     | 64 | [Minimum Path Sum](solutions/dynamic-programming.md#lc-64) | <span class="m">Medium</span> |
-    | 1086 | High Five | <span class="e">Easy</span> |
+    | 1086 | [High Five](solutions/heaps.md#lc-1086) | <span class="e">Easy</span> |
     | 443 | [String Compression](solutions/strings.md#lc-443) | <span class="m">Medium</span> |
-    | 166 | Fraction to Recurring Decimal | <span class="m">Medium</span> |
+    | 166 | [Fraction to Recurring Decimal](solutions/matrix-math.md#lc-166) | <span class="m">Medium</span> |
     | — | Puzzles + probability, Java concurrency, SQL | — |
 
 === "Atlassian / LinkedIn / Airbnb / Stripe"

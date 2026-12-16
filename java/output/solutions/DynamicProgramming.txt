@@ -35,4 +35,28 @@ PASS  LC 10   isMatch("aab", "c*a*b") -> true
 PASS  LC 10   isMatch("mississippi", "mis*is*p*.") -> false
 PASS  LC 312  maxCoins([3,1,5,8]) -> 167
 PASS  LC 312  maxCoins([1,5]) -> 10
+PASS  LC 1027 longestArithSeqLength([3,6,9,12]) -> 4
+PASS  LC 1027 longestArithSeqLength([9,4,7,2,10]) -> 3
+PASS  LC 1027 longestArithSeqLength([20,1,15,3,10,5,8]) -> 4
+PASS  LC 1027 longestArithSeqLength([5,5,5])  (difference 0) -> 3
+PASS  LC 1048 longestStrChain([a,b,ba,bca,bda,bdca]) -> 4
+PASS  LC 1048 longestStrChain([xbc,pcxbcf,xb,cxbc,pcxbc]) -> 5
+PASS  LC 1048 longestStrChain([abcd,dbqca]) -> 1
+PASS  LC 1335 minDifficulty([6,5,4,3,2,1], 2) -> 7
+PASS  LC 1335 minDifficulty([9,9,9], 4)  (too few jobs) -> -1
+PASS  LC 1335 minDifficulty([1,1,1], 3) -> 3
+PASS  LC 1335 minDifficulty([7,1,7,1,7,1], 3) -> 15
+PASS  LC 1335 minDifficulty([11,111,22,222,33,333,44,444], 6) -> 843
+PASS  LC 1066 assignBikes(2 workers, 2 bikes) -> 6
+PASS  LC 1066 assignBikes(3 workers, 3 bikes) -> 4
+PASS  LC 1066 assignBikes(5 workers, 5 far bikes) -> 4995
+PASS  LC 472  findAllConcatenatedWords(8 words) -> [catsdogcats, dogcatsdog, ratcatdogcat]
+PASS  LC 472  findAllConcatenatedWords([cat,dog,catdog]) -> [catdog]
+PASS  LC 472  findAllConcatenatedWords([a,aa,aaa]) -> [aa, aaa]
+PASS  LC 329  longestIncreasingPath([[9,9,4],[6,6,8],[2,1,1]]) -> 4
+PASS  LC 329  longestIncreasingPath([[3,4,5],[3,2,6],[2,2,1]]) -> 4
+PASS  LC 329  longestIncreasingPath([[1]]) -> 1
+PASS  LC 2328 countPaths([[1,1],[3,4]]) -> 8
+PASS  LC 2328 countPaths([[1],[2]]) -> 3
+PASS  LC 2328 countPaths(100x100, value = r + c)  (needs the mod) -> true
 All tests passed.

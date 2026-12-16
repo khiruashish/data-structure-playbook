@@ -8,4 +8,9 @@ PASS  LC 692  topKFrequentWords([the,day,is,sunny,the,the,the,sunny,is,is], 4) -
 PASS  LC 1167 connectSticks([2,4,3]) -> 14
 PASS  LC 1167 connectSticks([1,8,3,5]) -> 30
 PASS  LC 1167 connectSticks([5]) -> 0
+PASS  LC 218  getSkyline(5 buildings) -> [[2, 10], [3, 15], [7, 12], [12, 0], [15, 10], [20, 8], [24, 0]]
+PASS  LC 218  getSkyline([[0,2,3],[2,5,3]])  (touching, same height) -> [[0, 3], [5, 0]]
+PASS  LC 218  getSkyline([[1,5,3],[1,5,5]])  (same start) -> [[1, 5], [5, 0]]
+PASS  LC 1086 highFive(2 students, 11 scores) -> [[1, 87], [2, 88]]
+PASS  LC 1086 highFive(one student, all 100) -> [[1, 100]]
 All tests passed.

@@ -1,6 +1,9 @@
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Random;
+import java.util.Set;
 
 /**
  * Interview solutions: strings. Run (Java 21+):  java Strings.java
@@ -130,6 +133,117 @@ public class Strings {
     }
     // --8<-- [end:reverseWords]
 
+    // --8<-- [start:reverseString]
+    // LC 344 Reverse String: two pointers swap from both ends toward the middle. O(n) time, O(1) space.
+    static void reverseString(char[] s) {
+        for (int l = 0, r = s.length - 1; l < r; l++, r--) {
+            char t = s[l];
+            s[l] = s[r];
+            s[r] = t;
+        }
+    }
+    // --8<-- [end:reverseString]
+
+    // --8<-- [start:validWordAbbreviation]
+    // LC 408 Valid Word Abbreviation: walk both strings. A number in abbr skips that many letters of word;
+    // a letter must match. A number may not start with '0'. O(n + m) time, O(1) space.
+    static boolean validWordAbbreviation(String word, String abbr) {
+        int i = 0, j = 0;
+        while (i < word.length() && j < abbr.length()) {
+            char c = abbr.charAt(j);
+            if (Character.isDigit(c)) {
+                if (c == '0') return false;                           // "a01b" or a bare "0" is invalid
+                int skip = 0;
+                while (j < abbr.length() && Character.isDigit(abbr.charAt(j)))
+                    skip = skip * 10 + (abbr.charAt(j++) - '0');
+                i += skip;
+            } else {
+                if (word.charAt(i) != c) return false;
+                i++;
+                j++;
+            }
+        }
+        return i == word.length() && j == abbr.length();              // both must end together
+    }
+    // --8<-- [end:validWordAbbreviation]
+
+    // --8<-- [start:licenseKeyFormatting]
+    // LC 482 License Key Formatting: build from the RIGHT, so only the first group can be short.
+    // Insert a dash before every (k+1)-th character of the reversed output. O(n) time, O(n) space.
+    static String licenseKeyFormatting(String s, int k) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = s.length() - 1; i >= 0; i--) {
+            char c = s.charAt(i);
+            if (c == '-') continue;
+            if (sb.length() % (k + 1) == k) sb.append('-');           // a group of k is full
+            sb.append(Character.toUpperCase(c));
+        }
+        return sb.reverse().toString();
+    }
+    // --8<-- [end:licenseKeyFormatting]
+
+    // --8<-- [start:reorderLogFiles]
+    // LC 937 Reorder Data in Log Files: one comparator. Letter-logs first, ordered by content then id;
+    // digit-logs compare as equal, and Java's object sort is STABLE, so they keep their input order.
+    // O(n log n * L) time, O(n) space.
+    static String[] reorderLogFiles(String[] logs) {
+        String[] out = logs.clone();
+        Arrays.sort(out, (a, b) -> {
+            int sa = a.indexOf(' '), sb = b.indexOf(' ');
+            boolean da = Character.isDigit(a.charAt(sa + 1)), db = Character.isDigit(b.charAt(sb + 1));
+            if (da || db) return da && db ? 0 : da ? 1 : -1;          // digit-logs go last, unordered
+            int cmp = a.substring(sa + 1).compareTo(b.substring(sb + 1));
+            return cmp != 0 ? cmp : a.substring(0, sa).compareTo(b.substring(0, sb));
+        });
+        return out;
+    }
+    // --8<-- [end:reorderLogFiles]
+
+    // --8<-- [start:findSecretWord]
+    // LC 843 Guess the Word: every reply "m matches" removes every candidate that doesn't share exactly
+    // m positions with the guess. Guess the MINIMAX word: the one whose worst-case reply leaves the fewest
+    // candidates. O(n^2 * L) per guess, O(n) space.
+    interface Master { int guess(String word); }
+
+    static String findSecretWord(String[] words, Master master, int allowedGuesses) {
+        List<String> cand = new ArrayList<>(Arrays.asList(words));
+        for (int g = 0; g < allowedGuesses && !cand.isEmpty(); g++) {
+            String pick = minimaxPick(cand);
+            int m = master.guess(pick);
+            if (m == pick.length()) return pick;
+            List<String> next = new ArrayList<>();
+            for (String w : cand) if (matches(w, pick) == m) next.add(w);   // only these fit the reply
+            cand = next;
+        }
+        return null;
+    }
+
+    private static String minimaxPick(List<String> cand) {
+        String best = cand.get(0);
+        int bestWorst = Integer.MAX_VALUE;
+        for (String w : cand) {
+            int[] groups = new int[w.length() + 1];                   // candidates left for each possible reply
+            for (String o : cand) groups[matches(w, o)]++;
+            int worst = Arrays.stream(groups).max().getAsInt();
+            if (worst < bestWorst) { bestWorst = worst; best = w; }
+        }
+        return best;
+    }
+
+    static int matches(String a, String b) {
+        int m = 0;
+        for (int i = 0; i < a.length(); i++) if (a.charAt(i) == b.charAt(i)) m++;
+        return m;
+    }
+    // --8<-- [end:findSecretWord]
+
+    /** Runs findSecretWord against a fake Master; returns "found in N guesses" or "not found". */
+    static String playGuessGame(String[] words, String secret) {
+        int[] calls = {0};
+        String got = findSecretWord(words, w -> { calls[0]++; return matches(w, secret); }, 10);
+        return secret.equals(got) ? "found in <= 10 guesses: " + (calls[0] <= 10) : "not found";
+    }
+
     public static void main(String[] args) {
         check("LC 5    longestPalindrome(\"babad\")", longestPalindrome("babad"), "bab");
         check("LC 5    longestPalindrome(\"cbbd\")", longestPalindrome("cbbd"), "bb");
@@ -159,6 +273,42 @@ public class Strings {
         check("LC 151  reverseWords(\"the sky is blue\")", reverseWords("the sky is blue"), "blue is sky the");
         check("LC 151  reverseWords(\"  hello world  \")", reverseWords("  hello world  "), "world hello");
         check("LC 151  reverseWords(\"a good   example\")", reverseWords("a good   example"), "example good a");
+
+        char[] hello = "hello".toCharArray();
+        reverseString(hello);
+        check("LC 344  reverseString(hello)", new String(hello), "olleh");
+        char[] hannah = "Hannah".toCharArray();
+        reverseString(hannah);
+        check("LC 344  reverseString(Hannah)", new String(hannah), "hannaH");
+
+        check("LC 408  validWordAbbreviation(internationalization, i12iz4n)", validWordAbbreviation("internationalization", "i12iz4n"), true);
+        check("LC 408  validWordAbbreviation(apple, a2e)", validWordAbbreviation("apple", "a2e"), false);
+        check("LC 408  validWordAbbreviation(substitution, s010n)  (leading zero)", validWordAbbreviation("substitution", "s010n"), false);
+        check("LC 408  validWordAbbreviation(a, 2)  (skips past the end)", validWordAbbreviation("a", "2"), false);
+
+        check("LC 482  licenseKeyFormatting(5F3Z-2e-9-w, 4)", licenseKeyFormatting("5F3Z-2e-9-w", 4), "5F3Z-2E9W");
+        check("LC 482  licenseKeyFormatting(2-5g-3-J, 2)", licenseKeyFormatting("2-5g-3-J", 2), "2-5G-3J");
+        check("LC 482  licenseKeyFormatting(---, 3)", licenseKeyFormatting("---", 3), "");
+
+        check("LC 937  reorderLogFiles(5 logs)", reorderLogFiles(new String[]{
+                        "dig1 8 1 5 1", "let1 art can", "dig2 3 6", "let2 own kit dig", "let3 art zero"}),
+                new String[]{"let1 art can", "let3 art zero", "let2 own kit dig", "dig1 8 1 5 1", "dig2 3 6"});
+        check("LC 937  reorderLogFiles(ties broken by id)", reorderLogFiles(new String[]{"b1 art", "a1 art", "d1 9"}),
+                new String[]{"a1 art", "b1 art", "d1 9"});
+
+        check("LC 843  findSecretWord(4 words, secret acckzz)",
+                playGuessGame(new String[]{"acckzz", "ccbazz", "eiowzz", "abcczz"}, "acckzz"), "found in <= 10 guesses: true");
+        Random rnd = new Random(843);
+        Set<String> pool = new LinkedHashSet<>();
+        while (pool.size() < 100) {
+            StringBuilder w = new StringBuilder();
+            for (int i = 0; i < 6; i++) w.append((char) ('a' + rnd.nextInt(26)));
+            pool.add(w.toString());
+        }
+        String[] words = pool.toArray(new String[0]);
+        boolean all = true;
+        for (String secret : words) all &= playGuessGame(words, secret).equals("found in <= 10 guesses: true");
+        check("LC 843  findSecretWord(100 random words, every one as the secret)", all, true);
         done();
     }
 

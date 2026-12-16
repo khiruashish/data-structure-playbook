@@ -26,6 +26,12 @@ First name what the nodes and edges are; often the graph is implicit (grid cells
 | 417 | [Pacific Atlantic Water Flow](#lc-417) | <span class="m">Medium</span> | Reverse multi-source BFS | O(m·n) | Google |
 | 269 | [Alien Dictionary](#lc-269) | <span class="h">Hard</span> | Build the graph from adjacent words + topological sort | O(total characters) | Google |
 | 1631 | [Path With Minimum Effort](#lc-1631) | <span class="m">Medium</span> | Dijkstra on the maximum edge | O(m·n · log(m·n)) | Google |
+| 305 | [Number of Islands II](#lc-305) | <span class="h">Hard</span> | Union-find (online) | O(k · α(mn)) | Google |
+| 778 | [Swim in Rising Water](#lc-778) | <span class="h">Hard</span> | Dijkstra on the bottleneck (minimax path) | O(n² log n) | Google |
+| 815 | [Bus Routes](#lc-815) | <span class="h">Hard</span> | BFS over buses | O(Σ route lengths) | Uber / Lyft |
+| 1101 | [The Earliest Moment When Everyone Become Friends](#lc-1101) | <span class="m">Medium</span> | Sort by time + union-find | O(L log L) | Google |
+| 1197 | [Minimum Knight Moves](#lc-1197) | <span class="m">Medium</span> | BFS with symmetry | O(max(|x|,|y|)²) | Google |
+| 1376 | [Time Needed to Inform All Employees](#lc-1376) | <span class="m">Medium</span> | Tree DFS (longest weighted path) | O(n) | Google |
 
 ## 200. Number of Islands {#lc-200}
 
@@ -434,6 +440,174 @@ First name what the nodes and edges are; often the graph is implicit (grid cells
 
 - Alternatives: binary search on the effort plus a BFS check, or Kruskal with Union-Find until the corners connect. All three are worth naming.
 - Swim in Rising Water (LC 778) is the same problem with node weights.
+
+## 305. Number of Islands II {#lc-305}
+
+<span class="h">Hard</span> · **Pattern:** Union-find (online) · **Asked at:** Google
+
+**Problem.** Land is added one cell at a time. After each addition, report the number of islands.
+
+**Brute force.** Run a full island count (LC 200) after each addition: O(k · m · n).
+
+**Key insight.** Connectivity that only grows is exactly what **union-find** handles. Each new land cell is its own island (+1). Each union with a neighbour from a different set merges two islands into one (−1).
+
+**Approach.**
+
+1. `parent[] = -1` means water.
+2. On adding a cell: if it's already land, report the same count. Otherwise make it its own parent and increment `islands`.
+3. For each land neighbour with a different root: union them and decrement `islands`.
+
+```java
+--8<-- "java/solutions/Graphs.java:numIslands2"
+```
+
+**Complexity.** Time **O(k · α(mn))** · Space **O(mn)**
+
+**Edge cases & follow-ups.**
+
+- A repeated position must not count twice; that's the test's second step.
+- Path compression (and union by rank) keeps each operation almost O(1).
+- Removing land breaks union-find: you'd need offline reverse processing or a different structure.
+
+## 778. Swim in Rising Water {#lc-778}
+
+<span class="h">Hard</span> · **Pattern:** Dijkstra on the bottleneck (minimax path) · **Asked at:** Google
+
+**Problem.** At time t you can swim through any cells with elevation ≤ t. What's the earliest time you can reach the bottom-right corner?
+
+**Brute force.** Try each t from 0 upward and run a BFS: O(n² · max).
+
+**Key insight.** The answer is the path whose **highest** cell is as low as possible. Run Dijkstra where a path's cost is `max(cost so far, cell)` instead of a sum: always expand the lowest reachable cell. When the corner is popped, its cost is the answer.
+
+**Approach.**
+
+1. Min-heap of `{time, r, c}`, seeded with `grid[0][0]`.
+2. Pop. If it's the corner, return. Otherwise push each unseen neighbour with `max(time, grid[nr][nc])`.
+3. Marking cells as seen when pushed is safe here, because the popped times never decrease.
+
+```java
+--8<-- "java/solutions/Graphs.java:swimInWater"
+```
+
+**Complexity.** Time **O(n² log n)** · Space **O(n²)**
+
+**Edge cases & follow-ups.**
+
+- Other answers: binary search on t with a BFS (O(n² log n)), or union-find adding cells in height order until the corners connect.
+- LC 1631 (Path With Minimum Effort) is the same minimax Dijkstra using height differences.
+- 1 × 1 grid → `grid[0][0]`.
+
+## 815. Bus Routes {#lc-815}
+
+<span class="h">Hard</span> · **Pattern:** BFS over buses · **Asked at:** Uber / Lyft
+
+**Problem.** Given each bus's loop of stops, what's the fewest buses to get from `source` to `target`?
+
+**Brute force.** BFS over stops, with an edge between every pair of stops on the same route: O(sum of len²) edges, which is too many.
+
+**Key insight.** The answer counts **buses**, so make each BFS level a bus ride. Map each stop to the buses that serve it. From the frontier stops, board every **unused** bus and reach all of its stops. Marking each bus as used keeps the work linear.
+
+**Approach.**
+
+1. If `source == target`, return 0.
+2. Build `stop → buses`.
+3. BFS by levels: for each stop, for each unused bus, mark it and scan its stops. Hitting `target` returns the current level.
+
+```java
+--8<-- "java/solutions/Graphs.java:numBusesToDestination"
+```
+
+**Complexity.** Time **O(Σ route lengths)** · Space **O(Σ route lengths)**
+
+**Edge cases & follow-ups.**
+
+- Unreachable → -1.
+- Marking **buses** (not just stops) is the key to performance. Without it you rescan long routes again and again.
+- Modelling buses as the graph's nodes (connected when they share a stop) is the other way to think about it.
+
+## 1101. The Earliest Moment When Everyone Become Friends {#lc-1101}
+
+<span class="m">Medium</span> · **Pattern:** Sort by time + union-find · **Asked at:** Google
+
+**Problem.** Friendship is transitive. Return the earliest log time at which everyone is connected, or -1.
+
+**Brute force.** After each log, BFS to check whether everyone is connected: O(L · (n + L)).
+
+**Key insight.** Process the logs in **time order** with union-find, counting the groups. The first union that brings the count down to 1 gives the answer.
+
+**Approach.**
+
+1. Sort the logs by timestamp.
+2. `groups = n`. For each log, union the two people. If they were in different sets, `groups--`.
+3. When `groups == 1`, return that timestamp.
+
+```java
+--8<-- "java/solutions/Graphs.java:earliestAcq"
+```
+
+**Complexity.** Time **O(L log L)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- Never fully connected → -1.
+- Repeated friendships don't decrement, because the roots are already the same.
+- This is Kruskal's idea: the moment everyone connects is when the spanning tree is complete.
+
+## 1197. Minimum Knight Moves {#lc-1197}
+
+<span class="m">Medium</span> · **Pattern:** BFS with symmetry · **Asked at:** Google
+
+**Problem.** On an infinite chessboard, what's the minimum number of knight moves from (0,0) to (x,y)?
+
+**Brute force.** BFS with no limits: it works, but it explores all four quadrants for nothing.
+
+**Key insight.** It's a shortest path in an unweighted graph, so use BFS. The board is symmetric, so solve for `(|x|, |y|)` and stop the search from wandering into negative space, except for a margin of 2: near the origin, a shortest path can dip slightly below zero (e.g. to (1,1) takes 2 moves via (2,-1)).
+
+**Approach.**
+
+1. Target `(|x|, |y|)`.
+2. BFS by levels from (0,0), skipping cells with a coordinate < -2.
+3. Return the level at which the target is dequeued.
+
+```java
+--8<-- "java/solutions/Graphs.java:minKnightMoves"
+```
+
+**Complexity.** Time **O(max(|x|,|y|)²)** · Space **O(max(|x|,|y|)²)**
+
+**Edge cases & follow-ups.**
+
+- Encode a cell as one `long` key so the `HashSet` stays fast.
+- Bidirectional BFS roughly halves the search. There's also an O(1)-ish formula and a memoized DFS, but BFS is what's expected.
+- (0,0) → 0, (1,1) → 2, (-1,0) → 3.
+
+## 1376. Time Needed to Inform All Employees {#lc-1376}
+
+<span class="m">Medium</span> · **Pattern:** Tree DFS (longest weighted path) · **Asked at:** Google
+
+**Problem.** Each manager takes `informTime[m]` minutes to tell their direct reports. How long until everyone knows?
+
+**Brute force.** For each employee, walk up the manager chain to the head and add the times: O(n · depth), up to O(n²).
+
+**Key insight.** The company is a tree. An employee hears the news at the sum of `informTime` along the path from the head, so the answer is the **longest weighted root-to-node path**. Build the children lists and DFS from the head.
+
+**Approach.**
+
+1. Build `reports[manager]` lists.
+2. DFS (stack) from `{head, 0}`. Each report gets `time + informTime[manager]`.
+3. Track the maximum.
+
+```java
+--8<-- "java/solutions/Graphs.java:numOfMinutes"
+```
+
+**Complexity.** Time **O(n)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- A single employee → 0.
+- A chain of 10⁵ employees would overflow a recursive DFS; the explicit stack avoids that.
+- The walk-up version with memo (`time[i] = informTime[manager] + time[manager]`) is also O(n).
 
 ## Run every solution on this page
 

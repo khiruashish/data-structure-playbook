@@ -1,6 +1,11 @@
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Interview solutions: backtracking. Run (Java 21+):  java Backtracking.java
@@ -164,6 +169,80 @@ public class Backtracking {
     }
     // --8<-- [end:solveNQueens]
 
+    // --8<-- [start:removeInvalidParentheses]
+    // LC 301 Remove Invalid Parentheses: first count the minimum removals. An unmatched ')' must go;
+    // each '(' still open at the end must go. Then backtrack, removing exactly that many of each.
+    // Skip a char equal to the one before it (removing either gives the same string), and only start
+    // removing at or after the last removal point, so each result is built once. A set catches the rest.
+    // O(2^n * n) worst case, O(n) recursion depth.
+    static List<String> removeInvalidParentheses(String s) {
+        int open = 0, close = 0;
+        for (char c : s.toCharArray()) {
+            if (c == '(') open++;
+            else if (c == ')') {
+                if (open > 0) open--;
+                else close++;                                         // a ')' with nothing to match
+            }
+        }
+        Set<String> out = new TreeSet<>();
+        removeParens(s, 0, open, close, out);
+        return new ArrayList<>(out);
+    }
+
+    private static void removeParens(String s, int start, int open, int close, Set<String> out) {
+        if (open == 0 && close == 0) {
+            if (balanced(s)) out.add(s);
+            return;
+        }
+        for (int i = start; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (i > start && c == s.charAt(i - 1)) continue;          // same removal as the previous char
+            String next = s.substring(0, i) + s.substring(i + 1);
+            if (c == ')' && close > 0) removeParens(next, i, open, close - 1, out);
+            else if (c == '(' && open > 0) removeParens(next, i, open - 1, close, out);
+        }
+    }
+
+    private static boolean balanced(String s) {
+        int depth = 0;
+        for (char c : s.toCharArray()) {
+            if (c == '(') depth++;
+            else if (c == ')' && --depth < 0) return false;
+        }
+        return depth == 0;
+    }
+    // --8<-- [end:removeInvalidParentheses]
+
+    // --8<-- [start:wordBreakII]
+    // LC 140 Word Break II: backtracking over the end of the first word, with MEMOIZATION by start index.
+    // Each suffix's sentence list is built once. Without the memo, inputs like "aaaa...ab" blow up.
+    // Output can be exponential, so the time is O(n^2 + total output size); O(n * output) space.
+    static List<String> wordBreakII(String s, List<String> wordDict) {
+        return sentencesFrom(s, 0, new HashSet<>(wordDict), new HashMap<>());
+    }
+
+    private static List<String> sentencesFrom(String s, int start, Set<String> dict, Map<Integer, List<String>> memo) {
+        if (start == s.length()) return List.of("");                  // one way to finish: no more words
+        List<String> cached = memo.get(start);
+        if (cached != null) return cached;
+        List<String> out = new ArrayList<>();
+        for (int end = start + 1; end <= s.length(); end++) {
+            String word = s.substring(start, end);
+            if (!dict.contains(word)) continue;
+            for (String rest : sentencesFrom(s, end, dict, memo))
+                out.add(rest.isEmpty() ? word : word + " " + rest);
+        }
+        memo.put(start, out);
+        return out;
+    }
+    // --8<-- [end:wordBreakII]
+
+    static List<String> sorted(List<String> xs) {
+        List<String> copy = new ArrayList<>(xs);
+        copy.sort(null);
+        return copy;
+    }
+
     public static void main(String[] args) {
         check("LC 17   letterCombinations(\"23\")", letterCombinations("23"), "[ad, ae, af, bd, be, bf, cd, ce, cf]");
         check("LC 17   letterCombinations(\"\")", letterCombinations(""), "[]");
@@ -192,6 +271,18 @@ public class Backtracking {
         check("LC 51   solveNQueens(4)", solveNQueens(4), "[[.Q.., ...Q, Q..., ..Q.], [..Q., Q..., ...Q, .Q..]]");
         check("LC 51   solveNQueens(1)", solveNQueens(1), "[[Q]]");
         check("LC 51   solveNQueens(8).size()", solveNQueens(8).size(), 92);
+
+        check("LC 301  removeInvalidParentheses(\"()())()\")", removeInvalidParentheses("()())()"), "[(())(), ()()()]");
+        check("LC 301  removeInvalidParentheses(\"(a)())()\")", removeInvalidParentheses("(a)())()"), "[(a())(), (a)()()]");
+        check("LC 301  removeInvalidParentheses(\")(\") == [\"\"]  (one empty string)", removeInvalidParentheses(")(").equals(List.of("")), true);
+        check("LC 301  removeInvalidParentheses(\"x(()\")", removeInvalidParentheses("x(()"), "[x()]");
+
+        check("LC 140  wordBreakII(catsanddog)", sorted(wordBreakII("catsanddog", List.of("cat", "cats", "and", "sand", "dog"))),
+                "[cat sand dog, cats and dog]");
+        check("LC 140  wordBreakII(pineapplepenapple)",
+                sorted(wordBreakII("pineapplepenapple", List.of("apple", "pen", "applepen", "pine", "pineapple"))),
+                "[pine apple pen apple, pine applepen apple, pineapple pen apple]");
+        check("LC 140  wordBreakII(catsandog)  (no sentence)", wordBreakII("catsandog", List.of("cats", "dog", "sand", "and", "cat")), "[]");
         done();
     }
 

@@ -15,4 +15,17 @@ PASS  LC 13   romanToInt("MCMXCIV") -> 1994
 PASS  LC 151  reverseWords("the sky is blue") -> blue is sky the
 PASS  LC 151  reverseWords("  hello world  ") -> world hello
 PASS  LC 151  reverseWords("a good   example") -> example good a
+PASS  LC 344  reverseString(hello) -> olleh
+PASS  LC 344  reverseString(Hannah) -> hannaH
+PASS  LC 408  validWordAbbreviation(internationalization, i12iz4n) -> true
+PASS  LC 408  validWordAbbreviation(apple, a2e) -> false
+PASS  LC 408  validWordAbbreviation(substitution, s010n)  (leading zero) -> false
+PASS  LC 408  validWordAbbreviation(a, 2)  (skips past the end) -> false
+PASS  LC 482  licenseKeyFormatting(5F3Z-2e-9-w, 4) -> 5F3Z-2E9W
+PASS  LC 482  licenseKeyFormatting(2-5g-3-J, 2) -> 2-5G-3J
+PASS  LC 482  licenseKeyFormatting(---, 3) -> 
+PASS  LC 937  reorderLogFiles(5 logs) -> [let1 art can, let3 art zero, let2 own kit dig, dig1 8 1 5 1, dig2 3 6]
+PASS  LC 937  reorderLogFiles(ties broken by id) -> [a1 art, b1 art, d1 9]
+PASS  LC 843  findSecretWord(4 words, secret acckzz) -> found in <= 10 guesses: true
+PASS  LC 843  findSecretWord(100 random words, every one as the secret) -> true
 All tests passed.

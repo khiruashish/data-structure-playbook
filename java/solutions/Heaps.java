@@ -6,6 +6,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
+import java.util.TreeMap;
 
 /**
  * Interview solutions: heaps & top-K. Run (Java 21+):  java Heaps.java
@@ -117,6 +118,57 @@ public class Heaps {
     }
     // --8<-- [end:connectSticks]
 
+    // --8<-- [start:getSkyline]
+    // LC 218 The Skyline Problem: sweep the x-coordinates. At a building's left edge add its height to the
+    // live set; at its right edge remove it. After each event, the skyline height is the max of the live
+    // set; emit a key point whenever it changes. A TreeMap<height, count> is a max-heap that also removes
+    // an arbitrary height in O(log n). O(n log n) time, O(n) space.
+    static List<List<Integer>> getSkyline(int[][] buildings) {
+        List<int[]> events = new ArrayList<>();
+        for (int[] b : buildings) {
+            events.add(new int[]{b[0], -b[2]});                       // start: negative, so starts sort first
+            events.add(new int[]{b[1], b[2]});                        // end
+        }
+        // Same x: starts before ends; taller starts first; shorter ends first. No fake key points.
+        events.sort((a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(a[1], b[1]));
+        TreeMap<Integer, Integer> live = new TreeMap<>(Map.of(0, 1));  // ground level is always live
+        List<List<Integer>> out = new ArrayList<>();
+        int prev = 0;
+        for (int[] e : events) {
+            if (e[1] < 0) live.merge(-e[1], 1, Integer::sum);
+            else live.merge(e[1], -1, (a, b) -> a + b == 0 ? null : a + b);  // null removes the key
+            int cur = live.lastKey();
+            if (cur != prev) {
+                out.add(List.of(e[0], cur));
+                prev = cur;
+            }
+        }
+        return out;
+    }
+    // --8<-- [end:getSkyline]
+
+    // --8<-- [start:highFive]
+    // LC 1086 High Five: keep a size-5 MIN-heap per student (the top-K pattern), so its top is the
+    // smallest of the best five. A TreeMap keeps the student ids sorted for the output.
+    // O(n log 5) = O(n) heap work + O(s log s) for the ids, O(s) space.
+    static int[][] highFive(int[][] items) {
+        TreeMap<Integer, PriorityQueue<Integer>> best = new TreeMap<>();
+        for (int[] it : items) {
+            PriorityQueue<Integer> h = best.computeIfAbsent(it[0], k -> new PriorityQueue<>());
+            h.offer(it[1]);
+            if (h.size() > 5) h.poll();                               // drop the lowest of six
+        }
+        int[][] out = new int[best.size()][];
+        int i = 0;
+        for (Map.Entry<Integer, PriorityQueue<Integer>> e : best.entrySet()) {
+            int sum = 0;
+            for (int s : e.getValue()) sum += s;
+            out[i++] = new int[]{e.getKey(), sum / 5};                // integer division, as the problem asks
+        }
+        return out;
+    }
+    // --8<-- [end:highFive]
+
     public static void main(String[] args) {
         check("LC 215  findKthLargest([3,2,1,5,6,4], 2)", findKthLargest(new int[]{3, 2, 1, 5, 6, 4}, 2), 5);
         check("LC 215  findKthLargest([3,2,3,1,2,4,5,5,6], 4)", findKthLargest(new int[]{3, 2, 3, 1, 2, 4, 5, 5, 6}, 4), 4);
@@ -142,6 +194,17 @@ public class Heaps {
         check("LC 1167 connectSticks([2,4,3])", connectSticks(new int[]{2, 4, 3}), 14);
         check("LC 1167 connectSticks([1,8,3,5])", connectSticks(new int[]{1, 8, 3, 5}), 30);
         check("LC 1167 connectSticks([5])", connectSticks(new int[]{5}), 0);
+
+        check("LC 218  getSkyline(5 buildings)",
+                getSkyline(new int[][]{{2, 9, 10}, {3, 7, 15}, {5, 12, 12}, {15, 20, 10}, {19, 24, 8}}),
+                "[[2, 10], [3, 15], [7, 12], [12, 0], [15, 10], [20, 8], [24, 0]]");
+        check("LC 218  getSkyline([[0,2,3],[2,5,3]])  (touching, same height)", getSkyline(new int[][]{{0, 2, 3}, {2, 5, 3}}), "[[0, 3], [5, 0]]");
+        check("LC 218  getSkyline([[1,5,3],[1,5,5]])  (same start)", getSkyline(new int[][]{{1, 5, 3}, {1, 5, 5}}), "[[1, 5], [5, 0]]");
+
+        check("LC 1086 highFive(2 students, 11 scores)", highFive(new int[][]{{1, 91}, {1, 92}, {2, 93}, {2, 97}, {1, 60}, {2, 77},
+                {1, 65}, {1, 87}, {1, 100}, {2, 100}, {2, 76}}), new int[][]{{1, 87}, {2, 88}});
+        check("LC 1086 highFive(one student, all 100)", highFive(new int[][]{{1, 100}, {1, 100}, {1, 100}, {1, 100}, {1, 100}}),
+                new int[][]{{1, 100}});
         done();
     }
 

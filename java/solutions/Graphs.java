@@ -409,6 +409,163 @@ public class Graphs {
     }
     // --8<-- [end:minimumEffortPath]
 
+    // --8<-- [start:numIslands2]
+    // LC 305 Number of Islands II: online connectivity is union-find's job. Each new land cell starts as
+    // its own island (+1); every union with a land neighbour in a different set merges two islands (-1).
+    // O(k * alpha(mn)) time for k additions, O(mn) space. A repeated position changes nothing.
+    static List<Integer> numIslands2(int m, int n, int[][] positions) {
+        int[] parent = new int[m * n];
+        Arrays.fill(parent, -1);                                      // -1 = water
+        List<Integer> out = new ArrayList<>();
+        int islands = 0;
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int[] p : positions) {
+            int id = p[0] * n + p[1];
+            if (parent[id] == -1) {
+                parent[id] = id;
+                islands++;
+                for (int[] d : dirs) {
+                    int r = p[0] + d[0], c = p[1] + d[1];
+                    if (r < 0 || c < 0 || r >= m || c >= n || parent[r * n + c] == -1) continue;
+                    int a = findRoot(parent, id), b = findRoot(parent, r * n + c);
+                    if (a != b) {
+                        parent[a] = b;
+                        islands--;                                    // two islands became one
+                    }
+                }
+            }
+            out.add(islands);
+        }
+        return out;
+    }
+
+    private static int findRoot(int[] parent, int x) {
+        while (parent[x] != x) {
+            parent[x] = parent[parent[x]];                            // path halving
+            x = parent[x];
+        }
+        return x;
+    }
+    // --8<-- [end:numIslands2]
+
+    // --8<-- [start:swimInWater]
+    // LC 778 Swim in Rising Water: minimize the MAXIMUM elevation along a path (a bottleneck path).
+    // Dijkstra with "cost = max(cost so far, cell)" instead of a sum: always expand the lowest reachable
+    // cell. The first time the corner is popped, its cost is the answer. O(n^2 log n) time, O(n^2) space.
+    static int swimInWater(int[][] grid) {
+        int n = grid.length;
+        boolean[][] seen = new boolean[n][n];
+        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));  // {time, r, c}
+        pq.offer(new int[]{grid[0][0], 0, 0});
+        seen[0][0] = true;
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        while (true) {
+            int[] cur = pq.poll();
+            if (cur[1] == n - 1 && cur[2] == n - 1) return cur[0];
+            for (int[] d : dirs) {
+                int r = cur[1] + d[0], c = cur[2] + d[1];
+                if (r < 0 || c < 0 || r >= n || c >= n || seen[r][c]) continue;
+                seen[r][c] = true;
+                pq.offer(new int[]{Math.max(cur[0], grid[r][c]), r, c});
+            }
+        }
+    }
+    // --8<-- [end:swimInWater]
+
+    // --8<-- [start:numBusesToDestination]
+    // LC 815 Bus Routes: the answer counts BUSES, not stops, so BFS by bus. Map each stop to the buses
+    // that serve it. Each BFS level boards every unused bus at the frontier stops and reaches all of
+    // their stops. Marking a bus as used makes each route's stop list scanned once.
+    // O(sum of route lengths) time and space.
+    static int numBusesToDestination(int[][] routes, int source, int target) {
+        if (source == target) return 0;
+        Map<Integer, List<Integer>> busesAt = new HashMap<>();
+        for (int b = 0; b < routes.length; b++)
+            for (int s : routes[b]) busesAt.computeIfAbsent(s, k -> new ArrayList<>()).add(b);
+        boolean[] usedBus = new boolean[routes.length];
+        Set<Integer> seenStop = new HashSet<>(List.of(source));
+        Queue<Integer> q = new ArrayDeque<>(List.of(source));
+        for (int buses = 1; !q.isEmpty(); buses++) {
+            for (int size = q.size(); size > 0; size--) {
+                for (int b : busesAt.getOrDefault(q.poll(), List.of())) {
+                    if (usedBus[b]) continue;
+                    usedBus[b] = true;
+                    for (int s : routes[b]) {
+                        if (s == target) return buses;
+                        if (seenStop.add(s)) q.offer(s);
+                    }
+                }
+            }
+        }
+        return -1;
+    }
+    // --8<-- [end:numBusesToDestination]
+
+    // --8<-- [start:earliestAcq]
+    // LC 1101 Earliest Moment When Everyone Become Friends: process the logs in time order with
+    // union-find, counting groups. The first union that brings the count to 1 is the answer.
+    // O(L log L) for the sort + O(L * alpha(n)), O(n) space.
+    static int earliestAcq(int[][] logs, int n) {
+        int[][] sorted = logs.clone();
+        Arrays.sort(sorted, (a, b) -> Integer.compare(a[0], b[0]));
+        int[] parent = new int[n];
+        for (int i = 0; i < n; i++) parent[i] = i;
+        int groups = n;
+        for (int[] log : sorted) {
+            int a = findRoot(parent, log[1]), b = findRoot(parent, log[2]);
+            if (a != b) {
+                parent[a] = b;
+                if (--groups == 1) return log[0];
+            }
+        }
+        return -1;
+    }
+    // --8<-- [end:earliestAcq]
+
+    // --8<-- [start:minKnightMoves]
+    // LC 1197 Minimum Knight Moves (infinite board): plain BFS from the origin. The board is symmetric,
+    // so solve for (|x|, |y|) and limit the search to cells with both coordinates >= -2. Near the origin a
+    // shortest path can briefly go negative, e.g. to (1, 1). O(max(|x|,|y|)^2) time and space.
+    static int minKnightMoves(int x, int y) {
+        int tx = Math.abs(x), ty = Math.abs(y);
+        int[][] moves = {{1, 2}, {2, 1}, {-1, 2}, {2, -1}, {1, -2}, {-2, 1}, {-1, -2}, {-2, -1}};
+        Set<Long> seen = new HashSet<>(List.of(0L));
+        Queue<int[]> q = new ArrayDeque<>(List.<int[]>of(new int[]{0, 0}));
+        for (int steps = 0; ; steps++) {
+            for (int size = q.size(); size > 0; size--) {
+                int[] cur = q.poll();
+                if (cur[0] == tx && cur[1] == ty) return steps;
+                for (int[] mv : moves) {
+                    int r = cur[0] + mv[0], c = cur[1] + mv[1];
+                    if (r < -2 || c < -2) continue;
+                    if (seen.add((long) r << 32 | (c & 0xffffffffL))) q.offer(new int[]{r, c});
+                }
+            }
+        }
+    }
+    // --8<-- [end:minKnightMoves]
+
+    // --8<-- [start:numOfMinutes]
+    // LC 1376 Time Needed to Inform All Employees: the company is a tree rooted at the head. The time to
+    // reach an employee is the sum of informTime along the path from the head; the answer is the longest
+    // such path. Build the children lists, then DFS (an explicit stack, so a long chain can't overflow).
+    // O(n) time, O(n) space.
+    static int numOfMinutes(int n, int headID, int[] manager, int[] informTime) {
+        List<List<Integer>> reports = new ArrayList<>();
+        for (int i = 0; i < n; i++) reports.add(new ArrayList<>());
+        for (int i = 0; i < n; i++) if (manager[i] != -1) reports.get(manager[i]).add(i);
+        int longest = 0;
+        Deque<int[]> stack = new ArrayDeque<>();
+        stack.push(new int[]{headID, 0});                             // {employee, minute they hear the news}
+        while (!stack.isEmpty()) {
+            int[] cur = stack.pop();
+            longest = Math.max(longest, cur[1]);
+            for (int r : reports.get(cur[0])) stack.push(new int[]{r, cur[1] + informTime[cur[0]]});
+        }
+        return longest;
+    }
+    // --8<-- [end:numOfMinutes]
+
     public static void main(String[] args) {
         char[][] g1 = {"11110".toCharArray(), "11010".toCharArray(), "11000".toCharArray(), "00000".toCharArray()};
         check("LC 200  numIslands(grid 1)", numIslands(g1), 1);
@@ -494,6 +651,37 @@ public class Graphs {
         check("LC 1631 minimumEffortPath([[1,2,3],[3,8,4],[5,3,5]])", minimumEffortPath(new int[][]{{1, 2, 3}, {3, 8, 4}, {5, 3, 5}}), 1);
         check("LC 1631 minimumEffortPath(all-1 corridor)",
                 minimumEffortPath(new int[][]{{1, 2, 1, 1, 1}, {1, 2, 1, 2, 1}, {1, 2, 1, 2, 1}, {1, 2, 1, 2, 1}, {1, 1, 1, 2, 1}}), 0);
+
+        check("LC 305  numIslands2(3, 3, [[0,0],[0,1],[1,2],[2,1]])", numIslands2(3, 3, new int[][]{{0, 0}, {0, 1}, {1, 2}, {2, 1}}), "[1, 1, 2, 3]");
+        check("LC 305  numIslands2(1, 1, [[0,0]])", numIslands2(1, 1, new int[][]{{0, 0}}), "[1]");
+        check("LC 305  numIslands2(2, 2, [[0,0],[0,0],[1,1],[0,1]])  (repeat, then a merge)",
+                numIslands2(2, 2, new int[][]{{0, 0}, {0, 0}, {1, 1}, {0, 1}}), "[1, 1, 2, 1]");
+
+        check("LC 778  swimInWater([[0,2],[1,3]])", swimInWater(new int[][]{{0, 2}, {1, 3}}), 3);
+        check("LC 778  swimInWater(5x5 spiral)", swimInWater(new int[][]{{0, 1, 2, 3, 4}, {24, 23, 22, 21, 5},
+                {12, 13, 14, 15, 16}, {11, 17, 18, 19, 20}, {10, 9, 8, 7, 6}}), 16);
+        check("LC 778  swimInWater([[0]])", swimInWater(new int[][]{{0}}), 0);
+
+        check("LC 815  numBusesToDestination([[1,2,7],[3,6,7]], 1, 6)", numBusesToDestination(new int[][]{{1, 2, 7}, {3, 6, 7}}, 1, 6), 2);
+        check("LC 815  numBusesToDestination(5 routes, 15, 12)  (unreachable)",
+                numBusesToDestination(new int[][]{{7, 12}, {4, 5, 15}, {6}, {15, 19}, {9, 12, 13}}, 15, 12), -1);
+        check("LC 815  numBusesToDestination([[1,2]], 1, 1)  (already there)", numBusesToDestination(new int[][]{{1, 2}}, 1, 1), 0);
+
+        check("LC 1101 earliestAcq(8 logs, n = 6)", earliestAcq(new int[][]{{20190101, 0, 1}, {20190104, 3, 4}, {20190107, 2, 3},
+                {20190211, 1, 5}, {20190224, 2, 4}, {20190301, 0, 3}, {20190312, 1, 2}, {20190322, 4, 5}}, 6), 20190301);
+        check("LC 1101 earliestAcq(5 logs, n = 4)", earliestAcq(new int[][]{{0, 2, 0}, {1, 0, 1}, {3, 0, 3}, {4, 1, 2}, {7, 3, 1}}, 4), 3);
+        check("LC 1101 earliestAcq(never connected)", earliestAcq(new int[][]{{1, 0, 1}}, 3), -1);
+
+        check("LC 1197 minKnightMoves(2, 1)", minKnightMoves(2, 1), 1);
+        check("LC 1197 minKnightMoves(5, 5)", minKnightMoves(5, 5), 4);
+        check("LC 1197 minKnightMoves(1, 1)  (path dips below zero)", minKnightMoves(1, 1), 2);
+        check("LC 1197 minKnightMoves(0, 0)", minKnightMoves(0, 0), 0);
+        check("LC 1197 minKnightMoves(-1, 0)", minKnightMoves(-1, 0), 3);
+        check("LC 1197 minKnightMoves(300, 0)", minKnightMoves(300, 0), 150);
+
+        check("LC 1376 numOfMinutes(1, 0, [-1], [0])", numOfMinutes(1, 0, new int[]{-1}, new int[]{0}), 0);
+        check("LC 1376 numOfMinutes(6, 2, star)", numOfMinutes(6, 2, new int[]{2, 2, -1, 2, 2, 2}, new int[]{0, 0, 1, 0, 0, 0}), 1);
+        check("LC 1376 numOfMinutes(7, 6, chain)", numOfMinutes(7, 6, new int[]{1, 2, 3, 4, 5, 6, -1}, new int[]{0, 6, 5, 4, 3, 2, 1}), 21);
         done();
     }
 

@@ -19,6 +19,10 @@ Use a stack when the most recent unfinished thing is the one that matters: brack
 | 227 | [Basic Calculator II](#lc-227) | <span class="m">Medium</span> | Stack with operator precedence | O(n) | Meta |
 | 71 | [Simplify Path](#lc-71) | <span class="m">Medium</span> | Stack of directory names | O(n) | Meta |
 | 901 | [Online Stock Span](#lc-901) | <span class="m">Medium</span> | Monotonic stack with counts | amortised O(1) per call | Adobe / Salesforce / Oracle |
+| 853 | [Car Fleet](#lc-853) | <span class="m">Medium</span> | Sort by position + monotonic stack of times | O(n log n) | Google |
+| 1762 | [Buildings With an Ocean View](#lc-1762) | <span class="m">Medium</span> | Right-to-left max / monotonic stack | O(n) | Meta |
+| 339 | [Nested List Weight Sum](#lc-339) | <span class="m">Medium</span> | DFS with depth | O(N), N = all elements | Meta |
+| 341 | [Flatten Nested List Iterator](#lc-341) | <span class="m">Medium</span> | Stack of iterators (lazy) | amortized O(1) per call | Apple |
 
 ## 20. Valid Parentheses {#lc-20}
 
@@ -238,6 +242,117 @@ Use a stack when the most recent unfinished thing is the one that matters: brack
 
 - This is LC 739 (Daily Temperatures) looking backwards, built online.
 - Storing spans is what makes it O(1) amortised: you never re-walk popped days.
+
+## 853. Car Fleet {#lc-853}
+
+<span class="m">Medium</span> · **Pattern:** Sort by position + monotonic stack of times · **Asked at:** Google
+
+**Problem.** Cars drive toward a target and can't pass each other; a car that catches up joins the car ahead as one fleet. How many fleets arrive?
+
+**Brute force.** Simulate time steps: slow, and it breaks on fractional meeting times.
+
+**Key insight.** Sort the cars by position, **closest to the target first**. Work out each car's solo arrival time. A car that would arrive **no later** than the fleet in front catches it and merges. Only a car that arrives strictly later starts a new fleet.
+
+**Approach.**
+
+1. Sort the indices by position, descending.
+2. `t = (target - pos) / speed` as a double.
+3. If `t > aheadTime`, count a new fleet and set `aheadTime = t`. Otherwise the car merges.
+
+```java
+--8<-- "java/solutions/Stacks.java:carFleet"
+```
+
+**Complexity.** Time **O(n log n)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- Equal arrival times merge: catching up exactly at the target still counts as one fleet.
+- Use doubles, or compare `(target-p1)*s2` with `(target-p2)*s1` in longs to avoid rounding.
+- As a monotonic stack of times, only the top is ever compared, so a single variable does the job.
+
+## 1762. Buildings With an Ocean View {#lc-1762}
+
+<span class="m">Medium</span> · **Pattern:** Right-to-left max / monotonic stack · **Asked at:** Meta
+
+**Problem.** The ocean is on the right. Return the indices of the buildings that are taller than every building to their right.
+
+**Brute force.** For each building, scan everything to its right: O(n²).
+
+**Key insight.** Scan from the **right**, tracking the tallest height seen so far. A building has a view exactly when it's taller than that maximum. Pushing these indices onto a stack during the scan leaves them in ascending order with no extra sort.
+
+**Approach.**
+
+1. `tallest = 0`. For `i` from `n-1` down to 0:
+2. if `h[i] > tallest`, push `i` and set `tallest = h[i]`.
+3. Read the stack top-first; that order is already ascending.
+
+```java
+--8<-- "java/solutions/Stacks.java:findBuildings"
+```
+
+**Complexity.** Time **O(n)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- Equal heights block the view: `[2,2,2,2]` → `[3]`.
+- If you must scan left to right (streaming input), keep a monotonic **decreasing** stack and pop every building that the new one blocks.
+- Meta asks this a lot.
+
+## 339. Nested List Weight Sum {#lc-339}
+
+<span class="m">Medium</span> · **Pattern:** DFS with depth · **Asked at:** Meta
+
+**Problem.** Sum every integer in a nested list, each multiplied by its depth (the top level is depth 1).
+
+**Brute force.** Flatten with each value's depth into a list, then sum it: correct, but it uses extra memory for no reason.
+
+**Key insight.** This is a tree walk. Lists are internal nodes and integers are leaves. Pass the depth down the recursion and add `value * depth` at each leaf.
+
+**Approach.**
+
+1. `depthSum(list, 1)`.
+2. For each element: an integer adds `value * depth`; a list adds `depthSum(sublist, depth + 1)`.
+
+```java
+--8<-- "java/solutions/Stacks.java:depthSum"
+```
+
+**Complexity.** Time **O(N), N = all elements** · Space **O(D) recursion**
+
+**Edge cases & follow-ups.**
+
+- Empty inner lists add 0.
+- LC 364 (weights inverted, so the deepest level counts 1): BFS keeping a running `levelSum` and adding it once per level. No need to know the max depth first.
+- BFS by level works here too: `sum += level * levelSum`.
+
+## 341. Flatten Nested List Iterator {#lc-341}
+
+<span class="m">Medium</span> · **Pattern:** Stack of iterators (lazy) · **Asked at:** Apple
+
+**Problem.** Write an iterator that returns every integer in a nested list, in order.
+
+**Brute force.** Flatten everything in the constructor: O(N) memory up front, and it doesn't work on a huge or streaming input.
+
+**Key insight.** Be **lazy**: keep a stack of iterators, one per list level you're inside. `hasNext()` does the work. It pops used-up levels and descends into sublists until an integer is ready, or the stack is empty.
+
+**Approach.**
+
+1. Push the top-level iterator.
+2. `hasNext`: while nothing is ready, pop if the top iterator is used up; otherwise take its next element. An integer becomes `ready`; a list gets its iterator pushed.
+3. `next` calls `hasNext()`, then returns and clears `ready`.
+
+```java
+--8<-- "java/solutions/Stacks.java:nestedIterator"
+```
+
+**Complexity.** Time **amortized O(1) per call** · Space **O(D)**
+
+**Edge cases & follow-ups.**
+
+- `[[],[[]],3]` must yield just `3`. Empty lists are why the work belongs in `hasNext`, not `next`.
+- Calling `hasNext()` twice must not skip anything, so cache the value in `ready`.
+- Interviewers check that `next()` works even when `hasNext()` wasn't called first.
 
 ## Run every solution on this page
 

@@ -171,6 +171,39 @@ public class ArraysHashing {
     // --8<-- [end:numMatrix]
 
     // ------------------------------------------------------------------ tests
+    // --8<-- [start:mostCommonWord]
+    // LC 819 Most Common Word: lowercase, split on anything that isn't a letter, count the words that
+    // aren't banned and track the leader as you go. O(n + b) time, O(n + b) space.
+    static String mostCommonWord(String paragraph, String[] banned) {
+        Set<String> ban = new HashSet<>(Arrays.asList(banned));
+        Map<String, Integer> count = new HashMap<>();
+        String best = "";
+        for (String w : paragraph.toLowerCase().split("[^a-z]+")) {
+            if (w.isEmpty() || ban.contains(w)) continue;          // split can yield "" at the start
+            int c = count.merge(w, 1, Integer::sum);
+            if (c > count.getOrDefault(best, 0)) best = w;
+        }
+        return best;
+    }
+    // --8<-- [end:mostCommonWord]
+
+    // --8<-- [start:numUniqueEmails]
+    // LC 929 Unique Email Addresses: normalize each address to its canonical form, put it in a set.
+    // Local name: drop everything from the first '+', then remove dots. The domain stays as is.
+    // O(total length) time and space.
+    static int numUniqueEmails(String[] emails) {
+        Set<String> seen = new HashSet<>();
+        for (String e : emails) {
+            int at = e.indexOf('@');
+            String local = e.substring(0, at);
+            int plus = local.indexOf('+');
+            if (plus >= 0) local = local.substring(0, plus);
+            seen.add(local.replace(".", "") + e.substring(at));     // dots only matter before the '@'
+        }
+        return seen.size();
+    }
+    // --8<-- [end:numUniqueEmails]
+
     public static void main(String[] args) {
         check("LC 1    twoSum([2,7,11,15], 9)", twoSum(new int[]{2, 7, 11, 15}, 9), new int[]{0, 1});
         check("LC 1    twoSum([3,2,4], 6)", twoSum(new int[]{3, 2, 4}, 6), new int[]{1, 2});
@@ -212,6 +245,16 @@ public class ArraysHashing {
         NumMatrix nm = new NumMatrix(new int[][]{{3, 0, 1, 4, 2}, {5, 6, 3, 2, 1}, {1, 2, 0, 1, 5}, {4, 1, 0, 1, 7}, {1, 0, 3, 0, 5}});
         check("LC 304  sumRegion (2,1)-(4,3), (1,1)-(2,2), (1,2)-(2,4)",
                 nm.sumRegion(2, 1, 4, 3) + " " + nm.sumRegion(1, 1, 2, 2) + " " + nm.sumRegion(1, 2, 2, 4), "8 11 12");
+
+        check("LC 819  mostCommonWord(\"Bob hit a ball, the hit BALL flew far after it was hit.\", [hit])",
+                mostCommonWord("Bob hit a ball, the hit BALL flew far after it was hit.", new String[]{"hit"}), "ball");
+        check("LC 819  mostCommonWord(\"a.\", [])", mostCommonWord("a.", new String[]{}), "a");
+        check("LC 819  mostCommonWord(\"a, a, a, a, b,b,b,c, c\", [a])", mostCommonWord("a, a, a, a, b,b,b,c, c", new String[]{"a"}), "b");
+
+        check("LC 929  numUniqueEmails(3 addresses, 2 real inboxes)", numUniqueEmails(new String[]{
+                "test.email+alex@leetcode.com", "test.e.mail+bob.cathy@leetcode.com", "testemail+david@lee.tcode.com"}), 2);
+        check("LC 929  numUniqueEmails([a@leetcode.com, b@leetcode.com, c@leetcode.com])",
+                numUniqueEmails(new String[]{"a@leetcode.com", "b@leetcode.com", "c@leetcode.com"}), 3);
         done();
     }
 

@@ -130,6 +130,48 @@ public class IntervalsGreedy {
     }
     // --8<-- [end:isNStraightHand]
 
+    // --8<-- [start:myCalendarTwo]
+    // LC 731 My Calendar II: a "difference map" sweep. +1 at each start, -1 at each end. Walking the
+    // keys in order gives the number of bookings active at each point. Add the new booking tentatively;
+    // if anything reaches 3, undo it and reject. O(n) per booking, O(n) space.
+    static final class MyCalendarTwo {
+        private final TreeMap<Integer, Integer> delta = new TreeMap<>();
+
+        boolean book(int start, int end) {
+            delta.merge(start, 1, Integer::sum);
+            delta.merge(end, -1, Integer::sum);
+            int active = 0;
+            for (int d : delta.values()) {
+                active += d;
+                if (active >= 3) {                                    // triple booking: roll back
+                    delta.merge(start, -1, Integer::sum);
+                    delta.merge(end, 1, Integer::sum);
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+    // --8<-- [end:myCalendarTwo]
+
+    // --8<-- [start:breakPalindrome]
+    // LC 1328 Break a Palindrome: greedy for the smallest result. Change the first non-'a' in the FIRST
+    // half to 'a' (the middle of an odd length can't help: the string would still be a palindrome).
+    // If the first half is all 'a's, change the last character to 'b'. O(n) time, O(n) space.
+    static String breakPalindrome(String palindrome) {
+        if (palindrome.length() == 1) return "";                      // any single char is a palindrome
+        char[] c = palindrome.toCharArray();
+        for (int i = 0; i < c.length / 2; i++) {
+            if (c[i] != 'a') {
+                c[i] = 'a';
+                return new String(c);
+            }
+        }
+        c[c.length - 1] = 'b';
+        return new String(c);
+    }
+    // --8<-- [end:breakPalindrome]
+
     public static void main(String[] args) {
         check("LC 56   merge([[1,3],[2,6],[8,10],[15,18]])", merge(new int[][]{{1, 3}, {2, 6}, {8, 10}, {15, 18}}),
                 new int[][]{{1, 6}, {8, 10}, {15, 18}});
@@ -158,6 +200,16 @@ public class IntervalsGreedy {
 
         check("LC 846  isNStraightHand([1,2,3,6,2,3,4,7,8], 3)", isNStraightHand(new int[]{1, 2, 3, 6, 2, 3, 4, 7, 8}, 3), true);
         check("LC 846  isNStraightHand([1,2,3,4,5], 4)", isNStraightHand(new int[]{1, 2, 3, 4, 5}, 4), false);
+
+        MyCalendarTwo cal = new MyCalendarTwo();
+        StringBuilder booked = new StringBuilder();
+        for (int[] b : new int[][]{{10, 20}, {50, 60}, {10, 40}, {5, 15}, {5, 10}, {25, 55}}) booked.append(cal.book(b[0], b[1])).append(' ');
+        check("LC 731  book [10,20],[50,60],[10,40],[5,15],[5,10],[25,55]", booked.toString().trim(), "true true true false true true");
+
+        check("LC 1328 breakPalindrome(abccba)", breakPalindrome("abccba"), "aaccba");
+        check("LC 1328 breakPalindrome(a)", breakPalindrome("a"), "");
+        check("LC 1328 breakPalindrome(aa)", breakPalindrome("aa"), "ab");
+        check("LC 1328 breakPalindrome(aba)  (middle can't help)", breakPalindrome("aba"), "abb");
         done();
     }
 

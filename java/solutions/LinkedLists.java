@@ -1,4 +1,6 @@
+import java.util.ArrayDeque;
 import java.util.Arrays;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.PriorityQueue;
@@ -167,6 +169,68 @@ public class LinkedLists {
         return sb.append(']').toString();
     }
 
+    // --8<-- [start:deleteNode]
+    // LC 237 Delete Node in a Linked List (only the node is given, never the head, and it isn't the tail):
+    // you can't unlink the node itself, so copy the NEXT node's value into it and unlink the next node.
+    // O(1) time, O(1) space.
+    static void deleteNode(ListNode node) {
+        node.val = node.next.val;
+        node.next = node.next.next;
+    }
+    // --8<-- [end:deleteNode]
+
+    // --8<-- [start:flattenMultilevel]
+    // LC 430 Flatten a Multilevel Doubly Linked List: walk the list. At a node with a child, splice the
+    // child list in after it and push the old `next` on a stack. At the end of any list, pop the saved
+    // `next` and reconnect it. Fix both `next` and `prev`, and clear `child`. O(n) time, O(depth) space.
+    static final class DNode {
+        int val;
+        DNode prev, next, child;
+        DNode(int val) { this.val = val; }
+    }
+
+    static DNode flatten(DNode head) {
+        Deque<DNode> pending = new ArrayDeque<>();
+        for (DNode cur = head; cur != null; cur = cur.next) {
+            if (cur.child != null) {
+                if (cur.next != null) pending.push(cur.next);         // resume here after the child list
+                cur.next = cur.child;
+                cur.child.prev = cur;
+                cur.child = null;
+            } else if (cur.next == null && !pending.isEmpty()) {
+                DNode rest = pending.pop();
+                cur.next = rest;
+                rest.prev = cur;
+            }
+        }
+        return head;
+    }
+    // --8<-- [end:flattenMultilevel]
+
+    static DNode dlist(int... vals) {
+        DNode head = null, tail = null;
+        for (int v : vals) {
+            DNode n = new DNode(v);
+            if (head == null) head = n; else { tail.next = n; n.prev = tail; }
+            tail = n;
+        }
+        return head;
+    }
+
+    static DNode dfind(DNode head, int v) {
+        while (head.val != v) head = head.next;
+        return head;
+    }
+
+    /** "forward | backward" so both the next and the prev links are checked. */
+    static String dstr(DNode head) {
+        StringBuilder f = new StringBuilder(), b = new StringBuilder();
+        DNode tail = head;
+        for (DNode n = head; n != null; n = n.next) { f.append(n.val).append(n.next != null ? " " : ""); tail = n; }
+        for (DNode n = tail; n != null; n = n.prev) b.append(n.val).append(n.prev != null ? " " : "");
+        return f + " | " + b;
+    }
+
     public static void main(String[] args) {
         check("LC 206  reverseList([1,2,3,4,5])", str(reverseList(list(1, 2, 3, 4, 5))), "[5, 4, 3, 2, 1]");
         check("LC 206  reverseList([])", str(reverseList(null)), "[]");
@@ -212,6 +276,23 @@ public class LinkedLists {
         ListNode meet = getIntersectionNode(la, lb);
         check("LC 160  getIntersectionNode([4,1,8,4,5], [5,6,1,8,4,5])", meet == shared ? "shared node 8" : String.valueOf(meet), "shared node 8");
         check("LC 160  getIntersectionNode([2,6,4], [1,5]) none", getIntersectionNode(list(2, 6, 4), list(1, 5)), "null");
+
+        ListNode l237 = list(4, 5, 1, 9);
+        deleteNode(l237.next);
+        check("LC 237  deleteNode(node 5 of [4,5,1,9])", str(l237), "[4, 1, 9]");
+        ListNode l237b = list(4, 5, 1, 9);
+        deleteNode(l237b.next.next);
+        check("LC 237  deleteNode(node 1 of [4,5,1,9])", str(l237b), "[4, 5, 9]");
+
+        DNode top = dlist(1, 2, 3, 4, 5, 6);
+        DNode mid = dlist(7, 8, 9, 10);
+        dfind(top, 3).child = mid;
+        dfind(mid, 8).child = dlist(11, 12);
+        check("LC 430  flatten(1-6, 3->7-10, 8->11-12)", dstr(flatten(top)),
+                "1 2 3 7 8 11 12 9 10 4 5 6 | 6 5 4 10 9 12 11 8 7 3 2 1");
+        DNode last = dlist(1, 2);
+        dfind(last, 2).child = dlist(3);
+        check("LC 430  flatten(child on the tail node)", dstr(flatten(last)), "1 2 3 | 3 2 1");
         done();
     }
 

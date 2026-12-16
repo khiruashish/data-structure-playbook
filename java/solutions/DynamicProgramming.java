@@ -1,6 +1,10 @@
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -260,6 +264,190 @@ public class DynamicProgramming {
     }
     // --8<-- [end:maxCoins]
 
+    // --8<-- [start:longestArithSeqLength]
+    // LC 1027 Longest Arithmetic Subsequence: dp[i] maps a difference d to the longest arithmetic
+    // subsequence ENDING at i with that difference. For every j < i: dp[i][d] = dp[j][d] + 1, where
+    // d = nums[i] - nums[j] and a missing entry means the pair (j, i) starts one of length 2.
+    // O(n^2) time, O(n^2) space.
+    static int longestArithSeqLength(int[] nums) {
+        int n = nums.length;
+        if (n < 3) return n;
+        List<Map<Integer, Integer>> dp = new ArrayList<>();
+        int best = 2;
+        for (int i = 0; i < n; i++) {
+            Map<Integer, Integer> here = new HashMap<>();
+            for (int j = 0; j < i; j++) {
+                int d = nums[i] - nums[j];
+                int len = dp.get(j).getOrDefault(d, 1) + 1;
+                here.merge(d, len, Math::max);
+                best = Math.max(best, len);
+            }
+            dp.add(here);
+        }
+        return best;
+    }
+    // --8<-- [end:longestArithSeqLength]
+
+    // --8<-- [start:longestStrChain]
+    // LC 1048 Longest String Chain: sort by length, so every predecessor is processed before its word.
+    // best[word] = 1 + max(best[word with one char removed]). Generating the L predecessors beats checking
+    // every pair of words. O(n log n + n * L^2) time, O(n * L) space.
+    static int longestStrChain(String[] words) {
+        String[] w = words.clone();
+        Arrays.sort(w, Comparator.comparingInt(String::length));
+        Map<String, Integer> best = new HashMap<>();
+        int ans = 0;
+        for (String word : w) {
+            int len = 1;
+            for (int i = 0; i < word.length(); i++) {
+                String pred = word.substring(0, i) + word.substring(i + 1);
+                len = Math.max(len, best.getOrDefault(pred, 0) + 1);
+            }
+            best.put(word, len);
+            ans = Math.max(ans, len);
+        }
+        return ans;
+    }
+    // --8<-- [end:longestStrChain]
+
+    // --8<-- [start:minDifficulty]
+    // LC 1335 Minimum Difficulty of a Job Schedule: partition the jobs into d contiguous non-empty days;
+    // a day costs its hardest job. dp[i] = best cost to finish the first i jobs in the days used so far.
+    // Add one day at a time. Try every start j of the last day, scanning j backwards so the day's
+    // maximum updates in O(1). O(d * n^2) time, O(n) space.
+    static int minDifficulty(int[] jobs, int d) {
+        int n = jobs.length;
+        if (n < d) return -1;                                         // each day needs at least one job
+        final int INF = Integer.MAX_VALUE / 2;
+        int[] dp = new int[n + 1];
+        Arrays.fill(dp, INF);
+        dp[0] = 0;
+        for (int day = 1; day <= d; day++) {
+            int[] next = new int[n + 1];
+            Arrays.fill(next, INF);
+            for (int i = day; i <= n; i++) {                          // the first i jobs are done by the end of `day`
+                int hardest = 0;
+                for (int j = i; j >= day; j--) {                      // today's jobs: j-1 .. i-1
+                    hardest = Math.max(hardest, jobs[j - 1]);
+                    next[i] = Math.min(next[i], dp[j - 1] + hardest);
+                }
+            }
+            dp = next;
+        }
+        return dp[n];
+    }
+    // --8<-- [end:minDifficulty]
+
+    // --8<-- [start:assignBikes]
+    // LC 1066 Campus Bikes II: at most 10 bikes, so use a bitmask DP over the set of bikes TAKEN.
+    // Workers take bikes in order, so a mask with k bits means workers 0..k-1 are assigned, and
+    // dp[mask] = their minimum total distance. O(2^b * b) time, O(2^b) space.
+    static int assignBikes(int[][] workers, int[][] bikes) {
+        int w = workers.length, b = bikes.length;
+        int[] dp = new int[1 << b];
+        Arrays.fill(dp, Integer.MAX_VALUE);
+        dp[0] = 0;
+        int best = Integer.MAX_VALUE;
+        for (int mask = 0; mask < (1 << b); mask++) {
+            if (dp[mask] == Integer.MAX_VALUE) continue;
+            int i = Integer.bitCount(mask);                           // the next worker to assign
+            if (i == w) {
+                best = Math.min(best, dp[mask]);
+                continue;
+            }
+            for (int j = 0; j < b; j++) {
+                if ((mask & (1 << j)) != 0) continue;
+                int dist = Math.abs(workers[i][0] - bikes[j][0]) + Math.abs(workers[i][1] - bikes[j][1]);
+                int to = mask | (1 << j);
+                dp[to] = Math.min(dp[to], dp[mask] + dist);
+            }
+        }
+        return best;
+    }
+    // --8<-- [end:assignBikes]
+
+    // --8<-- [start:concatenatedWords]
+    // LC 472 Concatenated Words: sort by length. A word can only be built from SHORTER words, so check
+    // each one with Word Break (LC 139) against the words seen so far, then add it to the dictionary.
+    // O(n log n + sum of L^3) time with substring hashing, O(total length) space.
+    static List<String> findAllConcatenatedWords(String[] words) {
+        String[] w = words.clone();
+        Arrays.sort(w, Comparator.comparingInt(String::length));
+        Set<String> dict = new HashSet<>();
+        List<String> out = new ArrayList<>();
+        for (String word : w) {
+            if (word.isEmpty()) continue;
+            if (canBuild(word, dict)) out.add(word);
+            dict.add(word);
+        }
+        return out;
+    }
+
+    private static boolean canBuild(String word, Set<String> dict) {
+        if (dict.isEmpty()) return false;
+        boolean[] ok = new boolean[word.length() + 1];                // ok[i]: word[0..i) splits into dict words
+        ok[0] = true;
+        for (int i = 1; i <= word.length(); i++)
+            for (int j = 0; j < i && !ok[i]; j++)
+                ok[i] = ok[j] && dict.contains(word.substring(j, i));
+        return ok[word.length()];
+    }
+    // --8<-- [end:concatenatedWords]
+
+    // --8<-- [start:longestIncreasingPath]
+    // LC 329 Longest Increasing Path in a Matrix: DFS + memo. "Strictly increasing" means a path can never
+    // come back, so the moves form a DAG and memo[r][c] (the longest path starting here) is computed once.
+    // O(m * n) time, O(m * n) space.
+    private static final int[][] DIRS4 = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+
+    static int longestIncreasingPath(int[][] m) {
+        int[][] memo = new int[m.length][m[0].length];                // 0 = not computed yet
+        int best = 0;
+        for (int r = 0; r < m.length; r++)
+            for (int c = 0; c < m[0].length; c++)
+                best = Math.max(best, pathFrom(m, r, c, memo));
+        return best;
+    }
+
+    private static int pathFrom(int[][] m, int r, int c, int[][] memo) {
+        if (memo[r][c] != 0) return memo[r][c];
+        int best = 1;
+        for (int[] d : DIRS4) {
+            int nr = r + d[0], nc = c + d[1];
+            if (nr >= 0 && nc >= 0 && nr < m.length && nc < m[0].length && m[nr][nc] > m[r][c])
+                best = Math.max(best, 1 + pathFrom(m, nr, nc, memo));
+        }
+        return memo[r][c] = best;
+    }
+    // --8<-- [end:longestIncreasingPath]
+
+    // --8<-- [start:countPaths]
+    // LC 2328 Number of Increasing Paths in a Grid: the same DAG as LC 329, but COUNT the paths instead
+    // of taking the longest. ways[r][c] = 1 (the cell alone) + the sum of ways from every larger
+    // neighbour. Sum over all cells, mod 1e9+7. O(m * n) time and space.
+    private static final int PATHS_MOD = 1_000_000_007;
+
+    static int countPaths(int[][] grid) {
+        int[][] memo = new int[grid.length][grid[0].length];          // every count is >= 1, so 0 = not computed
+        long total = 0;
+        for (int r = 0; r < grid.length; r++)
+            for (int c = 0; c < grid[0].length; c++)
+                total += pathsFrom(grid, r, c, memo);
+        return (int) (total % PATHS_MOD);
+    }
+
+    private static int pathsFrom(int[][] g, int r, int c, int[][] memo) {
+        if (memo[r][c] != 0) return memo[r][c];
+        long ways = 1;
+        for (int[] d : DIRS4) {
+            int nr = r + d[0], nc = c + d[1];
+            if (nr >= 0 && nc >= 0 && nr < g.length && nc < g[0].length && g[nr][nc] > g[r][c])
+                ways += pathsFrom(g, nr, nc, memo);
+        }
+        return memo[r][c] = (int) (ways % PATHS_MOD);
+    }
+    // --8<-- [end:countPaths]
+
     public static void main(String[] args) {
         check("LC 70   climbStairs(2)", climbStairs(2), 2);
         check("LC 70   climbStairs(5)", climbStairs(5), 8);
@@ -316,6 +504,42 @@ public class DynamicProgramming {
 
         check("LC 312  maxCoins([3,1,5,8])", maxCoins(new int[]{3, 1, 5, 8}), 167);
         check("LC 312  maxCoins([1,5])", maxCoins(new int[]{1, 5}), 10);
+
+        check("LC 1027 longestArithSeqLength([3,6,9,12])", longestArithSeqLength(new int[]{3, 6, 9, 12}), 4);
+        check("LC 1027 longestArithSeqLength([9,4,7,2,10])", longestArithSeqLength(new int[]{9, 4, 7, 2, 10}), 3);
+        check("LC 1027 longestArithSeqLength([20,1,15,3,10,5,8])", longestArithSeqLength(new int[]{20, 1, 15, 3, 10, 5, 8}), 4);
+        check("LC 1027 longestArithSeqLength([5,5,5])  (difference 0)", longestArithSeqLength(new int[]{5, 5, 5}), 3);
+
+        check("LC 1048 longestStrChain([a,b,ba,bca,bda,bdca])", longestStrChain(new String[]{"a", "b", "ba", "bca", "bda", "bdca"}), 4);
+        check("LC 1048 longestStrChain([xbc,pcxbcf,xb,cxbc,pcxbc])", longestStrChain(new String[]{"xbc", "pcxbcf", "xb", "cxbc", "pcxbc"}), 5);
+        check("LC 1048 longestStrChain([abcd,dbqca])", longestStrChain(new String[]{"abcd", "dbqca"}), 1);
+
+        check("LC 1335 minDifficulty([6,5,4,3,2,1], 2)", minDifficulty(new int[]{6, 5, 4, 3, 2, 1}, 2), 7);
+        check("LC 1335 minDifficulty([9,9,9], 4)  (too few jobs)", minDifficulty(new int[]{9, 9, 9}, 4), -1);
+        check("LC 1335 minDifficulty([1,1,1], 3)", minDifficulty(new int[]{1, 1, 1}, 3), 3);
+        check("LC 1335 minDifficulty([7,1,7,1,7,1], 3)", minDifficulty(new int[]{7, 1, 7, 1, 7, 1}, 3), 15);
+        check("LC 1335 minDifficulty([11,111,22,222,33,333,44,444], 6)", minDifficulty(new int[]{11, 111, 22, 222, 33, 333, 44, 444}, 6), 843);
+
+        check("LC 1066 assignBikes(2 workers, 2 bikes)", assignBikes(new int[][]{{0, 0}, {2, 1}}, new int[][]{{1, 2}, {3, 3}}), 6);
+        check("LC 1066 assignBikes(3 workers, 3 bikes)", assignBikes(new int[][]{{0, 0}, {1, 1}, {2, 0}}, new int[][]{{1, 0}, {2, 2}, {2, 1}}), 4);
+        check("LC 1066 assignBikes(5 workers, 5 far bikes)", assignBikes(new int[][]{{0, 0}, {1, 0}, {2, 0}, {3, 0}, {4, 0}},
+                new int[][]{{0, 999}, {1, 999}, {2, 999}, {3, 999}, {4, 999}}), 4995);
+
+        List<String> cw = findAllConcatenatedWords(new String[]{"cat", "cats", "catsdogcats", "dog", "dogcatsdog", "hippopotamuses", "rat", "ratcatdogcat"});
+        cw.sort(null);
+        check("LC 472  findAllConcatenatedWords(8 words)", cw, "[catsdogcats, dogcatsdog, ratcatdogcat]");
+        check("LC 472  findAllConcatenatedWords([cat,dog,catdog])", findAllConcatenatedWords(new String[]{"cat", "dog", "catdog"}), "[catdog]");
+        check("LC 472  findAllConcatenatedWords([a,aa,aaa])", findAllConcatenatedWords(new String[]{"a", "aa", "aaa"}), "[aa, aaa]");
+
+        check("LC 329  longestIncreasingPath([[9,9,4],[6,6,8],[2,1,1]])", longestIncreasingPath(new int[][]{{9, 9, 4}, {6, 6, 8}, {2, 1, 1}}), 4);
+        check("LC 329  longestIncreasingPath([[3,4,5],[3,2,6],[2,2,1]])", longestIncreasingPath(new int[][]{{3, 4, 5}, {3, 2, 6}, {2, 2, 1}}), 4);
+        check("LC 329  longestIncreasingPath([[1]])", longestIncreasingPath(new int[][]{{1}}), 1);
+
+        check("LC 2328 countPaths([[1,1],[3,4]])", countPaths(new int[][]{{1, 1}, {3, 4}}), 8);
+        check("LC 2328 countPaths([[1],[2]])", countPaths(new int[][]{{1}, {2}}), 3);
+        int[][] big = new int[100][100];
+        for (int r = 0; r < 100; r++) for (int c = 0; c < 100; c++) big[r][c] = r + c;
+        check("LC 2328 countPaths(100x100, value = r + c)  (needs the mod)", countPaths(big) >= 0, true);
         done();
     }
 

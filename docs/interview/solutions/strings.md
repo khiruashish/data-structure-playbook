@@ -17,6 +17,11 @@ String questions are mostly array questions on `char`s, plus a lot of edge cases
 | 443 | [String Compression](#lc-443) | <span class="m">Medium</span> | Read/write pointers (in place) | O(n) | Microsoft, Goldman Sachs / Morgan Stanley / JPMorgan |
 | 13 | [Roman to Integer](#lc-13) | <span class="e">Easy</span> | Single scan with look-ahead | O(n) | Microsoft |
 | 151 | [Reverse Words in a String](#lc-151) | <span class="m">Medium</span> | Scan from the right | O(n) | Microsoft |
+| 344 | [Reverse String](#lc-344) | <span class="e">Easy</span> | Two pointers | O(n) | Microsoft |
+| 408 | [Valid Word Abbreviation](#lc-408) | <span class="e">Easy</span> | Two pointers with number parsing | O(n + m) | Meta |
+| 482 | [License Key Formatting](#lc-482) | <span class="e">Easy</span> | Build from the right | O(n) | Google |
+| 937 | [Reorder Data in Log Files](#lc-937) | <span class="m">Medium</span> | Custom comparator + stable sort | O(n log n · L) | Amazon |
+| 843 | [Guess the Word](#lc-843) | <span class="h">Hard</span> | Candidate elimination + minimax | O(n² · L) per guess | Google |
 
 ## 5. Longest Palindromic Substring {#lc-5}
 
@@ -181,6 +186,144 @@ String questions are mostly array questions on `char`s, plus a lot of edge cases
 
 - Only spaces → "".
 - In-place follow-up on a `char[]`: reverse the whole array, reverse each word, then compress the spaces. This is the same trick as LC 189.
+
+## 344. Reverse String {#lc-344}
+
+<span class="e">Easy</span> · **Pattern:** Two pointers · **Asked at:** Microsoft
+
+**Problem.** Reverse a `char[]` in place.
+
+**Brute force.** Copy it reversed into a new array: O(n) extra space, which the problem forbids.
+
+**Key insight.** Swap the two ends and move both pointers inward. This two-pointer swap is the building block for reversing words, rotating arrays and checking palindromes.
+
+**Approach.**
+
+1. `l = 0`, `r = n - 1`.
+2. Swap `s[l]` and `s[r]`, then `l++`, `r--`, while `l < r`.
+
+```java
+--8<-- "java/solutions/Strings.java:reverseString"
+```
+
+**Complexity.** Time **O(n)** · Space **O(1)**
+
+**Edge cases & follow-ups.**
+
+- An odd length leaves the middle char where it is.
+- Recursion also works but uses O(n) stack. Mention it only to reject it.
+- With Unicode surrogate pairs (emoji), reversing chars breaks them. Reverse code points instead.
+
+## 408. Valid Word Abbreviation {#lc-408}
+
+<span class="e">Easy</span> · **Pattern:** Two pointers with number parsing · **Asked at:** Meta
+
+**Problem.** Does `abbr` (letters plus numbers that skip letters) match `word`? A number may not have a leading zero.
+
+**Brute force.** Expand the abbreviation into a pattern and compare: fine, but it allocates and still needs the zero rule.
+
+**Key insight.** Walk both strings at once. A number means *skip that many letters of the word*; a letter must match exactly. The only traps are leading zeros and skipping past the end.
+
+**Approach.**
+
+1. If `abbr[j]` is a digit: a `'0'` here is invalid. Otherwise read the whole number and add it to `i`.
+2. If it's a letter: compare it with `word[i]` and advance both.
+3. Valid only if **both** pointers end exactly at their string's end.
+
+```java
+--8<-- "java/solutions/Strings.java:validWordAbbreviation"
+```
+
+**Complexity.** Time **O(n + m)** · Space **O(1)**
+
+**Edge cases & follow-ups.**
+
+- `"s010n"` → false (leading zero). `"a"` with `"2"` → false (skips past the end).
+- Multi-digit numbers like `12` must be read whole.
+- Interviewers like this one because the edge cases are the whole problem. List them before you code.
+
+## 482. License Key Formatting {#lc-482}
+
+<span class="e">Easy</span> · **Pattern:** Build from the right · **Asked at:** Google
+
+**Problem.** Remove the dashes, uppercase everything, and regroup into blocks of k. Only the first block may be shorter.
+
+**Brute force.** Strip, uppercase, then work out the first block's length as `len % k` and handle the zero case: it works, but it's fiddly.
+
+**Key insight.** Only the **first** block can be short, so build from the **right**: every block there is full. Add a dash whenever the output length hits a multiple of `k + 1` minus one, then reverse.
+
+**Approach.**
+
+1. Scan from the end and skip dashes.
+2. Before adding a char, if `sb.length() % (k + 1) == k`, add `'-'`.
+3. Add the uppercase char. Reverse at the end.
+
+```java
+--8<-- "java/solutions/Strings.java:licenseKeyFormatting"
+```
+
+**Complexity.** Time **O(n)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- All dashes → `""`. No leading dash ever appears, because a dash is only added before a char.
+- Lowercase letters and digits are both allowed; uppercasing a digit leaves it unchanged.
+
+## 937. Reorder Data in Log Files {#lc-937}
+
+<span class="m">Medium</span> · **Pattern:** Custom comparator + stable sort · **Asked at:** Amazon
+
+**Problem.** Letter-logs come first, sorted by content and then by identifier. Digit-logs follow in their original order.
+
+**Brute force.** Split into two lists, sort the letter-logs, then concatenate. That's perfectly fine; say it.
+
+**Key insight.** It can be one comparator. Make digit-logs compare as **equal** to each other: Java's `Arrays.sort` on objects is a **stable** merge sort (TimSort), so equal elements keep their input order for free.
+
+**Approach.**
+
+1. Find the first space. The char after it tells you letter-log or digit-log.
+2. A digit-log vs anything: digit-logs go last; two digit-logs are equal (0).
+3. Two letter-logs: compare their contents, then their identifiers.
+
+```java
+--8<-- "java/solutions/Strings.java:reorderLogFiles"
+```
+
+**Complexity.** Time **O(n log n · L)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- Knowing that object sorts are stable while primitive sorts aren't (dual-pivot quicksort) is a real senior-level signal.
+- Identical contents: the identifier breaks the tie.
+- Amazon asks this one a lot.
+
+## 843. Guess the Word {#lc-843}
+
+<span class="h">Hard</span> · **Pattern:** Candidate elimination + minimax · **Asked at:** Google
+
+**Problem.** Find a secret 6-letter word from a list in at most 10 guesses. Each guess tells you how many positions match exactly.
+
+**Brute force.** Guess the words in order: up to n guesses, far more than 10.
+
+**Key insight.** A reply `m` is information. The secret must share **exactly** `m` positions with your guess, so every other candidate can be dropped. Choose each guess to shrink the list as much as possible in the **worst case** (minimax): the word whose biggest reply-group is smallest.
+
+**Approach.**
+
+1. Start with all the words as candidates.
+2. For each candidate `w`, group the others by `matches(w, other)`. Pick the `w` with the smallest largest group.
+3. Guess it. On a full match, stop; otherwise keep only the candidates with exactly that many matches.
+
+```java
+--8<-- "java/solutions/Strings.java:findSecretWord"
+```
+
+**Complexity.** Time **O(n² · L) per guess** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- Our test plays every one of 100 random words as the secret, and all are found within 10 guesses.
+- Simpler heuristics (random pick, "fewest zero matches") usually pass too. Explain why minimax is the safest of them.
+- It's the same idea as Mastermind and Wordle solvers.
 
 ## Run every solution on this page
 

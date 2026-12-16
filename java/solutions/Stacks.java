@@ -1,6 +1,10 @@
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Deque;
+import java.util.Iterator;
+import java.util.List;
+import java.util.NoSuchElementException;
 
 /**
  * Interview solutions: stacks & monotonic stacks. Run (Java 21+):  java Stacks.java
@@ -149,6 +153,131 @@ public class Stacks {
     }
     // --8<-- [end:stockSpanner]
 
+    // --8<-- [start:carFleet]
+    // LC 853 Car Fleet: sort cars by position, closest to the target first. Compute each car's arrival
+    // time if it drove alone. A car that would arrive no later than the fleet ahead catches it and joins;
+    // a slower one starts a new fleet. The fleet times form a monotonic stack; only its top matters.
+    // O(n log n) time, O(n) space.
+    static int carFleet(int target, int[] position, int[] speed) {
+        int n = position.length;
+        Integer[] order = new Integer[n];
+        for (int i = 0; i < n; i++) order[i] = i;
+        Arrays.sort(order, (a, b) -> Integer.compare(position[b], position[a]));
+        int fleets = 0;
+        double aheadTime = 0;                                         // arrival time of the fleet in front
+        for (int i : order) {
+            double t = (double) (target - position[i]) / speed[i];
+            if (t > aheadTime) {                                      // can't catch up: a new fleet
+                fleets++;
+                aheadTime = t;
+            }
+        }
+        return fleets;
+    }
+    // --8<-- [end:carFleet]
+
+    // --8<-- [start:findBuildings]
+    // LC 1762 Buildings With an Ocean View (ocean on the right): scan from the right, keeping the tallest
+    // height seen. A building taller than everything to its right has a view. Pushing indices onto a stack
+    // while scanning right-to-left leaves them in ascending order. O(n) time, O(n) output.
+    static int[] findBuildings(int[] heights) {
+        Deque<Integer> stack = new ArrayDeque<>();
+        int tallest = 0;
+        for (int i = heights.length - 1; i >= 0; i--) {
+            if (heights[i] > tallest) {
+                stack.push(i);
+                tallest = heights[i];
+            }
+        }
+        int[] out = new int[stack.size()];
+        int k = 0;
+        for (int i : stack) out[k++] = i;                             // stack iterates top-first: smallest index first
+        return out;
+    }
+    // --8<-- [end:findBuildings]
+
+    // --8<-- [start:depthSum]
+    /** LeetCode's NestedInteger interface, as a record: either a single integer or a list. */
+    record NestedInteger(Integer value, List<NestedInteger> list) {
+        boolean isInteger() { return value != null; }
+        Integer getInteger() { return value; }
+        List<NestedInteger> getList() { return list; }
+    }
+
+    // LC 339 Nested List Weight Sum: DFS, passing the depth down. Each integer adds value * depth.
+    // O(total elements) time, O(max depth) space.
+    static int depthSum(List<NestedInteger> list) {
+        return depthSum(list, 1);
+    }
+
+    private static int depthSum(List<NestedInteger> list, int depth) {
+        int sum = 0;
+        for (NestedInteger ni : list)
+            sum += ni.isInteger() ? ni.getInteger() * depth : depthSum(ni.getList(), depth + 1);
+        return sum;
+    }
+    // --8<-- [end:depthSum]
+
+    // --8<-- [start:nestedIterator]
+    // LC 341 Flatten Nested List Iterator: lazy, with a stack of iterators (one per open list level).
+    // hasNext() digs down until the next integer is ready, so empty lists like [[],[[]]] are skipped.
+    // Amortized O(1) per element, O(max depth) space. Never flattens everything up front.
+    static final class NestedIterator implements Iterator<Integer> {
+        private final Deque<Iterator<NestedInteger>> stack = new ArrayDeque<>();
+        private Integer ready;                                        // the next integer, once found
+
+        NestedIterator(List<NestedInteger> list) {
+            stack.push(list.iterator());
+        }
+
+        @Override
+        public boolean hasNext() {
+            while (ready == null && !stack.isEmpty()) {
+                if (!stack.peek().hasNext()) { stack.pop(); continue; } // this level is used up
+                NestedInteger ni = stack.peek().next();
+                if (ni.isInteger()) ready = ni.getInteger();
+                else stack.push(ni.getList().iterator());             // descend into the inner list
+            }
+            return ready != null;
+        }
+
+        @Override
+        public Integer next() {
+            if (!hasNext()) throw new NoSuchElementException();
+            Integer v = ready;
+            ready = null;
+            return v;
+        }
+    }
+    // --8<-- [end:nestedIterator]
+
+    /** Parses LeetCode notation such as "[1,[4,[6]]]" into a list of NestedIntegers. */
+    static List<NestedInteger> nested(String s) {
+        return parseNested(s, new int[]{0}).getList();
+    }
+
+    private static NestedInteger parseNested(String s, int[] i) {
+        if (s.charAt(i[0]) == '[') {
+            i[0]++;
+            List<NestedInteger> list = new ArrayList<>();
+            while (s.charAt(i[0]) != ']') {
+                list.add(parseNested(s, i));
+                if (s.charAt(i[0]) == ',') i[0]++;
+            }
+            i[0]++;
+            return new NestedInteger(null, list);
+        }
+        int start = i[0];
+        while (s.charAt(i[0]) == '-' || Character.isDigit(s.charAt(i[0]))) i[0]++;
+        return new NestedInteger(Integer.parseInt(s.substring(start, i[0])), null);
+    }
+
+    static List<Integer> drain(NestedIterator it) {
+        List<Integer> out = new ArrayList<>();
+        while (it.hasNext()) out.add(it.next());
+        return out;
+    }
+
     public static void main(String[] args) {
         check("LC 20   isValid(\"()[]{}\")", isValid("()[]{}"), true);
         check("LC 20   isValid(\"([)]\")", isValid("([)]"), false);
@@ -184,6 +313,23 @@ public class Stacks {
         StringBuilder spans = new StringBuilder();
         for (int p : new int[]{100, 80, 60, 70, 60, 75, 85}) spans.append(sp.next(p)).append(' ');
         check("LC 901  spans of 100,80,60,70,60,75,85", spans.toString().trim(), "1 1 1 2 1 4 6");
+
+        check("LC 853  carFleet(12, [10,8,0,5,3], [2,4,1,1,3])", carFleet(12, new int[]{10, 8, 0, 5, 3}, new int[]{2, 4, 1, 1, 3}), 3);
+        check("LC 853  carFleet(10, [3], [3])", carFleet(10, new int[]{3}, new int[]{3}), 1);
+        check("LC 853  carFleet(100, [0,2,4], [4,2,1])", carFleet(100, new int[]{0, 2, 4}, new int[]{4, 2, 1}), 1);
+
+        check("LC 1762 findBuildings([4,2,3,1])", findBuildings(new int[]{4, 2, 3, 1}), new int[]{0, 2, 3});
+        check("LC 1762 findBuildings([4,3,2,1])", findBuildings(new int[]{4, 3, 2, 1}), new int[]{0, 1, 2, 3});
+        check("LC 1762 findBuildings([1,3,2,4])", findBuildings(new int[]{1, 3, 2, 4}), new int[]{3});
+        check("LC 1762 findBuildings([2,2,2,2])  (equal height blocks the view)", findBuildings(new int[]{2, 2, 2, 2}), new int[]{3});
+
+        check("LC 339  depthSum([[1,1],2,[1,1]])", depthSum(nested("[[1,1],2,[1,1]]")), 10);
+        check("LC 339  depthSum([1,[4,[6]]])", depthSum(nested("[1,[4,[6]]]")), 27);
+        check("LC 339  depthSum([0])", depthSum(nested("[0]")), 0);
+
+        check("LC 341  NestedIterator([[1,1],2,[1,1]])", drain(new NestedIterator(nested("[[1,1],2,[1,1]]"))), "[1, 1, 2, 1, 1]");
+        check("LC 341  NestedIterator([1,[4,[6]]])", drain(new NestedIterator(nested("[1,[4,[6]]]"))), "[1, 4, 6]");
+        check("LC 341  NestedIterator([[],[[]],3])  (empty lists skipped)", drain(new NestedIterator(nested("[[],[[]],3]"))), "[3]");
         done();
     }
 

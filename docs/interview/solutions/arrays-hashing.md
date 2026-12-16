@@ -21,6 +21,8 @@ A hash map turns "have I seen X before?" from an O(n) scan into an O(1) lookup. 
 | 189 | [Rotate Array](#lc-189) | <span class="m">Medium</span> | Triple reversal | O(n) | Microsoft |
 | 523 | [Continuous Subarray Sum](#lc-523) | <span class="m">Medium</span> | Prefix sum mod k + hash map | O(n) | Meta |
 | 304 | [Range Sum Query 2D - Immutable](#lc-304) | <span class="m">Medium</span> | 2-D prefix sums | build O(m·n), query O(1) | Google |
+| 819 | [Most Common Word](#lc-819) | <span class="e">Easy</span> | Normalize + hash map count | O(n + b) | Amazon |
+| 929 | [Unique Email Addresses](#lc-929) | <span class="e">Easy</span> | Canonical form + hash set | O(total length) | Google |
 
 ## 1. Two Sum {#lc-1}
 
@@ -294,6 +296,62 @@ A hash map turns "have I seen X before?" from an O(n) scan into an O(1) lookup. 
 
 - The extra row and column of zeros remove all the edge checks.
 - With updates (LC 308) you need a 2-D Fenwick tree: O(log m · log n) per operation.
+
+## 819. Most Common Word {#lc-819}
+
+<span class="e">Easy</span> · **Pattern:** Normalize + hash map count · **Asked at:** Amazon
+
+**Problem.** Return the most frequent word in a paragraph that isn't banned. Ignore case and punctuation.
+
+**Brute force.** Strip punctuation in several passes, then count with nested loops: messy and O(n²).
+
+**Key insight.** This is a counting problem. Normalize once: lowercase, then split on every run of non-letters. A hash set makes the banned check O(1), and you can track the leader while counting, so no second pass is needed.
+
+**Approach.**
+
+1. Put the banned words in a `HashSet`.
+2. Split `paragraph.toLowerCase()` on `[^a-z]+`.
+3. Skip empty and banned tokens. `merge` the count, and update `best` when a count passes the leader's.
+
+```java
+--8<-- "java/solutions/ArraysHashing.java:mostCommonWord"
+```
+
+**Complexity.** Time **O(n + b)** · Space **O(n + b)**
+
+**Edge cases & follow-ups.**
+
+- The split gives `""` when the paragraph starts with punctuation, so skip empty tokens.
+- `"a, a, a, a, b,b,b,c, c"` with `a` banned → `b`. Commas with no spaces still separate words.
+- Follow-up: top-k words → a heap or buckets (LC 692).
+
+## 929. Unique Email Addresses {#lc-929}
+
+<span class="e">Easy</span> · **Pattern:** Canonical form + hash set · **Asked at:** Google
+
+**Problem.** Count how many different inboxes receive mail. In the local name, `.` is ignored and everything after `+` is dropped.
+
+**Brute force.** Compare every pair of addresses after normalizing: O(n²).
+
+**Key insight.** Map each address to one **canonical form** and count the distinct forms with a set. This "normalize, then hash" move solves a whole family of problems (group anagrams, isomorphic strings).
+
+**Approach.**
+
+1. Split at `@`. The rules apply only to the local part.
+2. Cut the local part at the first `+`, then delete its dots.
+3. Add `local + domain` to a `HashSet`. The answer is its size.
+
+```java
+--8<-- "java/solutions/ArraysHashing.java:numUniqueEmails"
+```
+
+**Complexity.** Time **O(total length)** · Space **O(total length)**
+
+**Edge cases & follow-ups.**
+
+- Dots in the **domain** matter: `lee.tcode.com` ≠ `leetcode.com`.
+- A `+` in the domain is not special.
+- Say that `String.replace` creates new strings. A single `StringBuilder` pass avoids that if it matters.
 
 ## Run every solution on this page
 

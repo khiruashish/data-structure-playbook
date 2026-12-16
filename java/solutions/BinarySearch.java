@@ -1,4 +1,6 @@
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 /**
  * Interview solutions: binary search. Run (Java 21+):  java BinarySearch.java
@@ -112,6 +114,72 @@ public class BinarySearch {
     }
     // --8<-- [end:findMedianSortedArrays]
 
+    // --8<-- [start:countSmaller]
+    // LC 315 Count of Smaller Numbers After Self: merge sort on INDICES. While merging, when a left-half
+    // element is placed, every right-half element already placed is smaller and was to its right in the
+    // original array, so add that count. Ties place the left element first, so equal values don't count.
+    // O(n log n) time, O(n) space. (A Fenwick tree over value ranks is the other standard answer.)
+    static List<Integer> countSmaller(int[] nums) {
+        int n = nums.length;
+        int[] idx = new int[n], tmp = new int[n], counts = new int[n];
+        for (int i = 0; i < n; i++) idx[i] = i;
+        sortAndCount(nums, idx, tmp, counts, 0, n - 1);
+        List<Integer> out = new ArrayList<>();
+        for (int c : counts) out.add(c);
+        return out;
+    }
+
+    private static void sortAndCount(int[] a, int[] idx, int[] tmp, int[] counts, int lo, int hi) {
+        if (lo >= hi) return;
+        int mid = (lo + hi) >>> 1;
+        sortAndCount(a, idx, tmp, counts, lo, mid);
+        sortAndCount(a, idx, tmp, counts, mid + 1, hi);
+        int i = lo, j = mid + 1, k = lo;
+        while (i <= mid || j <= hi) {
+            if (j > hi || (i <= mid && a[idx[i]] <= a[idx[j]])) {
+                counts[idx[i]] += j - (mid + 1);                      // right-half elements placed so far are smaller
+                tmp[k++] = idx[i++];
+            } else {
+                tmp[k++] = idx[j++];
+            }
+        }
+        System.arraycopy(tmp, lo, idx, lo, hi - lo + 1);
+    }
+    // --8<-- [end:countSmaller]
+
+    // --8<-- [start:suggestedProducts]
+    // LC 1268 Search Suggestions System: sort the products once. Words sharing a prefix are then
+    // contiguous, starting at lowerBound(prefix). The prefix only grows, so each search can start from the
+    // previous position. O(n log n * L) sort + O(m log n * L) searches, O(1) extra space besides the output.
+    static List<List<String>> suggestedProducts(String[] products, String searchWord) {
+        String[] p = products.clone();
+        Arrays.sort(p);
+        List<List<String>> out = new ArrayList<>();
+        StringBuilder prefix = new StringBuilder();
+        int from = 0;
+        for (char c : searchWord.toCharArray()) {
+            prefix.append(c);
+            String pre = prefix.toString();
+            from = lowerBound(p, pre, from);
+            List<String> row = new ArrayList<>();
+            for (int i = from; i < Math.min(from + 3, p.length) && p[i].startsWith(pre); i++) row.add(p[i]);
+            out.add(row);
+        }
+        return out;
+    }
+
+    /** First index in a[lo..] whose value is >= key. */
+    private static int lowerBound(String[] a, String key, int lo) {
+        int hi = a.length;
+        while (lo < hi) {
+            int mid = (lo + hi) >>> 1;
+            if (a[mid].compareTo(key) < 0) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo;
+    }
+    // --8<-- [end:suggestedProducts]
+
     public static void main(String[] args) {
         check("LC 33   search([4,5,6,7,0,1,2], 0)", search(new int[]{4, 5, 6, 7, 0, 1, 2}, 0), 4);
         check("LC 33   search([4,5,6,7,0,1,2], 3)", search(new int[]{4, 5, 6, 7, 0, 1, 2}, 3), -1);
@@ -138,6 +206,17 @@ public class BinarySearch {
         check("LC 4    findMedianSortedArrays([0,0], [0,0])", findMedianSortedArrays(new int[]{0, 0}, new int[]{0, 0}), 0.0);
         check("LC 4    findMedianSortedArrays([1,5,9], [2,3,4,6,7,8])",
                 findMedianSortedArrays(new int[]{1, 5, 9}, new int[]{2, 3, 4, 6, 7, 8}), 5.0);
+
+        check("LC 315  countSmaller([5,2,6,1])", countSmaller(new int[]{5, 2, 6, 1}), "[2, 1, 1, 0]");
+        check("LC 315  countSmaller([-1,-1])  (equal is not smaller)", countSmaller(new int[]{-1, -1}), "[0, 0]");
+        check("LC 315  countSmaller([2,0,1])", countSmaller(new int[]{2, 0, 1}), "[2, 0, 0]");
+        check("LC 315  countSmaller([])", countSmaller(new int[]{}), "[]");
+
+        check("LC 1268 suggestedProducts([mobile,mouse,moneypot,monitor,mousepad], mouse)",
+                suggestedProducts(new String[]{"mobile", "mouse", "moneypot", "monitor", "mousepad"}, "mouse"),
+                "[[mobile, moneypot, monitor], [mobile, moneypot, monitor], [mouse, mousepad], [mouse, mousepad], [mouse, mousepad]]");
+        check("LC 1268 suggestedProducts([havana], tatiana)", suggestedProducts(new String[]{"havana"}, "tatiana"),
+                "[[], [], [], [], [], [], []]");
         done();
     }
 
