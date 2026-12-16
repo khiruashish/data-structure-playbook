@@ -134,6 +134,36 @@ public class Backtracking {
     }
     // --8<-- [end:solveSudoku]
 
+    // --8<-- [start:solveNQueens]
+    // LC 51 N-Queens: place one queen per row. Column and both diagonals are tracked in boolean arrays,
+    // so each safety check is O(1): r+c is constant on "/" diagonals, r-c+n on "\" diagonals. O(n!).
+    static List<List<String>> solveNQueens(int n) {
+        List<List<String>> out = new ArrayList<>();
+        place(n, 0, new int[n], new boolean[n], new boolean[2 * n], new boolean[2 * n], out);
+        return out;
+    }
+
+    private static void place(int n, int r, int[] colOf, boolean[] cols, boolean[] diag, boolean[] anti, List<List<String>> out) {
+        if (r == n) {
+            List<String> board = new ArrayList<>();
+            for (int row = 0; row < n; row++) {
+                char[] line = ".".repeat(n).toCharArray();
+                line[colOf[row]] = 'Q';
+                board.add(new String(line));
+            }
+            out.add(board);
+            return;
+        }
+        for (int c = 0; c < n; c++) {
+            if (cols[c] || diag[r + c] || anti[r - c + n]) continue;
+            cols[c] = diag[r + c] = anti[r - c + n] = true;
+            colOf[r] = c;
+            place(n, r + 1, colOf, cols, diag, anti, out);
+            cols[c] = diag[r + c] = anti[r - c + n] = false;     // un-choose
+        }
+    }
+    // --8<-- [end:solveNQueens]
+
     public static void main(String[] args) {
         check("LC 17   letterCombinations(\"23\")", letterCombinations("23"), "[ad, ae, af, bd, be, bf, cd, ce, cf]");
         check("LC 17   letterCombinations(\"\")", letterCombinations(""), "[]");
@@ -158,6 +188,10 @@ public class Backtracking {
         for (char[] row : s) rowsOut.append(new String(row)).append(' ');
         check("LC 37   solveSudoku(classic puzzle)", rowsOut.toString().trim(),
                 "534678912 672195348 198342567 859761423 426853791 713924856 961537284 287419635 345286179");
+
+        check("LC 51   solveNQueens(4)", solveNQueens(4), "[[.Q.., ...Q, Q..., ..Q.], [..Q., Q..., ...Q, .Q..]]");
+        check("LC 51   solveNQueens(1)", solveNQueens(1), "[[Q]]");
+        check("LC 51   solveNQueens(8).size()", solveNQueens(8).size(), 92);
         done();
     }
 

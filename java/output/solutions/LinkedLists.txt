@@ -7,4 +7,8 @@ PASS  LC 23   mergeKLists([1,4,5], [1,3,4], [2,6]) -> [1, 1, 2, 3, 4, 4, 5, 6]
 PASS  LC 25   reverseKGroup([1,2,3,4,5], 2) -> [2, 1, 4, 3, 5]
 PASS  LC 25   reverseKGroup([1,2,3,4,5], 3) -> [3, 2, 1, 4, 5]
 PASS  LC 138  copyRandomList([[7,null],[13,7],[11,1],[10,11],[1,7]]) -> [7,null][13,7][11,1][10,11][1,7] (deep copy)
+PASS  LC 142  detectCycle([3,2,0,-4], tail->index 1) -> node at index 1 (val 2)
+PASS  LC 142  detectCycle([1,2]) no cycle -> null
+PASS  LC 160  getIntersectionNode([4,1,8,4,5], [5,6,1,8,4,5]) -> shared node 8
+PASS  LC 160  getIntersectionNode([2,6,4], [1,5]) none -> null
 All tests passed.

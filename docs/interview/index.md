@@ -1,7 +1,7 @@
 # :material-briefcase: Interview Prep Hub
 
 <div class="dsp-grid">
-  <a class="dsp-card" href="solutions/"><span class="dsp-tag hard">New</span><span class="dsp-icon">✅</span><strong>Solved Questions</strong><span class="dsp-desc">66 most-asked problems: approach, Java code, complexity, edge cases. Every solution is tested.</span></a>
+  <a class="dsp-card" href="solutions/"><span class="dsp-tag hard">New</span><span class="dsp-icon">✅</span><strong>Solved Questions</strong><span class="dsp-desc">121 most-asked problems: approach, Java code, complexity, edge cases. Every solution is tested.</span></a>
   <a class="dsp-card" href="patterns/"><span class="dsp-tag hard">Must</span><span class="dsp-icon">🧩</span><strong>20 Coding Patterns</strong><span class="dsp-desc">The pattern map that covers about 90% of coding rounds.</span></a>
   <a class="dsp-card" href="framework/"><span class="dsp-tag hard">Must</span><span class="dsp-icon">🎯</span><strong>Interview Framework</strong><span class="dsp-desc">The 45-minute playbook and how you are scored.</span></a>
   <a class="dsp-card" href="amazon/"><span class="dsp-tag">FAANG</span><span class="dsp-icon">📦</span><strong>Amazon</strong><span class="dsp-desc">OA, loop, Leadership Principles + 80 coding questions.</span></a>

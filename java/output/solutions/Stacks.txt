@@ -6,4 +6,16 @@ PASS  LC 155  push -2,0,-3; getMin; pop; top; getMin -> -3,0,-2
 PASS  LC 739  dailyTemperatures([73,74,75,71,69,72,76,73]) -> [1, 1, 4, 2, 1, 1, 0, 0]
 PASS  LC 84   largestRectangleArea([2,1,5,6,2,3]) -> 10
 PASS  LC 84   largestRectangleArea([2,4]) -> 4
+PASS  LC 1249 minRemoveToMakeValid("lee(t(c)o)de)") -> lee(t(c)o)de
+PASS  LC 1249 minRemoveToMakeValid("a)b(c)d") -> ab(c)d
+PASS  LC 1249 minRemoveToMakeValid("))((") -> 
+PASS  LC 227  calculate("3+2*2") -> 7
+PASS  LC 227  calculate(" 3/2 ") -> 1
+PASS  LC 227  calculate(" 3+5 / 2 ") -> 5
+PASS  LC 227  calculate("14-3/2") -> 13
+PASS  LC 71   simplifyPath("/home//foo/") -> /home/foo
+PASS  LC 71   simplifyPath("/../") -> /
+PASS  LC 71   simplifyPath("/a/./b/../../c/") -> /c
+PASS  LC 71   simplifyPath("/.../a")  ('...' is a name) -> /.../a
+PASS  LC 901  spans of 100,80,60,70,60,75,85 -> 1 1 1 2 1 4 6
 All tests passed.

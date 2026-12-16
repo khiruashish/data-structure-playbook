@@ -14,6 +14,8 @@ Matrix questions are about index arithmetic, so write out the boundaries for a 3
 | 48 | [Rotate Image](#lc-48) | <span class="m">Medium</span> | Transpose + reverse rows | O(n²) | Microsoft, Apple |
 | 54 | [Spiral Matrix](#lc-54) | <span class="m">Medium</span> | Shrinking boundaries | O(m·n) | Microsoft, Adobe / Salesforce / Oracle |
 | 31 | [Next Permutation](#lc-31) | <span class="m">Medium</span> | Pivot, swap, reverse suffix | O(n) | Microsoft, Meta |
+| 73 | [Set Matrix Zeroes](#lc-73) | <span class="m">Medium</span> | First row/column as markers | O(m·n) | Microsoft |
+| 50 | [Pow(x, n)](#lc-50) | <span class="m">Medium</span> | Fast exponentiation (binary) | O(log n) | Meta |
 
 ## 48. Rotate Image {#lc-48}
 
@@ -93,6 +95,59 @@ Matrix questions are about index arithmetic, so write out the boundaries for a 3
 
 - Duplicates `[1,1,5]` → `[1,5,1]`: use `≥` and `≤` in the scans.
 - Used in: Permutation Sequence (LC 60) and Next Greater Element III (LC 556).
+
+## 73. Set Matrix Zeroes {#lc-73}
+
+<span class="m">Medium</span> · **Pattern:** First row/column as markers · **Asked at:** Microsoft
+
+**Problem.** If a cell is 0, set its whole row and column to 0, in place.
+
+**Brute force.** Copy the matrix, or keep row and column sets: O(m + n) extra space.
+
+**Key insight.** Use the matrix's **first row and first column** as the marker arrays. They have zeros of their own, so record those in two booleans first, then fill the inside, then clear the first row and column last.
+
+**Approach.**
+
+1. Remember whether the first row or first column contains a zero.
+2. For the inner cells: a zero marks `m[r][0]` and `m[0][c]`.
+3. Zero the inner cells whose row or column is marked, then handle the first row and column.
+
+```java
+--8<-- "java/solutions/MatrixMath.java:setZeroes"
+```
+
+**Complexity.** Time **O(m·n)** · Space **O(1)**
+
+**Edge cases & follow-ups.**
+
+- Clearing the first row or column too early wipes out the markers, which is the classic bug.
+- Writing zeros during the first scan is wrong, because new zeros would then spread further.
+
+## 50. Pow(x, n) {#lc-50}
+
+<span class="m">Medium</span> · **Pattern:** Fast exponentiation (binary) · **Asked at:** Meta
+
+**Problem.** Compute xⁿ, where n can be negative.
+
+**Brute force.** Multiply x by itself n times: O(n), which is too slow for n ≈ 2³¹.
+
+**Key insight.** `xⁿ = (x²)^(n/2)`, times one extra x when n is odd. Walking the bits of n while squaring x takes O(log n) multiplications.
+
+**Approach.**
+
+1. Use `long e = n`; if it's negative, set `x = 1/x` and `e = -e`.
+2. While `e > 0`: if the lowest bit is 1, multiply the result by x. Then square x and shift e right by one.
+
+```java
+--8<-- "java/solutions/MatrixMath.java:myPow"
+```
+
+**Complexity.** Time **O(log n)** · Space **O(1)**
+
+**Edge cases & follow-ups.**
+
+- `n = Integer.MIN_VALUE`: `-n` overflows an int, hence the long.
+- The same technique gives modular exponentiation and matrix powers (Fibonacci in O(log n)).
 
 ## Run every solution on this page
 

@@ -16,6 +16,9 @@ Interval problems almost always start with a **sort**: by start time to merge or
 | 55 | [Jump Game](#lc-55) | <span class="m">Medium</span> | Greedy furthest reach | O(n) | Amazon |
 | 121 | [Best Time to Buy and Sell Stock](#lc-121) | <span class="e">Easy</span> | Running minimum | O(n) | Amazon |
 | 53 | [Maximum Subarray](#lc-53) | <span class="m">Medium</span> | Kadane's algorithm | O(n) | Microsoft |
+| 57 | [Insert Interval](#lc-57) | <span class="m">Medium</span> | Linear three-phase scan | O(n) | Google |
+| 763 | [Partition Labels](#lc-763) | <span class="m">Medium</span> | Greedy with last occurrence | O(n) | Amazon |
+| 846 | [Hand of Straights](#lc-846) | <span class="m">Medium</span> | Greedy smallest-first + sorted counts | O(n log n) | Google |
 
 ## 56. Merge Intervals {#lc-56}
 
@@ -150,6 +153,87 @@ Interval problems almost always start with a **sort**: by start time to merge or
 - All negative: the answer is the largest element. Starting at 0 would wrongly return 0.
 - Return the indices too: record where `cur` restarted.
 - Related: Maximum Product Subarray (LC 152) tracks both the max and the min, because the sign flips.
+
+## 57. Insert Interval {#lc-57}
+
+<span class="m">Medium</span> · **Pattern:** Linear three-phase scan · **Asked at:** Google
+
+**Problem.** Insert a new interval into a sorted, non-overlapping list, merging where needed.
+
+**Brute force.** Append it, then run Merge Intervals (LC 56): O(n log n).
+
+**Key insight.** The input is already sorted, so a single pass is enough. First copy the intervals that end before the new one starts. Then absorb every interval that overlaps it. Then copy the rest.
+
+**Approach.**
+
+1. While `end < newStart`, copy.
+2. While `start ≤ newEnd`, widen the new interval with min/max.
+3. Add the merged interval, then copy the rest.
+
+```java
+--8<-- "java/solutions/IntervalsGreedy.java:insertInterval"
+```
+
+**Complexity.** Time **O(n)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- Empty list, insertion at the front, insertion at the back.
+- Touching intervals (`[1,2]` + `[2,3]`) merge, because of the `≤`.
+
+## 763. Partition Labels {#lc-763}
+
+<span class="m">Medium</span> · **Pattern:** Greedy with last occurrence · **Asked at:** Amazon
+
+**Problem.** Split the string into as many parts as possible so that each letter appears in at most one part.
+
+**Brute force.** For each cut position, check whether any letter crosses it: O(n²).
+
+**Key insight.** A part that contains letter c must extend at least to c's **last** occurrence. Grow the current part's end to cover each letter you see; when the index reaches the end, no letter crosses that point, so cut.
+
+**Approach.**
+
+1. Record `last[c]` for every letter.
+2. Scan: `end = max(end, last[s[i]])`.
+3. When `i == end`, record the size and start a new part.
+
+```java
+--8<-- "java/solutions/IntervalsGreedy.java:partitionLabels"
+```
+
+**Complexity.** Time **O(n)** · Space **O(1) (26 letters)**
+
+**Edge cases & follow-ups.**
+
+- This is the same 'extend the reach' idea as Jump Game and merging intervals.
+- A string where every letter is distinct gives all parts of size 1.
+
+## 846. Hand of Straights {#lc-846}
+
+<span class="m">Medium</span> · **Pattern:** Greedy smallest-first + sorted counts · **Asked at:** Google
+
+**Problem.** Can the cards be split into groups of `groupSize` consecutive values?
+
+**Brute force.** Backtracking over group choices: exponential.
+
+**Key insight.** The **smallest** remaining card can't be in the middle or at the end of a group, because nothing smaller is left. So it must start a group. Take `card, card+1, …` and repeat.
+
+**Approach.**
+
+1. If `n % groupSize != 0`, return false.
+2. Put the counts in a `TreeMap`.
+3. Repeatedly take `firstKey()` and use one of each value up to `first + groupSize - 1`; fail on any gap.
+
+```java
+--8<-- "java/solutions/IntervalsGreedy.java:isNStraightHand"
+```
+
+**Complexity.** Time **O(n log n)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- Same problem as LC 1296 (Divide Array in Sets of K Consecutive Numbers).
+- Faster variant: sort the distinct keys and track 'open groups' with counts, O(n log n) but lower constants.
 
 ## Run every solution on this page
 

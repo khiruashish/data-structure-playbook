@@ -15,6 +15,8 @@ String questions are mostly array questions on `char`s, plus a lot of edge cases
 | 8 | [String to Integer (atoi)](#lc-8) | <span class="m">Medium</span> | Careful parsing | O(n) | Microsoft, Adobe / Salesforce / Oracle |
 | 68 | [Text Justification](#lc-68) | <span class="h">Hard</span> | Greedy line packing + simulation | O(total characters) | Google, Microsoft |
 | 443 | [String Compression](#lc-443) | <span class="m">Medium</span> | Read/write pointers (in place) | O(n) | Microsoft, Goldman Sachs / Morgan Stanley / JPMorgan |
+| 13 | [Roman to Integer](#lc-13) | <span class="e">Easy</span> | Single scan with look-ahead | O(n) | Microsoft |
+| 151 | [Reverse Words in a String](#lc-151) | <span class="m">Medium</span> | Scan from the right | O(n) | Microsoft |
 
 ## 5. Longest Palindromic Substring {#lc-5}
 
@@ -127,6 +129,58 @@ String questions are mostly array questions on `char`s, plus a lot of edge cases
 - Run length 12 → writes '1','2'.
 - A single char → just the char.
 - The service-company version returns a string (`aaabb → a3b2`). Use a `StringBuilder` and the same scan.
+
+## 13. Roman to Integer {#lc-13}
+
+<span class="e">Easy</span> · **Pattern:** Single scan with look-ahead · **Asked at:** Microsoft
+
+**Problem.** Convert a Roman numeral to an integer.
+
+**Brute force.** A table of all the special pairs (IV, IX, XL, …): it works, but it's clumsy.
+
+**Key insight.** A symbol that's smaller than the one after it is **subtracted** (the I in IV); otherwise it's added. One comparison with the next character handles all six special cases.
+
+**Approach.**
+
+1. For each char: if it's smaller than the next char, subtract its value; otherwise add it.
+
+```java
+--8<-- "java/solutions/Strings.java:romanToInt"
+```
+
+**Complexity.** Time **O(n)** · Space **O(1)**
+
+**Edge cases & follow-ups.**
+
+- Use a `switch` expression for the values; it's faster and clearer than a map.
+- The reverse direction, Integer to Roman (LC 12), is greedy over the 13 values from 1000 down to 1, including the special pairs.
+
+## 151. Reverse Words in a String {#lc-151}
+
+<span class="m">Medium</span> · **Pattern:** Scan from the right · **Asked at:** Microsoft
+
+**Problem.** Reverse the word order. Collapse multiple spaces and trim the ends.
+
+**Brute force.** `split("\\s+")`, reverse, `join`. That's fine and readable, so say it first, but the interviewer will probably ask for it without the library.
+
+**Key insight.** Walk from the right end: skip spaces, find the start of each word, copy it once. Extra spaces are skipped automatically.
+
+**Approach.**
+
+1. `i` starts at the end. Skip spaces, then mark `end`.
+2. Move `i` left to the word's start and append `s[i+1..end]`, with a separating space if needed.
+3. Repeat until `i < 0`.
+
+```java
+--8<-- "java/solutions/Strings.java:reverseWords"
+```
+
+**Complexity.** Time **O(n)** · Space **O(n) for the output**
+
+**Edge cases & follow-ups.**
+
+- Only spaces → "".
+- In-place follow-up on a `char[]`: reverse the whole array, reverse each word, then compress the spaces. This is the same trick as LC 189.
 
 ## Run every solution on this page
 

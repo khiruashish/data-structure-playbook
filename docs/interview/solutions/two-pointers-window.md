@@ -15,6 +15,9 @@ Two pointers drop a dimension: an O(n²) pair search becomes O(n) when sorted or
 | 42 | [Trapping Rain Water](#lc-42) | <span class="h">Hard</span> | Two pointers (or prefix maxima) | O(n) | Amazon, Apple, Flipkart / Walmart / PhonePe / Swiggy (India), Goldman Sachs / Morgan Stanley / JPMorgan |
 | 3 | [Longest Substring Without Repeating Characters](#lc-3) | <span class="m">Medium</span> | Variable sliding window | O(n) | Amazon, Goldman Sachs / Morgan Stanley / JPMorgan |
 | 76 | [Minimum Window Substring](#lc-76) | <span class="h">Hard</span> | Variable sliding window with counts | O(|s| + |t|) | Amazon, Meta |
+| 11 | [Container With Most Water](#lc-11) | <span class="m">Medium</span> | Two pointers (move the shorter wall) | O(n) | Amazon |
+| 680 | [Valid Palindrome II](#lc-680) | <span class="e">Easy</span> | Two pointers with one skip | O(n) | Meta |
+| 239 | [Sliding Window Maximum](#lc-239) | <span class="h">Hard</span> | Monotonic deque | O(n) | Flipkart / Walmart / PhonePe / Swiggy (India) |
 
 ## 15. 3Sum {#lc-15}
 
@@ -127,6 +130,87 @@ Two pointers drop a dimension: an O(n²) pair search becomes O(n) when sorted or
 - `t` longer than `s`: "".
 - Duplicates in `t` ("aa") are why we keep counts rather than a set.
 - The same grow-then-shrink template solves LC 438, 567 and 424.
+
+## 11. Container With Most Water {#lc-11}
+
+<span class="m">Medium</span> · **Pattern:** Two pointers (move the shorter wall) · **Asked at:** Amazon
+
+**Problem.** Pick two lines that, with the x-axis, hold the most water.
+
+**Brute force.** Try every pair: O(n²).
+
+**Key insight.** Start with the widest pair. The area is capped by the **shorter** wall, so moving the taller wall inward can only lose width without gaining height. The only move that might help is moving the shorter wall.
+
+**Approach.**
+
+1. `l = 0`, `r = n - 1`.
+2. Record `min(h[l], h[r]) * (r - l)`.
+3. Move whichever pointer has the shorter wall.
+
+```java
+--8<-- "java/solutions/TwoPointersWindow.java:maxArea"
+```
+
+**Complexity.** Time **O(n)** · Space **O(1)**
+
+**Edge cases & follow-ups.**
+
+- Equal heights: move either one, because neither can be part of a better pair with the other side.
+- Don't confuse this with Trapping Rain Water (LC 42), which sums water over every bar.
+
+## 680. Valid Palindrome II {#lc-680}
+
+<span class="e">Easy</span> · **Pattern:** Two pointers with one skip · **Asked at:** Meta
+
+**Problem.** Can the string become a palindrome by deleting **at most one** character?
+
+**Brute force.** Try deleting each character and test the result: O(n²).
+
+**Key insight.** Move two pointers inward while the characters match. At the first mismatch, the deletion must be one of those two characters, so check whether skipping the left one **or** the right one leaves a palindrome.
+
+**Approach.**
+
+1. Scan inward while the chars match.
+2. At the first mismatch, return `isPal(l+1, r) || isPal(l, r-1)`.
+3. No mismatch at all → true.
+
+```java
+--8<-- "java/solutions/TwoPointersWindow.java:validPalindrome"
+```
+
+**Complexity.** Time **O(n)** · Space **O(1)**
+
+**Edge cases & follow-ups.**
+
+- Both options must be tried: in some strings only one of the two deletions works.
+- With k deletions allowed it becomes a DP problem (LC 1216: longest palindromic subsequence ≥ n − k).
+
+## 239. Sliding Window Maximum {#lc-239}
+
+<span class="h">Hard</span> · **Pattern:** Monotonic deque · **Asked at:** Flipkart / Walmart / PhonePe / Swiggy (India)
+
+**Problem.** Return the maximum of every window of size k.
+
+**Brute force.** Scan each window: O(n·k). A max-heap with lazy deletion: O(n log n).
+
+**Key insight.** Keep a deque of indices whose values are **decreasing**. A new value makes every smaller value behind it useless, because the new one is both larger and stays in the window longer. The front of the deque is always the window's maximum.
+
+**Approach.**
+
+1. Drop the front if it has slid out of the window (`index <= i - k`).
+2. Pop from the back while the back's value is ≤ `nums[i]`, then push i.
+3. Once `i >= k - 1`, record `nums[front]`.
+
+```java
+--8<-- "java/solutions/TwoPointersWindow.java:maxSlidingWindow"
+```
+
+**Complexity.** Time **O(n): each index enters and leaves once** · Space **O(k)**
+
+**Edge cases & follow-ups.**
+
+- Store **indices**, not values, so you can tell when the front has expired.
+- The same idea solves Shortest Subarray with Sum ≥ K (LC 862) and Constrained Subsequence Sum (LC 1425).
 
 ## Run every solution on this page
 

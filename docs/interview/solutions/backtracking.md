@@ -16,6 +16,7 @@ Every solution here follows the same three steps: **choose → explore → un-ch
 | 79 | [Word Search](#lc-79) | <span class="m">Medium</span> | Grid DFS backtracking | O(m·n·3ᴸ) | Amazon, Microsoft |
 | 212 | [Word Search II](#lc-212) | <span class="h">Hard</span> | Trie + grid DFS | O(m·n·4·3ᴸ⁻¹) worst case | Amazon, Microsoft |
 | 37 | [Sudoku Solver](#lc-37) | <span class="h">Hard</span> | Backtracking with bitmasks | Exponential in theory; milliseconds on real puzzles | Google, Microsoft, Uber / Lyft |
+| 51 | [N-Queens](#lc-51) | <span class="h">Hard</span> | Backtracking with O(1) conflict checks | O(n!) | Microsoft |
 
 ## 17. Letter Combinations of a Phone Number {#lc-17}
 
@@ -148,6 +149,32 @@ Every solution here follows the same three steps: **choose → explore → un-ch
 
 - Big speed-up: fill the cell with the fewest options first (MRV). Count options with `Integer.bitCount`.
 - The box index is `r / 3 * 3 + c / 3`.
+
+## 51. N-Queens {#lc-51}
+
+<span class="h">Hard</span> · **Pattern:** Backtracking with O(1) conflict checks · **Asked at:** Microsoft
+
+**Problem.** Return every way to place n queens on an n×n board so that none attack each other.
+
+**Brute force.** Try every placement of n queens on n² squares: astronomically many.
+
+**Key insight.** Place **one queen per row**, so rows can never conflict. Track the used columns and both diagonal directions in boolean arrays: on a '/' diagonal `r + c` is constant, and on a '\\' diagonal `r - c` is constant (offset by n). Each check is then O(1).
+
+**Approach.**
+
+1. `place(r)`: if `r == n`, record the board.
+2. For each column c that's free in `cols`, `diag[r+c]` and `anti[r-c+n]`: mark all three, recurse, unmark.
+
+```java
+--8<-- "java/solutions/Backtracking.java:solveNQueens"
+```
+
+**Complexity.** Time **O(n!)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- n = 2 and n = 3 have no solutions; n = 8 has 92.
+- N-Queens II (LC 52) only counts the solutions: return an integer instead of boards. Bitmasks make it even faster.
 
 ## Run every solution on this page
 

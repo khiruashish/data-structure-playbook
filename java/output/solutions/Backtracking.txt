@@ -6,4 +6,7 @@ PASS  LC 79   exist(board, "SEE") -> true
 PASS  LC 79   exist(board, "ABCB") -> false
 PASS  LC 212  findWords(board, [oath,pea,eat,rain]) -> [eat, oath]
 PASS  LC 37   solveSudoku(classic puzzle) -> 534678912 672195348 198342567 859761423 426853791 713924856 961537284 287419635 345286179
+PASS  LC 51   solveNQueens(4) -> [[.Q.., ...Q, Q..., ..Q.], [..Q., Q..., ...Q, .Q..]]
+PASS  LC 51   solveNQueens(1) -> [[Q]]
+PASS  LC 51   solveNQueens(8).size() -> 92
 All tests passed.

@@ -62,6 +62,56 @@ public class BinarySearch {
     }
     // --8<-- [end:splitArray]
 
+    // --8<-- [start:findPeakElement]
+    // LC 162 Find Peak Element: if a[mid] < a[mid+1], the slope goes up, so a peak exists to the right
+    // (the array "falls off" to -inf at the end). Otherwise a peak is at mid or to its left. O(log n).
+    static int findPeakElement(int[] a) {
+        int lo = 0, hi = a.length - 1;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] < a[mid + 1]) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo;
+    }
+    // --8<-- [end:findPeakElement]
+
+    // --8<-- [start:searchMatrix]
+    // LC 240 Search a 2D Matrix II (rows and columns sorted): start at the TOP-RIGHT corner.
+    // Too big -> the whole column is too big, go left; too small -> the whole row is too small, go down. O(m + n).
+    static boolean searchMatrix(int[][] m, int target) {
+        int r = 0, c = m[0].length - 1;
+        while (r < m.length && c >= 0) {
+            if (m[r][c] == target) return true;
+            if (m[r][c] > target) c--;
+            else r++;
+        }
+        return false;
+    }
+    // --8<-- [end:searchMatrix]
+
+    // --8<-- [start:findMedianSortedArrays]
+    // LC 4 Median of Two Sorted Arrays: binary-search how many elements of the SHORTER array go in the
+    // left half. A cut is correct when every left element <= every right element. O(log(min(m, n))).
+    static double findMedianSortedArrays(int[] a, int[] b) {
+        if (a.length > b.length) return findMedianSortedArrays(b, a);
+        int m = a.length, n = b.length, half = (m + n + 1) / 2;
+        int lo = 0, hi = m;
+        while (lo <= hi) {
+            int i = (lo + hi) / 2, j = half - i;                // i from a, j from b on the left side
+            int aLeft = i == 0 ? Integer.MIN_VALUE : a[i - 1], aRight = i == m ? Integer.MAX_VALUE : a[i];
+            int bLeft = j == 0 ? Integer.MIN_VALUE : b[j - 1], bRight = j == n ? Integer.MAX_VALUE : b[j];
+            if (aLeft <= bRight && bLeft <= aRight) {            // valid cut
+                if ((m + n) % 2 == 1) return Math.max(aLeft, bLeft);
+                return (Math.max(aLeft, bLeft) + (double) Math.min(aRight, bRight)) / 2;
+            }
+            if (aLeft > bRight) hi = i - 1;                      // took too many from a
+            else lo = i + 1;                                     // took too few from a
+        }
+        throw new IllegalArgumentException("inputs not sorted");
+    }
+    // --8<-- [end:findMedianSortedArrays]
+
     public static void main(String[] args) {
         check("LC 33   search([4,5,6,7,0,1,2], 0)", search(new int[]{4, 5, 6, 7, 0, 1, 2}, 0), 4);
         check("LC 33   search([4,5,6,7,0,1,2], 3)", search(new int[]{4, 5, 6, 7, 0, 1, 2}, 3), -1);
@@ -74,6 +124,20 @@ public class BinarySearch {
 
         check("LC 410  splitArray([7,2,5,10,8], 2)", splitArray(new int[]{7, 2, 5, 10, 8}, 2), 18);
         check("LC 410  splitArray([1,2,3,4,5], 2)", splitArray(new int[]{1, 2, 3, 4, 5}, 2), 9);
+
+        check("LC 162  findPeakElement([1,2,3,1])", findPeakElement(new int[]{1, 2, 3, 1}), 2);
+        check("LC 162  findPeakElement([1,2,1,3,5,6,4])", findPeakElement(new int[]{1, 2, 1, 3, 5, 6, 4}), 5);
+
+        int[][] sm = {{1, 4, 7, 11, 15}, {2, 5, 8, 12, 19}, {3, 6, 9, 16, 22}, {10, 13, 14, 17, 24}, {18, 21, 23, 26, 30}};
+        check("LC 240  searchMatrix(5x5, 5)", searchMatrix(sm, 5), true);
+        check("LC 240  searchMatrix(5x5, 20)", searchMatrix(sm, 20), false);
+
+        check("LC 4    findMedianSortedArrays([1,3], [2])", findMedianSortedArrays(new int[]{1, 3}, new int[]{2}), 2.0);
+        check("LC 4    findMedianSortedArrays([1,2], [3,4])", findMedianSortedArrays(new int[]{1, 2}, new int[]{3, 4}), 2.5);
+        check("LC 4    findMedianSortedArrays([], [1])", findMedianSortedArrays(new int[]{}, new int[]{1}), 1.0);
+        check("LC 4    findMedianSortedArrays([0,0], [0,0])", findMedianSortedArrays(new int[]{0, 0}, new int[]{0, 0}), 0.0);
+        check("LC 4    findMedianSortedArrays([1,5,9], [2,3,4,6,7,8])",
+                findMedianSortedArrays(new int[]{1, 5, 9}, new int[]{2, 3, 4, 6, 7, 8}), 5.0);
         done();
     }
 

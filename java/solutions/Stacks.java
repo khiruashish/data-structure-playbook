@@ -74,6 +74,81 @@ public class Stacks {
     }
     // --8<-- [end:largestRectangleArea]
 
+    // --8<-- [start:minRemoveToMakeValid]
+    // LC 1249 Minimum Remove to Make Valid Parentheses: a stack of indices of unmatched '('.
+    // A ')' with nothing to match is removed at once; '(' still on the stack at the end are removed. O(n).
+    static String minRemoveToMakeValid(String s) {
+        StringBuilder sb = new StringBuilder(s);
+        Deque<Integer> open = new ArrayDeque<>();
+        for (int i = 0; i < sb.length(); i++) {
+            char c = sb.charAt(i);
+            if (c == '(') open.push(i);
+            else if (c == ')') {
+                if (open.isEmpty()) sb.setCharAt(i, '*');        // mark unmatched ')'
+                else open.pop();
+            }
+        }
+        while (!open.isEmpty()) sb.setCharAt(open.pop(), '*');   // mark unmatched '('
+        return sb.toString().replace("*", "");
+    }
+    // --8<-- [end:minRemoveToMakeValid]
+
+    // --8<-- [start:calculate]
+    // LC 227 Basic Calculator II (+ - * /, no parentheses): push signed numbers; apply * and / immediately
+    // to the top of the stack (higher precedence); the answer is the sum of the stack. O(n).
+    static int calculate(String s) {
+        Deque<Integer> stack = new ArrayDeque<>();
+        int num = 0;
+        char op = '+';                                           // operator BEFORE the current number
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (Character.isDigit(c)) num = num * 10 + (c - '0');
+            if ((!Character.isDigit(c) && c != ' ') || i == s.length() - 1) {
+                switch (op) {
+                    case '+' -> stack.push(num);
+                    case '-' -> stack.push(-num);
+                    case '*' -> stack.push(stack.pop() * num);
+                    case '/' -> stack.push(stack.pop() / num);   // Java truncates toward zero, as required
+                    default -> throw new IllegalStateException();
+                }
+                op = c;
+                num = 0;
+            }
+        }
+        int sum = 0;
+        for (int v : stack) sum += v;
+        return sum;
+    }
+    // --8<-- [end:calculate]
+
+    // --8<-- [start:simplifyPath]
+    // LC 71 Simplify Path: split on '/', push directory names, pop on "..", ignore "" and ".". O(n).
+    static String simplifyPath(String path) {
+        Deque<String> dirs = new ArrayDeque<>();
+        for (String part : path.split("/")) {
+            if (part.isEmpty() || part.equals(".")) continue;
+            if (part.equals("..")) { if (!dirs.isEmpty()) dirs.pollLast(); }
+            else dirs.offerLast(part);
+        }
+        return "/" + String.join("/", dirs);
+    }
+    // --8<-- [end:simplifyPath]
+
+    // --8<-- [start:stockSpanner]
+    // LC 901 Online Stock Span: monotonic decreasing stack of {price, span}. A new price absorbs
+    // the spans of every smaller-or-equal price below it. Amortised O(1) per call.
+    static final class StockSpanner {
+        private final Deque<int[]> stack = new ArrayDeque<>();
+
+        int next(int price) {
+            int span = 1;
+            while (!stack.isEmpty() && stack.peek()[0] <= price) span += stack.pop()[1];
+            stack.push(new int[]{price, span});
+            return span;
+        }
+    }
+    // --8<-- [end:stockSpanner]
+
     public static void main(String[] args) {
         check("LC 20   isValid(\"()[]{}\")", isValid("()[]{}"), true);
         check("LC 20   isValid(\"([)]\")", isValid("([)]"), false);
@@ -90,6 +165,25 @@ public class Stacks {
 
         check("LC 84   largestRectangleArea([2,1,5,6,2,3])", largestRectangleArea(new int[]{2, 1, 5, 6, 2, 3}), 10);
         check("LC 84   largestRectangleArea([2,4])", largestRectangleArea(new int[]{2, 4}), 4);
+
+        check("LC 1249 minRemoveToMakeValid(\"lee(t(c)o)de)\")", minRemoveToMakeValid("lee(t(c)o)de)"), "lee(t(c)o)de");
+        check("LC 1249 minRemoveToMakeValid(\"a)b(c)d\")", minRemoveToMakeValid("a)b(c)d"), "ab(c)d");
+        check("LC 1249 minRemoveToMakeValid(\"))((\")", minRemoveToMakeValid("))(("), "");
+
+        check("LC 227  calculate(\"3+2*2\")", calculate("3+2*2"), 7);
+        check("LC 227  calculate(\" 3/2 \")", calculate(" 3/2 "), 1);
+        check("LC 227  calculate(\" 3+5 / 2 \")", calculate(" 3+5 / 2 "), 5);
+        check("LC 227  calculate(\"14-3/2\")", calculate("14-3/2"), 13);
+
+        check("LC 71   simplifyPath(\"/home//foo/\")", simplifyPath("/home//foo/"), "/home/foo");
+        check("LC 71   simplifyPath(\"/../\")", simplifyPath("/../"), "/");
+        check("LC 71   simplifyPath(\"/a/./b/../../c/\")", simplifyPath("/a/./b/../../c/"), "/c");
+        check("LC 71   simplifyPath(\"/.../a\")  ('...' is a name)", simplifyPath("/.../a"), "/.../a");
+
+        StockSpanner sp = new StockSpanner();
+        StringBuilder spans = new StringBuilder();
+        for (int p : new int[]{100, 80, 60, 70, 60, 75, 85}) spans.append(sp.next(p)).append(' ');
+        check("LC 901  spans of 100,80,60,70,60,75,85", spans.toString().trim(), "1 1 1 2 1 4 6");
         done();
     }
 

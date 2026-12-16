@@ -21,6 +21,8 @@ Linked-list questions test pointer discipline. Two habits prevent most bugs: a *
 | 23 | [Merge k Sorted Lists](#lc-23) | <span class="h">Hard</span> | Min-heap (k-way merge) | O(N log k) | Amazon, Meta |
 | 25 | [Reverse Nodes in k-Group](#lc-25) | <span class="h">Hard</span> | Segment reversal with reconnection | O(n) | Amazon, Microsoft |
 | 138 | [Copy List with Random Pointer](#lc-138) | <span class="m">Medium</span> | Hash map old → new | O(n) | Amazon, Microsoft |
+| 142 | [Linked List Cycle II](#lc-142) | <span class="m">Medium</span> | Floyd's tortoise and hare | O(n) | Microsoft |
+| 160 | [Intersection of Two Linked Lists](#lc-160) | <span class="e">Easy</span> | Two pointers switching lists | O(m + n) | Microsoft |
 
 ## 206. Reverse Linked List {#lc-206}
 
@@ -186,6 +188,59 @@ Linked-list questions test pointer discipline. Two habits prevent most bugs: a *
 
 - O(1)-space follow-up: interleave the copies (A→A'→B→B'), set `A'.random = A.random.next`, then separate the two lists.
 - This is the same idea as LC 133 Clone Graph (map plus a traversal).
+
+## 142. Linked List Cycle II {#lc-142}
+
+<span class="m">Medium</span> · **Pattern:** Floyd's tortoise and hare · **Asked at:** Microsoft
+
+**Problem.** Return the node where the cycle begins, or null.
+
+**Brute force.** A HashSet of visited nodes: the first repeat is the start. O(n) space.
+
+**Key insight.** Fast (two steps) and slow (one step) pointers meet inside the cycle. The distance from the head to the cycle start equals the distance from the meeting point to the cycle start, going forward round the cycle. So two pointers moving one step at a time from the head and from the meeting point meet exactly at the start.
+
+**Approach.**
+
+1. Phase 1: move slow by one and fast by two until they meet, or fast reaches null (no cycle).
+2. Phase 2: `p = head`; move `p` and `slow` one step each until they're equal. Return `p`.
+
+```java
+--8<-- "java/solutions/LinkedLists.java:detectCycle"
+```
+
+**Complexity.** Time **O(n)** · Space **O(1)**
+
+**Edge cases & follow-ups.**
+
+- The proof: 2(a + b) = a + b + kL ⇒ a = kL − b. Interviewers like hearing it.
+- LC 141 is only phase 1. LC 287 (Find the Duplicate Number) is this same algorithm on an array.
+
+## 160. Intersection of Two Linked Lists {#lc-160}
+
+<span class="e">Easy</span> · **Pattern:** Two pointers switching lists · **Asked at:** Microsoft
+
+**Problem.** Return the node where two singly linked lists merge, or null.
+
+**Brute force.** A HashSet of list A's nodes: O(m) space. Or measure both lengths, then advance the longer list by the difference.
+
+**Key insight.** Pointer p walks A then B, and q walks B then A. Both travel `lenA + lenB` in total, so after switching they're the same distance from the shared tail, and they meet at the intersection. Without one, they reach null together.
+
+**Approach.**
+
+1. When `p` reaches the end, it jumps to B's head; when `q` reaches the end, it jumps to A's head.
+2. Loop until `p == q`.
+
+```java
+--8<-- "java/solutions/LinkedLists.java:getIntersectionNode"
+```
+
+**Complexity.** Time **O(m + n)** · Space **O(1)**
+
+**Edge cases & follow-ups.**
+
+- Compare **nodes**, not values: equal values can belong to different nodes.
+- Lists of equal length meet in the first pass.
+- This same trick gives LCA with parent pointers (LC 1650).
 
 ## Run every solution on this page
 
