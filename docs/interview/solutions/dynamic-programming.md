@@ -26,6 +26,13 @@ Say the **state** out loud first ("dp[i] = fewest coins to make amount i"). Then
 | 221 | [Maximal Square](#lc-221) | <span class="m">Medium</span> | 2-D DP on the bottom-right corner | O(m·n) | Amazon |
 | 10 | [Regular Expression Matching](#lc-10) | <span class="h">Hard</span> | 2-D DP on string × pattern | O(m·n) | Google |
 | 312 | [Burst Balloons](#lc-312) | <span class="h">Hard</span> | Interval DP (choose the last one) | O(n³) | Google |
+| 1027 | [Longest Arithmetic Subsequence](#lc-1027) | <span class="m">Medium</span> | DP: map of difference → length, per index | O(n²) | Google |
+| 1048 | [Longest String Chain](#lc-1048) | <span class="m">Medium</span> | Sort by length + DP over predecessors | O(n log n + n · L²) | Google |
+| 1335 | [Minimum Difficulty of a Job Schedule](#lc-1335) | <span class="h">Hard</span> | Partition DP (d days, contiguous) | O(d · n²) | Amazon |
+| 1066 | [Campus Bikes II](#lc-1066) | <span class="m">Medium</span> | Bitmask DP over assigned bikes | O(2^b · b) | Google |
+| 472 | [Concatenated Words](#lc-472) | <span class="h">Hard</span> | Sort by length + Word Break per word | O(n log n + Σ L³) | Amazon |
+| 329 | [Longest Increasing Path in a Matrix](#lc-329) | <span class="h">Hard</span> | DFS + memo on a DAG | O(m · n) | Google |
+| 2328 | [Number of Increasing Paths in a Grid](#lc-2328) | <span class="h">Hard</span> | DFS + memo on a DAG (counting) | O(m · n) | Google |
 
 ## 70. Climbing Stairs {#lc-70}
 
@@ -425,6 +432,201 @@ Say the **state** out loud first ("dp[i] = fewest coins to make amount i"). Then
 
 - The 'last one' reframing is the whole insight; say it explicitly.
 - The same interval-DP template solves Matrix Chain Multiplication and Minimum Cost to Cut a Stick (LC 1547).
+
+## 1027. Longest Arithmetic Subsequence {#lc-1027}
+
+<span class="m">Medium</span> · **Pattern:** DP: map of difference → length, per index · **Asked at:** Google
+
+**Problem.** Find the length of the longest subsequence with a constant difference.
+
+**Brute force.** Try each pair as the first two terms and extend greedily: O(n³).
+
+**Key insight.** `dp[i][d]` = the longest arithmetic subsequence **ending at i** with difference `d`. For every earlier `j`, the pair (j, i) either extends what ended at j with that difference, or starts a new length-2 sequence.
+
+**Approach.**
+
+1. For each `i`, for each `j < i`: `d = nums[i] - nums[j]`.
+2. `dp[i][d] = max(dp[i][d], dp[j].getOrDefault(d, 1) + 1)`.
+3. Track the best overall.
+
+```java
+--8<-- "java/solutions/DynamicProgramming.java:longestArithSeqLength"
+```
+
+**Complexity.** Time **O(n²)** · Space **O(n²)**
+
+**Edge cases & follow-ups.**
+
+- Difference 0 counts: `[5,5,5]` → 3.
+- With bounded values (0–500), use an array `dp[i][d + 500]` instead of maps: much faster.
+- It's related to LIS (LC 300), with the difference added to the state.
+
+## 1048. Longest String Chain {#lc-1048}
+
+<span class="m">Medium</span> · **Pattern:** Sort by length + DP over predecessors · **Asked at:** Google
+
+**Problem.** A word is a predecessor of another if inserting one letter gives the other. Find the longest chain.
+
+**Brute force.** Compare every pair of words for the predecessor relation: O(n² · L).
+
+**Key insight.** Sort by length so every predecessor is handled before its word. For each word, **generate** its L possible predecessors (delete one char) and look them up: `best[word] = 1 + max best[pred]`.
+
+**Approach.**
+
+1. Sort by length.
+2. For each word, `len = 1`. For each deletion position, `len = max(len, best[pred] + 1)`.
+3. Store `best[word]` and track the maximum.
+
+```java
+--8<-- "java/solutions/DynamicProgramming.java:longestStrChain"
+```
+
+**Complexity.** Time **O(n log n + n · L²)** · Space **O(n · L)**
+
+**Edge cases & follow-ups.**
+
+- Generating predecessors (L of them) beats testing pairs when n is large.
+- A word with no predecessor in the list starts a chain of 1.
+- It's the same "DP over a DAG in topological order" idea as LIS; the sort is the topological order.
+
+## 1335. Minimum Difficulty of a Job Schedule {#lc-1335}
+
+<span class="h">Hard</span> · **Pattern:** Partition DP (d days, contiguous) · **Asked at:** Amazon
+
+**Problem.** Split the jobs into `d` contiguous non-empty days. A day costs its hardest job. Minimize the total.
+
+**Brute force.** Try every set of d−1 cut points: C(n−1, d−1), which is exponential in d.
+
+**Key insight.** This is the **partition DP** pattern: `dp[day][i]` = the best cost to finish the first `i` jobs in `day` days. The last day covers jobs `j-1..i-1`. Scan `j` backwards so that day's max updates in O(1).
+
+**Approach.**
+
+1. If `n < d`, return -1.
+2. `dp[0] = 0`, everything else ∞. Add one day at a time into `next[]`.
+3. `next[i] = min over j of dp[j-1] + max(jobs[j-1..i-1])`, for `j` from `i` down to `day`.
+
+```java
+--8<-- "java/solutions/DynamicProgramming.java:minDifficulty"
+```
+
+**Complexity.** Time **O(d · n²)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- Each day needs at least one job, hence the `j ≥ day` limit.
+- A monotonic stack can cut each day's work to O(n), giving O(d · n). It's a nice follow-up.
+- The same shape appears in Split Array Largest Sum (LC 410, which also has a binary-search answer) and in Palindrome Partitioning II.
+
+## 1066. Campus Bikes II {#lc-1066}
+
+<span class="m">Medium</span> · **Pattern:** Bitmask DP over assigned bikes · **Asked at:** Google
+
+**Problem.** Assign each worker a different bike to minimize the total Manhattan distance (at most 10 bikes).
+
+**Brute force.** Try every assignment: P(b, w), up to 10! ≈ 3.6M permutations, each costing O(w).
+
+**Key insight.** With so few bikes, track **which bikes are taken** as a bitmask. Workers are assigned in order, so a mask with k bits means workers 0..k−1 are done. `dp[mask]` = their minimum total distance.
+
+**Approach.**
+
+1. `dp[0] = 0`. Go through the masks in increasing order.
+2. `i = bitCount(mask)` is the next worker. For each free bike `j`: relax `dp[mask | 1<<j]`.
+3. The answer is the min of `dp` over masks with `w` bits.
+
+```java
+--8<-- "java/solutions/DynamicProgramming.java:assignBikes"
+```
+
+**Complexity.** Time **O(2^b · b)** · Space **O(2^b)**
+
+**Edge cases & follow-ups.**
+
+- `mask | (1<<j)` is always larger than `mask`, so increasing order is a valid processing order.
+- A small n (≤ 10–20) is the hint to reach for a bitmask DP.
+- It's the assignment problem; the Hungarian algorithm solves it in O(n³) for larger inputs.
+
+## 472. Concatenated Words {#lc-472}
+
+<span class="h">Hard</span> · **Pattern:** Sort by length + Word Break per word · **Asked at:** Amazon
+
+**Problem.** Return every word that can be made by joining two or more **shorter** words from the same list.
+
+**Brute force.** For each word, run Word Break against the whole list (excluding itself): O(n · L³).
+
+**Key insight.** A word can only be built from **shorter** words. Sort by length, check each word with Word Break (LC 139) against the words seen so far, then add it to the dictionary. Since the word itself isn't in the dictionary yet, any split found uses at least two pieces.
+
+**Approach.**
+
+1. Sort by length.
+2. `canBuild(word, dict)`: the boolean DP `ok[i] = ok[j] && dict.contains(word[j..i))`.
+3. If true, add the word to the output. Then add it to `dict` either way.
+
+```java
+--8<-- "java/solutions/DynamicProgramming.java:concatenatedWords"
+```
+
+**Complexity.** Time **O(n log n + Σ L³)** · Space **O(total length)**
+
+**Edge cases & follow-ups.**
+
+- `[a, aa, aaa]` → `[aa, aaa]`.
+- Skip empty strings: the empty word would make everything "concatenated".
+- A trie with DFS avoids building substrings and is the faster answer for long words.
+
+## 329. Longest Increasing Path in a Matrix {#lc-329}
+
+<span class="h">Hard</span> · **Pattern:** DFS + memo on a DAG · **Asked at:** Google
+
+**Problem.** Find the longest strictly increasing path, moving up, down, left or right.
+
+**Brute force.** DFS from every cell with no memo: exponential.
+
+**Key insight.** A **strictly** increasing path can never revisit a cell, so the moves form a DAG and no visited set is needed. `memo[r][c]` = the longest path starting at (r, c), computed once from its larger neighbours.
+
+**Approach.**
+
+1. `pathFrom(r, c)`: return the memo if it's set.
+2. `best = 1 + max(pathFrom(neighbour))` over the neighbours with a larger value.
+3. The answer is the max over all cells.
+
+```java
+--8<-- "java/solutions/DynamicProgramming.java:longestIncreasingPath"
+```
+
+**Complexity.** Time **O(m · n)** · Space **O(m · n)**
+
+**Edge cases & follow-ups.**
+
+- Equal neighbours don't count (strictly increasing).
+- Without recursion: topological sort by peeling sinks (Kahn's algorithm). The number of layers is the answer.
+- Explaining *why* it's a DAG is what the interviewer is listening for.
+
+## 2328. Number of Increasing Paths in a Grid {#lc-2328}
+
+<span class="h">Hard</span> · **Pattern:** DFS + memo on a DAG (counting) · **Asked at:** Google
+
+**Problem.** Count all strictly increasing paths (any length ≥ 1, any start), mod 1e9+7.
+
+**Brute force.** Enumerate the paths from every cell: exponential.
+
+**Key insight.** It's the same DAG as LC 329, but you **count** paths instead of taking the longest. `ways[r][c] = 1` (the cell alone) + the sum of `ways` from each larger neighbour. Add up every cell.
+
+**Approach.**
+
+1. `pathsFrom(r, c)`: memoized. Start at 1 and add `pathsFrom` of each larger neighbour, mod p.
+2. Sum over all cells in a `long`, then take the mod.
+
+```java
+--8<-- "java/solutions/DynamicProgramming.java:countPaths"
+```
+
+**Complexity.** Time **O(m · n)** · Space **O(m · n)**
+
+**Edge cases & follow-ups.**
+
+- `[[1,1],[3,4]]` → 8: 4 single cells plus 4 longer paths.
+- Store the memo mod p, but add in a `long` to avoid overflow.
+- Seeing LC 329 and LC 2328 together shows the "same DAG, different aggregate" idea clearly.
 
 ## Run every solution on this page
 

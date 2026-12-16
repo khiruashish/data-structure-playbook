@@ -30,6 +30,13 @@ Nearly every tree problem is one of two shapes. Either **DFS that returns inform
 | 863 | [All Nodes Distance K in Binary Tree](#lc-863) | <span class="m">Medium</span> | Parent map + BFS | O(n) | Amazon |
 | 314 | [Binary Tree Vertical Order Traversal](#lc-314) | <span class="m">Medium</span> | BFS with column indices | O(n) | Meta |
 | 1650 | [Lowest Common Ancestor of a Binary Tree III](#lc-1650) | <span class="m">Medium</span> | Two pointers on parent chains | O(h) | Meta |
+| 99 | [Recover Binary Search Tree](#lc-99) | <span class="m">Medium</span> | Inorder walk, find the two drops | O(n) | Microsoft |
+| 116 | [Populating Next Right Pointers in Each Node](#lc-116) | <span class="m">Medium</span> | Use the linked level above | O(n) | Microsoft |
+| 222 | [Count Complete Tree Nodes](#lc-222) | <span class="e">Easy</span> | Perfect-subtree shortcut | O(log² n) | Google |
+| 285 | [Inorder Successor in BST](#lc-285) | <span class="m">Medium</span> | Walk down, remember the last left turn | O(h) | Microsoft |
+| 938 | [Range Sum of BST](#lc-938) | <span class="e">Easy</span> | DFS with BST pruning | O(n) worst, about O(h + k) typically | Meta |
+| 968 | [Binary Tree Cameras](#lc-968) | <span class="h">Hard</span> | Greedy postorder with 3 states | O(n) | Flipkart / Walmart / PhonePe / Swiggy (India) |
+| 1110 | [Delete Nodes and Return Forest](#lc-1110) | <span class="m">Medium</span> | Postorder, return the new child | O(n + d) | Google |
 
 ## 104. Maximum Depth of Binary Tree {#lc-104}
 
@@ -434,6 +441,201 @@ Nearly every tree problem is one of two shapes. Either **DFS that returns inform
 
 - This works even when p is an ancestor of q.
 - Mention the link to LC 160. Spotting it is the point of the question.
+
+## 99. Recover Binary Search Tree {#lc-99}
+
+<span class="m">Medium</span> · **Pattern:** Inorder walk, find the two drops · **Asked at:** Microsoft
+
+**Problem.** Exactly two nodes of a BST were swapped. Fix the tree without changing its structure.
+
+**Brute force.** Collect the inorder values, sort them, and write them back: O(n log n) time and O(n) space.
+
+**Key insight.** A BST's inorder sequence is sorted, and swapping two values creates one or two **drops** (prev > cur). The first wrong node is the `prev` of the **first** drop; the second is the `cur` of the **last** drop. Swap their values.
+
+**Approach.**
+
+1. Inorder walk, tracking `prev`.
+2. At a drop: set `first` once (to `prev`), and always set `second = cur`.
+3. After the walk, swap `first.val` and `second.val`.
+
+```java
+--8<-- "java/solutions/Trees.java:recoverTree"
+```
+
+**Complexity.** Time **O(n)** · Space **O(h), or O(1) with Morris**
+
+**Edge cases & follow-ups.**
+
+- Adjacent swapped nodes make one drop, and the same code handles it because `second` is set on every drop.
+- The O(1)-space follow-up is a Morris traversal (threading the tree temporarily). Know that it exists, even if you don't code it.
+- Swap the **values**, not the nodes. The problem asks you to keep the structure.
+
+## 116. Populating Next Right Pointers in Each Node {#lc-116}
+
+<span class="m">Medium</span> · **Pattern:** Use the linked level above · **Asked at:** Microsoft
+
+**Problem.** In a perfect binary tree, point each node's `next` at the node to its right on the same level (null at the end).
+
+**Brute force.** BFS with a queue, linking each node to the next one dequeued on its level: O(n) space.
+
+**Key insight.** Once a level is linked, it **is** a linked list, so walk it to link the level below. A left child points to its sibling, and a right child points to the left child of its parent's `next`.
+
+**Approach.**
+
+1. For each level start (`level = level.left`), walk `n` along `next`:
+2. `n.left.next = n.right`.
+3. If `n.next != null`: `n.right.next = n.next.left`.
+
+```java
+--8<-- "java/solutions/Trees.java:connect"
+```
+
+**Complexity.** Time **O(n)** · Space **O(1)**
+
+**Edge cases & follow-ups.**
+
+- A single node or an empty tree: the loop never runs.
+- LC 117 (not perfect): keep a dummy head and tail for the next level while walking the current one. Still O(1) space.
+- Tell the interviewer that "O(1) space" rules out the queue, which is why you're using this approach.
+
+## 222. Count Complete Tree Nodes {#lc-222}
+
+<span class="e">Easy</span> · **Pattern:** Perfect-subtree shortcut · **Asked at:** Google
+
+**Problem.** Count the nodes of a **complete** binary tree in less than O(n).
+
+**Brute force.** Visit every node: O(n). That's correct but ignores the "complete" guarantee.
+
+**Key insight.** If the leftmost depth equals the rightmost depth, the subtree is **perfect** and has `2^h − 1` nodes, with no walk needed. Otherwise recurse. In a complete tree at least one child is always perfect, so only one path is really explored.
+
+**Approach.**
+
+1. Measure `lh` down the left edge and `rh` down the right edge.
+2. If they're equal, return `(1 << lh) - 1`.
+3. Otherwise return `1 + count(left) + count(right)`.
+
+```java
+--8<-- "java/solutions/Trees.java:countNodes"
+```
+
+**Complexity.** Time **O(log² n)** · Space **O(log n)**
+
+**Edge cases & follow-ups.**
+
+- The other answer: binary search on the last level's index (each probe is O(log n)), which is also O(log² n).
+- Use `1 << h` rather than `Math.pow`, which returns a double.
+- Saying *why* one child is always perfect is what earns the credit.
+
+## 285. Inorder Successor in BST {#lc-285}
+
+<span class="m">Medium</span> · **Pattern:** Walk down, remember the last left turn · **Asked at:** Microsoft
+
+**Problem.** Return the node with the smallest value greater than `p`'s value, or null if there isn't one.
+
+**Brute force.** Do a full inorder traversal and return the node after `p`: O(n).
+
+**Key insight.** Walk down from the root. When `p.val < node.val`, this node is a candidate; remember it and go **left** to look for something smaller but still bigger than p. Otherwise go right. The last candidate is the answer.
+
+**Approach.**
+
+1. `succ = null`.
+2. While `node`: if `p.val < node.val`, set `succ = node` and go left; else go right.
+
+```java
+--8<-- "java/solutions/Trees.java:inorderSuccessor"
+```
+
+**Complexity.** Time **O(h)** · Space **O(1)**
+
+**Edge cases & follow-ups.**
+
+- The largest node has no successor (null).
+- If `p` has a right subtree, the answer is the leftmost node in it; the same loop finds it anyway.
+- The predecessor is the mirror image. With parent pointers (LC 510), walk up until you arrive from a left child.
+
+## 938. Range Sum of BST {#lc-938}
+
+<span class="e">Easy</span> · **Pattern:** DFS with BST pruning · **Asked at:** Meta
+
+**Problem.** Sum the values of all the nodes in `[low, high]`.
+
+**Brute force.** Visit every node and add the ones in range: O(n), with no pruning.
+
+**Key insight.** Use the BST order. A node below `low` means its whole left subtree is too small, so go right only. A node above `high` means go left only. Inside the range, count the node and check both sides.
+
+**Approach.**
+
+1. null → 0.
+2. `val < low` → recurse right. `val > high` → recurse left.
+3. Otherwise `val + left + right`.
+
+```java
+--8<-- "java/solutions/Trees.java:rangeSumBST"
+```
+
+**Complexity.** Time **O(n) worst, about O(h + k) typically** · Space **O(h)**
+
+**Edge cases & follow-ups.**
+
+- This is a warm-up. Write it fast and cleanly, and point out the pruning.
+- With many queries, store subtree sums (or an inorder prefix-sum array) for O(log n) per query.
+
+## 968. Binary Tree Cameras {#lc-968}
+
+<span class="h">Hard</span> · **Pattern:** Greedy postorder with 3 states · **Asked at:** Flipkart / Walmart / PhonePe / Swiggy (India)
+
+**Problem.** A camera on a node watches the node, its parent and its children. What's the minimum number of cameras?
+
+**Brute force.** Try every subset of nodes: exponential. A tree DP with 3 states per node works, but it's heavier than needed.
+
+**Key insight.** Greedy, bottom-up: **never put a camera on a leaf**; its parent covers strictly more. Each node reports a state to its parent: `NEEDS` cover, `HAS_CAMERA`, or `COVERED`. A child that needs cover forces a camera here.
+
+**Approach.**
+
+1. null → `COVERED` (so leaves report `NEEDS`).
+2. Any child `NEEDS` → put a camera here and return `HAS_CAMERA`.
+3. Any child `HAS_CAMERA` → return `COVERED`. Otherwise → `NEEDS`.
+4. If the root returns `NEEDS`, add one more camera.
+
+```java
+--8<-- "java/solutions/Trees.java:minCameraCover"
+```
+
+**Complexity.** Time **O(n)** · Space **O(h)**
+
+**Edge cases & follow-ups.**
+
+- The root case is the classic bug: nobody above it can cover it.
+- Single node → 1.
+- Checking for `NEEDS` **before** `HAS_CAMERA` matters: a child that needs cover overrides a covered sibling.
+
+## 1110. Delete Nodes and Return Forest {#lc-1110}
+
+<span class="m">Medium</span> · **Pattern:** Postorder, return the new child · **Asked at:** Google
+
+**Problem.** Delete every node whose value is in `to_delete` and return the roots of the trees that remain.
+
+**Brute force.** Delete the nodes one at a time, each time searching for the parent: O(n · d).
+
+**Key insight.** Have the DFS **return the node to put in the parent's slot** (null if this node is deleted). A node becomes a new root exactly when its parent was deleted (or it's the original root) and it survives.
+
+**Approach.**
+
+1. Put `to_delete` in a set.
+2. `prune(node, parentGone)`: if `parentGone` and the node isn't deleted, add it to the forest.
+3. `node.left = prune(left, deleted)`, the same for the right. Return null if deleted, else the node.
+
+```java
+--8<-- "java/solutions/Trees.java:delNodes"
+```
+
+**Complexity.** Time **O(n + d)** · Space **O(h + d)**
+
+**Edge cases & follow-ups.**
+
+- Deleting the root makes its children the new roots.
+- Deleting a leaf: its parent's slot becomes null, so no dangling reference is left.
+- The "return the new subtree" style also solves LC 450 and LC 814; reuse it.
 
 ## Run every solution on this page
 

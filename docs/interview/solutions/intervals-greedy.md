@@ -19,6 +19,8 @@ Interval problems almost always start with a **sort**: by start time to merge or
 | 57 | [Insert Interval](#lc-57) | <span class="m">Medium</span> | Linear three-phase scan | O(n) | Google |
 | 763 | [Partition Labels](#lc-763) | <span class="m">Medium</span> | Greedy with last occurrence | O(n) | Amazon |
 | 846 | [Hand of Straights](#lc-846) | <span class="m">Medium</span> | Greedy smallest-first + sorted counts | O(n log n) | Google |
+| 731 | [My Calendar II](#lc-731) | <span class="m">Medium</span> | Difference map sweep | O(n) per booking | Uber / Lyft |
+| 1328 | [Break a Palindrome](#lc-1328) | <span class="m">Medium</span> | Greedy: first non-'a' | O(n) | Microsoft |
 
 ## 56. Merge Intervals {#lc-56}
 
@@ -234,6 +236,62 @@ Interval problems almost always start with a **sort**: by start time to merge or
 
 - Same problem as LC 1296 (Divide Array in Sets of K Consecutive Numbers).
 - Faster variant: sort the distinct keys and track 'open groups' with counts, O(n log n) but lower constants.
+
+## 731. My Calendar II {#lc-731}
+
+<span class="m">Medium</span> · **Pattern:** Difference map sweep · **Asked at:** Uber / Lyft
+
+**Problem.** Accept a booking unless it would create a **triple** booking.
+
+**Brute force.** Check the new booking against every pair of existing bookings: O(n²) per call.
+
+**Key insight.** Record +1 at each start and −1 at each end in a sorted map. A running sum over the keys is the number of bookings active at each point. Add the new booking tentatively; if the sum ever reaches 3, undo it and reject.
+
+**Approach.**
+
+1. `delta[start]++`, `delta[end]--`.
+2. Walk the values in key order, adding them up. If a sum is ≥ 3, roll back and return false.
+3. Otherwise return true.
+
+```java
+--8<-- "java/solutions/IntervalsGreedy.java:myCalendarTwo"
+```
+
+**Complexity.** Time **O(n) per booking** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- Half-open intervals `[start, end)`: a booking that ends at 10 and one that starts at 10 don't overlap, and the map handles that naturally.
+- Other answer: keep a list of bookings and a list of double-booked overlaps; reject if the new booking hits any overlap.
+- LC 732 (max k-booking) is the same sweep, returning the max sum. A segment tree makes each call O(log n).
+
+## 1328. Break a Palindrome {#lc-1328}
+
+<span class="m">Medium</span> · **Pattern:** Greedy: first non-'a' · **Asked at:** Microsoft
+
+**Problem.** Change exactly one character so the string is **not** a palindrome and is the smallest possible. Return "" if that's impossible.
+
+**Brute force.** Try every position with every letter and keep the smallest non-palindrome: O(26 · n²).
+
+**Key insight.** To make it as small as possible, make the **earliest** character you can smaller, which means changing it to `'a'`. Only look at the first half: the middle character of an odd length can't break the palindrome. If the first half is all `'a'`s, change the **last** character to `'b'`.
+
+**Approach.**
+
+1. Length 1 → `""`.
+2. For `i < n/2`: the first `c[i] != 'a'` becomes `'a'`. Return.
+3. Otherwise set `c[n-1] = 'b'`.
+
+```java
+--8<-- "java/solutions/IntervalsGreedy.java:breakPalindrome"
+```
+
+**Complexity.** Time **O(n)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- `"aba"` → `"abb"`, not `"aaa"` (which is still a palindrome).
+- `"aa"` → `"ab"`.
+- Say *why* the first half is enough: the second half mirrors it.
 
 ## Run every solution on this page
 

@@ -16,6 +16,11 @@ Matrix questions are about index arithmetic, so write out the boundaries for a 3
 | 31 | [Next Permutation](#lc-31) | <span class="m">Medium</span> | Pivot, swap, reverse suffix | O(n) | Microsoft, Meta |
 | 73 | [Set Matrix Zeroes](#lc-73) | <span class="m">Medium</span> | First row/column as markers | O(m·n) | Microsoft |
 | 50 | [Pow(x, n)](#lc-50) | <span class="m">Medium</span> | Fast exponentiation (binary) | O(log n) | Meta |
+| 149 | [Max Points on a Line](#lc-149) | <span class="h">Hard</span> | Anchor + slope hash (reduced fraction) | O(n² log V) | Apple |
+| 166 | [Fraction to Recurring Decimal](#lc-166) | <span class="m">Medium</span> | Long division + remainder map | O(den) | Goldman Sachs / Morgan Stanley / JPMorgan |
+| 191 | [Number of 1 Bits](#lc-191) | <span class="e">Easy</span> | Bit trick n & (n-1) | O(set bits) | Apple |
+| 384 | [Shuffle an Array](#lc-384) | <span class="m">Medium</span> | Fisher–Yates | O(n) | Apple |
+| 498 | [Diagonal Traverse](#lc-498) | <span class="m">Medium</span> | Anti-diagonals r + c = d | O(m · n) | Meta |
 
 ## 48. Rotate Image {#lc-48}
 
@@ -148,6 +153,143 @@ Matrix questions are about index arithmetic, so write out the boundaries for a 3
 
 - `n = Integer.MIN_VALUE`: `-n` overflows an int, hence the long.
 - The same technique gives modular exponentiation and matrix powers (Fibonacci in O(log n)).
+
+## 149. Max Points on a Line {#lc-149}
+
+<span class="h">Hard</span> · **Pattern:** Anchor + slope hash (reduced fraction) · **Asked at:** Apple
+
+**Problem.** Find the largest number of points that lie on one straight line.
+
+**Brute force.** Check every pair to define a line, then every point against it: O(n³).
+
+**Key insight.** Fix an **anchor**: points with the same slope from the anchor are on one line. Group the later points by slope. Store the slope as a **reduced fraction** `dy/dx` with one sign convention, never a `double`, which has precision problems and both −0.0 and 0.0.
+
+**Approach.**
+
+1. For each anchor `i`, use a fresh map.
+2. For each `j > i`: divide `dx` and `dy` by their gcd; make `dx > 0` (or `dx == 0` with `dy > 0`).
+3. Count the key. The best for this anchor is the top count + 1.
+
+```java
+--8<-- "java/solutions/MatrixMath.java:maxPoints"
+```
+
+**Complexity.** Time **O(n² log V)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- Vertical lines become `1/0` after reduction, with no division by zero.
+- ≤ 2 points → n.
+- If duplicate points were allowed (they're not in today's version), count them separately and add them to every line through the anchor.
+
+## 166. Fraction to Recurring Decimal {#lc-166}
+
+<span class="m">Medium</span> · **Pattern:** Long division + remainder map · **Asked at:** Goldman Sachs / Morgan Stanley / JPMorgan
+
+**Problem.** Return `numerator / denominator` as a string, with the repeating part in parentheses.
+
+**Brute force.** Use a `double` and search for patterns: precision runs out long before many cycles repeat.
+
+**Key insight.** Do long division by hand. The digits start repeating exactly when a **remainder** repeats, so record the output position where each remainder first appeared, and on a repeat insert `(` there and add `)`.
+
+**Approach.**
+
+1. Sign from XOR. Work in `long` with absolute values.
+2. Integer part `num / den`. If the remainder is 0, you're done.
+3. Loop: if `rem` was seen, wrap from its position. Otherwise record it, then `rem *= 10`, append `rem / den`, `rem %= den`.
+
+```java
+--8<-- "java/solutions/MatrixMath.java:fractionToDecimal"
+```
+
+**Complexity.** Time **O(den)** · Space **O(den)**
+
+**Edge cases & follow-ups.**
+
+- `Integer.MIN_VALUE / -1` overflows an int, which is why everything uses long.
+- `-50/8` → `-6.25`. A zero numerator → `"0"` with no sign.
+- Why it ends: there are at most `den` remainders, so one must repeat or reach 0.
+
+## 191. Number of 1 Bits {#lc-191}
+
+<span class="e">Easy</span> · **Pattern:** Bit trick n & (n-1) · **Asked at:** Apple
+
+**Problem.** Count the set bits of a 32-bit integer.
+
+**Brute force.** Check all 32 bits with `(n >>> i) & 1`: always 32 steps.
+
+**Key insight.** `n & (n - 1)` clears the **lowest** set bit, so the loop runs once per 1 bit. This trick also tests for a power of two (`n & (n-1) == 0`).
+
+**Approach.**
+
+1. While `n != 0`: `n &= n - 1`, `count++`.
+
+```java
+--8<-- "java/solutions/MatrixMath.java:hammingWeight"
+```
+
+**Complexity.** Time **O(set bits)** · Space **O(1)**
+
+**Edge cases & follow-ups.**
+
+- Negative input: the loop still stops (at most 32 steps). `-3` has 31 ones.
+- In real code use `Integer.bitCount`, which compiles to a single POPCNT instruction on most CPUs. Say so.
+- Follow-up: called many times → a 256-entry byte lookup table.
+
+## 384. Shuffle an Array {#lc-384}
+
+<span class="m">Medium</span> · **Pattern:** Fisher–Yates · **Asked at:** Apple
+
+**Problem.** Implement `shuffle()` (every order equally likely) and `reset()`.
+
+**Brute force.** Draw random elements out of a list and remove each one: O(n²), because removing from a list costs O(n).
+
+**Key insight.** **Fisher–Yates**: for i from the end, swap `a[i]` with a random index in **[0, i]**. Each order comes out with probability exactly 1/n!.
+
+**Approach.**
+
+1. Keep a copy of the original; `reset` returns a clone of it.
+2. `shuffle`: clone, then for `i = n-1..1`: `j = rnd.nextInt(i + 1)` and swap.
+
+```java
+--8<-- "java/solutions/MatrixMath.java:shuffleArray"
+```
+
+**Complexity.** Time **O(n)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- The classic bug: `j = rnd.nextInt(n)` every time. It gives nⁿ outcomes, which can't split evenly over n! orders.
+- Our test runs 60,000 shuffles and checks that all 6 orders appear within 5% of uniform.
+- Pass the `Random` in, so tests can be repeated with a seed.
+
+## 498. Diagonal Traverse {#lc-498}
+
+<span class="m">Medium</span> · **Pattern:** Anti-diagonals r + c = d · **Asked at:** Meta
+
+**Problem.** Return the matrix elements in zigzag diagonal order.
+
+**Brute force.** Simulate the moves with direction flips at the borders: it works, but it's full of edge cases.
+
+**Key insight.** Every cell on an anti-diagonal has the same `r + c = d`. Visit `d` from 0 to `m+n-2`: even `d` goes **up** (row decreasing), odd `d` goes **down**. Clamp the starting row so `(r, d − r)` stays inside the matrix.
+
+**Approach.**
+
+1. Even d: `r` from `min(d, m-1)` down while `d - r < n`.
+2. Odd d: `r` from `max(0, d-n+1)` up while `r < m` and `r ≤ d`.
+3. Output `mat[r][d-r]`.
+
+```java
+--8<-- "java/solutions/MatrixMath.java:findDiagonalOrder"
+```
+
+**Complexity.** Time **O(m · n)** · Space **O(1) extra**
+
+**Edge cases & follow-ups.**
+
+- Single-row and single-column matrices are the classic bugs; both are tested.
+- Grouping by `r + c` is the same idea as Diagonal Traverse II (LC 1424) and the N-Queens diagonal checks.
+- Grouping by `r - c` gives the main diagonals instead.
 
 ## Run every solution on this page
 

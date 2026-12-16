@@ -20,7 +20,7 @@
 |---|---|---|
 | 1 | [Two Sum](solutions/arrays-hashing.md#lc-1) | <span class="e">Easy</span> |
 | 13 | [Roman to Integer](solutions/strings.md#lc-13) | <span class="e">Easy</span> |
-| 344 | Reverse String | <span class="e">Easy</span> |
+| 344 | [Reverse String](solutions/strings.md#lc-344) | <span class="e">Easy</span> |
 | 151 | [Reverse Words in a String](solutions/strings.md#lc-151) | <span class="m">Medium</span> |
 | 8 | [String to Integer (atoi)](solutions/strings.md#lc-8) | <span class="m">Medium</span> |
 | 54 | [Spiral Matrix](solutions/matrix-math.md#lc-54) | <span class="m">Medium</span> |
@@ -31,7 +31,7 @@
 | 189 | [Rotate Array](solutions/arrays-hashing.md#lc-189) | <span class="m">Medium</span> |
 | 443 | [String Compression](solutions/strings.md#lc-443) | <span class="m">Medium</span> |
 | 31 | [Next Permutation](solutions/matrix-math.md#lc-31) | <span class="m">Medium</span> |
-| 1328 | Break a Palindrome | <span class="m">Medium</span> |
+| 1328 | [Break a Palindrome](solutions/intervals-greedy.md#lc-1328) | <span class="m">Medium</span> |
 | 41 | [First Missing Positive](solutions/arrays-hashing.md#lc-41) | <span class="h">Hard</span> |
 | 68 | [Text Justification](solutions/strings.md#lc-68) | <span class="h">Hard</span> |
 
@@ -40,11 +40,11 @@
 |---|---|---|
 | 206 | [Reverse Linked List](solutions/linked-lists.md#lc-206) | <span class="e">Easy</span> |
 | 160 | [Intersection of Two Linked Lists](solutions/linked-lists.md#lc-160) | <span class="e">Easy</span> |
-| 237 | Delete Node in a Linked List | <span class="m">Medium</span> |
-| 2 / 445 | Add Two Numbers I / II | <span class="m">Medium</span> |
+| 237 | [Delete Node in a Linked List](solutions/linked-lists.md#lc-237) | <span class="m">Medium</span> |
+| [2](solutions/linked-lists.md#lc-2) / 445 | Add Two Numbers I / II | <span class="m">Medium</span> |
 | 138 | [Copy List with Random Pointer](solutions/linked-lists.md#lc-138) | <span class="m">Medium</span> |
 | 142 | [Linked List Cycle II](solutions/linked-lists.md#lc-142) | <span class="m">Medium</span> |
-| 430 | Flatten a Multilevel Doubly Linked List | <span class="m">Medium</span> |
+| 430 | [Flatten a Multilevel Doubly Linked List](solutions/linked-lists.md#lc-430) | <span class="m">Medium</span> |
 | 146 | [LRU Cache](solutions/design.md#lc-146) | <span class="m">Medium</span> |
 | 380 | [Insert Delete GetRandom O(1)](solutions/design.md#lc-380) | <span class="m">Medium</span> |
 | 232 | [Implement Queue using Stacks](solutions/design.md#lc-232) | <span class="e">Easy</span> |
@@ -59,14 +59,14 @@
 | 98 | [Validate BST](solutions/trees.md#lc-98) | <span class="m">Medium</span> |
 | 103 | [Zigzag Level Order](solutions/trees.md#lc-103) | <span class="m">Medium</span> |
 | 105 | [Construct Tree from Preorder and Inorder](solutions/trees.md#lc-105) | <span class="m">Medium</span> |
-| 116 | Populating Next Right Pointers | <span class="m">Medium</span> |
+| 116 | [Populating Next Right Pointers](solutions/trees.md#lc-116) | <span class="m">Medium</span> |
 | 236 | [Lowest Common Ancestor](solutions/trees.md#lc-236) | <span class="m">Medium</span> |
 | 450 | [Delete Node in a BST](solutions/trees.md#lc-450) | <span class="m">Medium</span> |
-| 285 | Inorder Successor in BST | <span class="m">Medium</span> |
+| 285 | [Inorder Successor in BST](solutions/trees.md#lc-285) | <span class="m">Medium</span> |
 | 114 | [Flatten Binary Tree to Linked List](solutions/trees.md#lc-114) | <span class="m">Medium</span> |
 | 297 | [Serialize and Deserialize](solutions/trees.md#lc-297) | <span class="h">Hard</span> |
 | 124 | [Maximum Path Sum](solutions/trees.md#lc-124) | <span class="h">Hard</span> |
-| 99 | Recover Binary Search Tree | <span class="m">Medium</span> |
+| 99 | [Recover Binary Search Tree](solutions/trees.md#lc-99) | <span class="m">Medium</span> |
 
 ### Graphs, DP, backtracking
 | # | Problem | Level |

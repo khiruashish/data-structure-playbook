@@ -17,6 +17,8 @@ Binary search works on any **monotonic yes/no question**, not just sorted arrays
 | 162 | [Find Peak Element](#lc-162) | <span class="m">Medium</span> | Binary search on the slope | O(log n) | Google |
 | 240 | [Search a 2D Matrix II](#lc-240) | <span class="m">Medium</span> | Staircase search from a corner | O(m + n) | Microsoft |
 | 4 | [Median of Two Sorted Arrays](#lc-4) | <span class="h">Hard</span> | Binary search on the partition | O(log(min(m, n))) | Google |
+| 315 | [Count of Smaller Numbers After Self](#lc-315) | <span class="h">Hard</span> | Merge sort counting (or Fenwick tree) | O(n log n) | Google |
+| 1268 | [Search Suggestions System](#lc-1268) | <span class="m">Medium</span> | Sort + lower bound (or trie) | O(n log n · L + m log n · L) | Amazon |
 
 ## 33. Search in Rotated Sorted Array {#lc-33}
 
@@ -180,6 +182,62 @@ Binary search works on any **monotonic yes/no question**, not just sorted arrays
 - Searching the **shorter** array keeps j in range.
 - Empty arrays are handled by the ±∞ sentinels.
 - A frequent Google 'hard'. Practise drawing the partition picture.
+
+## 315. Count of Smaller Numbers After Self {#lc-315}
+
+<span class="h">Hard</span> · **Pattern:** Merge sort counting (or Fenwick tree) · **Asked at:** Google
+
+**Problem.** For each element, count how many elements to its right are smaller.
+
+**Brute force.** For each i, scan everything to its right: O(n²).
+
+**Key insight.** Merge sort compares left-half elements with right-half ones, which is exactly "to the right". When a left element is placed during the merge, every right-half element placed before it is **smaller** and was to its right. Sort **indices** so the counts land on the original positions.
+
+**Approach.**
+
+1. Sort an index array with merge sort, comparing by `nums[idx]`.
+2. In the merge, when the left element is placed (ties go left first), add `j - (mid + 1)`: the number of right-half elements already placed.
+3. Copy the merged indices back.
+
+```java
+--8<-- "java/solutions/BinarySearch.java:countSmaller"
+```
+
+**Complexity.** Time **O(n log n)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- Placing the left element first on ties keeps equal values from counting as smaller: `[-1,-1]` → `[0,0]`.
+- Alternative: compress the values to ranks, then scan right to left with a Fenwick tree: `count = query(rank-1)`, then `add(rank)`.
+- The same merge-sort trick counts inversions (the total over all elements).
+
+## 1268. Search Suggestions System {#lc-1268}
+
+<span class="m">Medium</span> · **Pattern:** Sort + lower bound (or trie) · **Asked at:** Amazon
+
+**Problem.** After each typed character, suggest up to 3 products (in alphabetical order) that start with the prefix so far.
+
+**Brute force.** Filter all the products for every prefix: O(m · n · L).
+
+**Key insight.** Once the products are **sorted**, all the words with a given prefix form a contiguous block that starts at `lowerBound(prefix)`. The prefix only grows, so each binary search can start where the last one ended.
+
+**Approach.**
+
+1. Sort the products.
+2. For each new char: `from = lowerBound(products, prefix, from)`.
+3. Take up to 3 words from `from` onward that still start with the prefix.
+
+```java
+--8<-- "java/solutions/BinarySearch.java:suggestedProducts"
+```
+
+**Complexity.** Time **O(n log n · L + m log n · L)** · Space **O(1) extra**
+
+**Edge cases & follow-ups.**
+
+- No matches → empty lists for the rest of the word (the test with `tatiana`).
+- The trie answer (store the top 3 at every node) is the follow-up when products change, and leads into LC 642.
+- Mention that sorting compares strings, so each comparison costs O(L).
 
 ## Run every solution on this page
 

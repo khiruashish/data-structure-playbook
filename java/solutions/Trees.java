@@ -1,12 +1,15 @@
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
+import java.util.Set;
 
 /**
  * Interview solutions: binary trees & BSTs. Run (Java 21+):  java Trees.java
@@ -350,6 +353,173 @@ public class Trees {
         return l != null ? l : find(n.right, v);
     }
 
+    // --8<-- [start:recoverTree]
+    // LC 99 Recover Binary Search Tree: an inorder walk of a BST is sorted. Swapping two nodes makes one
+    // or two "drops" (prev > cur). The first wrong node is the `prev` of the FIRST drop; the second is the
+    // `cur` of the LAST drop. Swap their values. O(n) time, O(h) space (Morris traversal gives O(1)).
+    static void recoverTree(TreeNode root) {
+        TreeNode[] st = new TreeNode[3];                              // prev, first, second
+        findSwapped(root, st);
+        int t = st[1].val;
+        st[1].val = st[2].val;
+        st[2].val = t;
+    }
+
+    private static void findSwapped(TreeNode n, TreeNode[] st) {
+        if (n == null) return;
+        findSwapped(n.left, st);
+        if (st[0] != null && st[0].val > n.val) {
+            if (st[1] == null) st[1] = st[0];                         // first drop: the larger value is misplaced
+            st[2] = n;                                                // last drop: the smaller value is misplaced
+        }
+        st[0] = n;
+        findSwapped(n.right, st);
+    }
+    // --8<-- [end:recoverTree]
+
+    // --8<-- [start:connect]
+    // LC 116 Populating Next Right Pointers (perfect binary tree): use the level you've ALREADY linked
+    // as a linked list to link the level below. Left child -> right child; right child -> the left
+    // child of the next node across. O(n) time, O(1) extra space (no queue).
+    static final class NNode {
+        int val;
+        NNode left, right, next;
+        NNode(int val) { this.val = val; }
+    }
+
+    static NNode connect(NNode root) {
+        for (NNode level = root; level != null && level.left != null; level = level.left) {
+            for (NNode n = level; n != null; n = n.next) {
+                n.left.next = n.right;
+                if (n.next != null) n.right.next = n.next.left;       // bridge across parents
+            }
+        }
+        return root;
+    }
+    // --8<-- [end:connect]
+
+    // --8<-- [start:countNodes]
+    // LC 222 Count Complete Tree Nodes: if the leftmost and rightmost depths match, the subtree is
+    // perfect: 2^h - 1 nodes, no walk needed. Otherwise recurse. One of the two children is always
+    // perfect, so there are O(log n) levels of O(log n) work. O(log^2 n) time, O(log n) space.
+    static int countNodes(TreeNode root) {
+        if (root == null) return 0;
+        int lh = 0, rh = 0;
+        for (TreeNode n = root; n != null; n = n.left) lh++;
+        for (TreeNode n = root; n != null; n = n.right) rh++;
+        if (lh == rh) return (1 << lh) - 1;
+        return 1 + countNodes(root.left) + countNodes(root.right);
+    }
+    // --8<-- [end:countNodes]
+
+    // --8<-- [start:inorderSuccessor]
+    // LC 285 Inorder Successor in BST: walk down from the root. Whenever p.val < node.val, the node is a
+    // candidate (a bigger value); remember it and go left to look for a smaller one. Otherwise go right.
+    // O(h) time, O(1) space. No parent pointers needed.
+    static TreeNode inorderSuccessor(TreeNode root, TreeNode p) {
+        TreeNode succ = null;
+        while (root != null) {
+            if (p.val < root.val) {
+                succ = root;
+                root = root.left;
+            } else {
+                root = root.right;
+            }
+        }
+        return succ;
+    }
+    // --8<-- [end:inorderSuccessor]
+
+    // --8<-- [start:rangeSumBST]
+    // LC 938 Range Sum of BST: DFS that uses the BST order to prune. Below `low`, only the right subtree
+    // can contribute; above `high`, only the left. O(n) worst case, O(h) space.
+    static int rangeSumBST(TreeNode n, int low, int high) {
+        if (n == null) return 0;
+        if (n.val < low) return rangeSumBST(n.right, low, high);
+        if (n.val > high) return rangeSumBST(n.left, low, high);
+        return n.val + rangeSumBST(n.left, low, high) + rangeSumBST(n.right, low, high);
+    }
+    // --8<-- [end:rangeSumBST]
+
+    // --8<-- [start:minCameraCover]
+    // LC 968 Binary Tree Cameras: greedy, bottom-up (postorder). Never put a camera on a leaf: its parent
+    // covers more. Each node reports one of three states to its parent. A child that NEEDS cover forces
+    // a camera here; a child WITH a camera covers this node. A null child counts as COVERED.
+    // O(n) time, O(h) space.
+    private static final int NEEDS = 0, HAS_CAMERA = 1, COVERED = 2;
+
+    static int minCameraCover(TreeNode root) {
+        int[] cams = {0};
+        if (cover(root, cams) == NEEDS) cams[0]++;                    // the root has no parent to cover it
+        return cams[0];
+    }
+
+    private static int cover(TreeNode n, int[] cams) {
+        if (n == null) return COVERED;
+        int l = cover(n.left, cams), r = cover(n.right, cams);
+        if (l == NEEDS || r == NEEDS) {
+            cams[0]++;
+            return HAS_CAMERA;
+        }
+        if (l == HAS_CAMERA || r == HAS_CAMERA) return COVERED;
+        return NEEDS;
+    }
+    // --8<-- [end:minCameraCover]
+
+    // --8<-- [start:delNodes]
+    // LC 1110 Delete Nodes and Return Forest: postorder DFS that returns the (possibly null) new child.
+    // A node becomes a new root when its parent was deleted (or it is the root) and it isn't deleted
+    // itself. O(n + d) time, O(h + d) space.
+    static List<TreeNode> delNodes(TreeNode root, int[] toDelete) {
+        Set<Integer> del = new HashSet<>();
+        for (int x : toDelete) del.add(x);
+        List<TreeNode> forest = new ArrayList<>();
+        prune(root, true, del, forest);
+        return forest;
+    }
+
+    private static TreeNode prune(TreeNode n, boolean parentGone, Set<Integer> del, List<TreeNode> forest) {
+        if (n == null) return null;
+        boolean deleted = del.contains(n.val);
+        if (parentGone && !deleted) forest.add(n);
+        n.left = prune(n.left, deleted, del, forest);
+        n.right = prune(n.right, deleted, del, forest);
+        return deleted ? null : n;                                    // the parent drops a deleted child
+    }
+    // --8<-- [end:delNodes]
+
+    /** LeetCode level-order notation, trailing nulls trimmed: [1,2,null,4]. */
+    static String levelOrderString(TreeNode root) {
+        List<String> out = new ArrayList<>();
+        Queue<TreeNode> q = new LinkedList<>();
+        q.offer(root);
+        while (!q.isEmpty()) {
+            TreeNode n = q.poll();
+            out.add(n == null ? "null" : String.valueOf(n.val));
+            if (n != null) { q.offer(n.left); q.offer(n.right); }
+        }
+        while (!out.isEmpty() && out.get(out.size() - 1).equals("null")) out.remove(out.size() - 1);
+        return "[" + String.join(",", out) + "]";
+    }
+
+    /** A perfect tree for LC 116, from level-order values. */
+    static NNode perfect(int... vals) {
+        NNode[] nodes = new NNode[vals.length];
+        for (int i = 0; i < vals.length; i++) nodes[i] = new NNode(vals[i]);
+        for (int i = 0; 2 * i + 2 < vals.length; i++) { nodes[i].left = nodes[2 * i + 1]; nodes[i].right = nodes[2 * i + 2]; }
+        return nodes[0];
+    }
+
+    /** Reads each level through the next pointers: "1 # 2 3 # ...". */
+    static String byNext(NNode root) {
+        StringBuilder sb = new StringBuilder();
+        for (NNode level = root; level != null; level = level.left) {
+            for (NNode n = level; n != null; n = n.next) sb.append(n.val).append(' ');
+            sb.append("# ");
+        }
+        return sb.toString().trim();
+    }
+
     public static void main(String[] args) {
         check("LC 104  maxDepth([3,9,20,null,null,15,7])", maxDepth(tree(3, 9, 20, null, null, 15, 7)), 3);
 
@@ -412,6 +582,42 @@ public class Trees {
         PNode pr = withParents(tree(3, 5, 1, 6, 2, 0, 8, null, null, 7, 4), null);
         check("LC 1650 LCA with parents (5, 1)", lowestCommonAncestor(findP(pr, 5), findP(pr, 1)).val, 3);
         check("LC 1650 LCA with parents (5, 4)", lowestCommonAncestor(findP(pr, 5), findP(pr, 4)).val, 5);
+
+        TreeNode t99 = tree(1, 3, null, null, 2);
+        recoverTree(t99);
+        check("LC 99   recoverTree([1,3,null,null,2])", levelOrderString(t99), "[3,1,null,null,2]");
+        TreeNode t99b = tree(3, 1, 4, null, null, 2);
+        recoverTree(t99b);
+        check("LC 99   recoverTree([3,1,4,null,null,2])", levelOrderString(t99b), "[2,1,4,null,null,3]");
+
+        check("LC 116  connect(perfect [1..7])", byNext(connect(perfect(1, 2, 3, 4, 5, 6, 7))), "1 # 2 3 # 4 5 6 7 #");
+        check("LC 116  connect([1])", byNext(connect(perfect(1))), "1 #");
+
+        check("LC 222  countNodes([1,2,3,4,5,6])", countNodes(tree(1, 2, 3, 4, 5, 6)), 6);
+        check("LC 222  countNodes([1..7])  (perfect)", countNodes(tree(1, 2, 3, 4, 5, 6, 7)), 7);
+        check("LC 222  countNodes([])", countNodes(null), 0);
+        check("LC 222  countNodes([1,2])", countNodes(tree(1, 2)), 2);
+
+        TreeNode bst = tree(5, 3, 6, 2, 4, null, null, 1);
+        TreeNode s4 = inorderSuccessor(bst, find(bst, 4)), s6 = inorderSuccessor(bst, find(bst, 6));
+        check("LC 285  inorderSuccessor([5,3,6,2,4,null,null,1], 4)", s4 == null ? null : s4.val, 5);
+        check("LC 285  inorderSuccessor([5,3,6,2,4,null,null,1], 6)  (largest)", s6 == null ? null : s6.val, null);
+        check("LC 285  inorderSuccessor([2,1,3], 1)", inorderSuccessor(tree(2, 1, 3), new TreeNode(1)).val, 2);
+
+        check("LC 938  rangeSumBST([10,5,15,3,7,null,18], 7, 15)", rangeSumBST(tree(10, 5, 15, 3, 7, null, 18), 7, 15), 32);
+        check("LC 938  rangeSumBST([10,5,15,3,7,13,18,1,null,6], 6, 10)", rangeSumBST(tree(10, 5, 15, 3, 7, 13, 18, 1, null, 6), 6, 10), 23);
+
+        check("LC 968  minCameraCover([0,0,null,0,0])", minCameraCover(tree(0, 0, null, 0, 0)), 1);
+        check("LC 968  minCameraCover([0,0,null,0,null,0,null,null,0])", minCameraCover(tree(0, 0, null, 0, null, 0, null, null, 0)), 2);
+        check("LC 968  minCameraCover([0])", minCameraCover(tree(0)), 1);
+
+        List<String> forest = new ArrayList<>();
+        for (TreeNode r : delNodes(tree(1, 2, 3, 4, 5, 6, 7), new int[]{3, 5})) forest.add(levelOrderString(r));
+        Collections.sort(forest);
+        check("LC 1110 delNodes([1..7], delete [3,5])", forest, "[[1,2,null,4], [6], [7]]");
+        List<String> forest2 = new ArrayList<>();
+        for (TreeNode r : delNodes(tree(1, 2, 4, null, 3), new int[]{3})) forest2.add(levelOrderString(r));
+        check("LC 1110 delNodes([1,2,4,null,3], delete [3])", forest2, "[[1,2,4]]");
         done();
     }
 

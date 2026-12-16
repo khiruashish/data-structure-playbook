@@ -16,4 +16,9 @@ PASS  LC 763  partitionLabels("ababcbacadefegdehijhklij") -> [9, 7, 8]
 PASS  LC 763  partitionLabels("eccbbbbdec") -> [10]
 PASS  LC 846  isNStraightHand([1,2,3,6,2,3,4,7,8], 3) -> true
 PASS  LC 846  isNStraightHand([1,2,3,4,5], 4) -> false
+PASS  LC 731  book [10,20],[50,60],[10,40],[5,15],[5,10],[25,55] -> true true true false true true
+PASS  LC 1328 breakPalindrome(abccba) -> aaccba
+PASS  LC 1328 breakPalindrome(a) -> 
+PASS  LC 1328 breakPalindrome(aa) -> ab
+PASS  LC 1328 breakPalindrome(aba)  (middle can't help) -> abb
 All tests passed.

@@ -9,4 +9,11 @@ PASS  LC 37   solveSudoku(classic puzzle) -> 534678912 672195348 198342567 85976
 PASS  LC 51   solveNQueens(4) -> [[.Q.., ...Q, Q..., ..Q.], [..Q., Q..., ...Q, .Q..]]
 PASS  LC 51   solveNQueens(1) -> [[Q]]
 PASS  LC 51   solveNQueens(8).size() -> 92
+PASS  LC 301  removeInvalidParentheses("()())()") -> [(())(), ()()()]
+PASS  LC 301  removeInvalidParentheses("(a)())()") -> [(a())(), (a)()()]
+PASS  LC 301  removeInvalidParentheses(")(") == [""]  (one empty string) -> true
+PASS  LC 301  removeInvalidParentheses("x(()") -> [x()]
+PASS  LC 140  wordBreakII(catsanddog) -> [cat sand dog, cats and dog]
+PASS  LC 140  wordBreakII(pineapplepenapple) -> [pine apple pen apple, pine applepen apple, pineapple pen apple]
+PASS  LC 140  wordBreakII(catsandog)  (no sentence) -> []
 All tests passed.

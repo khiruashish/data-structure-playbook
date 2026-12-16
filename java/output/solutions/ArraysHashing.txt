@@ -19,4 +19,9 @@ PASS  LC 523  checkSubarraySum([23,2,6,4,7], 13) -> false
 PASS  LC 523  checkSubarraySum([5,0,0,0], 3) -> true
 PASS  LC 523  checkSubarraySum([0], 1)  (length 1) -> false
 PASS  LC 304  sumRegion (2,1)-(4,3), (1,1)-(2,2), (1,2)-(2,4) -> 8 11 12
+PASS  LC 819  mostCommonWord("Bob hit a ball, the hit BALL flew far after it was hit.", [hit]) -> ball
+PASS  LC 819  mostCommonWord("a.", []) -> a
+PASS  LC 819  mostCommonWord("a, a, a, a, b,b,b,c, c", [a]) -> b
+PASS  LC 929  numUniqueEmails(3 addresses, 2 real inboxes) -> 2
+PASS  LC 929  numUniqueEmails([a@leetcode.com, b@leetcode.com, c@leetcode.com]) -> 3
 All tests passed.

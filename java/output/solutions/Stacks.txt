@@ -18,4 +18,17 @@ PASS  LC 71   simplifyPath("/../") -> /
 PASS  LC 71   simplifyPath("/a/./b/../../c/") -> /c
 PASS  LC 71   simplifyPath("/.../a")  ('...' is a name) -> /.../a
 PASS  LC 901  spans of 100,80,60,70,60,75,85 -> 1 1 1 2 1 4 6
+PASS  LC 853  carFleet(12, [10,8,0,5,3], [2,4,1,1,3]) -> 3
+PASS  LC 853  carFleet(10, [3], [3]) -> 1
+PASS  LC 853  carFleet(100, [0,2,4], [4,2,1]) -> 1
+PASS  LC 1762 findBuildings([4,2,3,1]) -> [0, 2, 3]
+PASS  LC 1762 findBuildings([4,3,2,1]) -> [0, 1, 2, 3]
+PASS  LC 1762 findBuildings([1,3,2,4]) -> [3]
+PASS  LC 1762 findBuildings([2,2,2,2])  (equal height blocks the view) -> [3]
+PASS  LC 339  depthSum([[1,1],2,[1,1]]) -> 10
+PASS  LC 339  depthSum([1,[4,[6]]]) -> 27
+PASS  LC 339  depthSum([0]) -> 0
+PASS  LC 341  NestedIterator([[1,1],2,[1,1]]) -> [1, 1, 2, 1, 1]
+PASS  LC 341  NestedIterator([1,[4,[6]]]) -> [1, 4, 6]
+PASS  LC 341  NestedIterator([[],[[]],3])  (empty lists skipped) -> [3]
 All tests passed.

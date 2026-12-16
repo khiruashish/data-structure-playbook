@@ -17,6 +17,8 @@ Reach for a heap when you need **the best few** of something, or **the current e
 | 973 | [K Closest Points to Origin](#lc-973) | <span class="m">Medium</span> | Max-heap of size k | O(n log k) | Amazon, Meta |
 | 692 | [Top K Frequent Words](#lc-692) | <span class="m">Medium</span> | Count + min-heap with a tie-breaker | O(n log k) | Amazon |
 | 1167 | [Minimum Cost to Connect Sticks](#lc-1167) | <span class="m">Medium</span> | Greedy + min-heap (Huffman) | O(n log n) | Amazon |
+| 218 | [The Skyline Problem](#lc-218) | <span class="h">Hard</span> | Sweep line + max-heap with removal | O(n log n) | Google |
+| 1086 | [High Five](#lc-1086) | <span class="e">Easy</span> | Top-K min-heap per key | O(n log 5 + s log s) | Goldman Sachs / Morgan Stanley / JPMorgan |
 
 ## 215. Kth Largest Element in an Array {#lc-215}
 
@@ -179,6 +181,62 @@ Reach for a heap when you need **the best few** of something, or **the current e
 
 - One stick → 0.
 - Same as the service companies' 'minimum cost to connect ropes', and Huffman's total encoded length.
+
+## 218. The Skyline Problem {#lc-218}
+
+<span class="h">Hard</span> · **Pattern:** Sweep line + max-heap with removal · **Asked at:** Google
+
+**Problem.** Given the buildings `[left, right, height]`, output the key points where the skyline's height changes.
+
+**Brute force.** Fill an array of heights over every x and scan it: O(n · width). It can't be done with large coordinates.
+
+**Key insight.** Sweep the edge x-coordinates in order. A left edge adds a height to the live set, and a right edge removes one. After each event the skyline is the **max** of the live set. Emit a point when it changes. You need a max structure that also supports removal: a `TreeMap<height, count>`.
+
+**Approach.**
+
+1. Events: `(left, -h)` and `(right, +h)`. Sort by x, then by the second value (starts first, taller starts first, shorter ends first).
+2. Start: increment the height's count. End: decrement it, removing the key at 0.
+3. `cur = live.lastKey()` (0 is always present). If it differs from `prev`, emit `(x, cur)`.
+
+```java
+--8<-- "java/solutions/Heaps.java:getSkyline"
+```
+
+**Complexity.** Time **O(n log n)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- The sort order stops false points: two buildings touching at the same height must not dip to 0 in between.
+- A `PriorityQueue` with lazy deletion works too: pop the top while its right edge is ≤ x.
+- Divide and conquer (merging two skylines, like merge sort) is the other O(n log n) answer.
+
+## 1086. High Five {#lc-1086}
+
+<span class="e">Easy</span> · **Pattern:** Top-K min-heap per key · **Asked at:** Goldman Sachs / Morgan Stanley / JPMorgan
+
+**Problem.** For each student id, return the average of their top 5 scores (integer division), sorted by id.
+
+**Brute force.** Group all the scores per student, sort each list, and take the top 5: O(n log n).
+
+**Key insight.** Top-K per group: a **size-5 min-heap** per student. Its top is the smallest of the best five, so a new score either replaces it or is ignored. A `TreeMap` keeps the ids sorted.
+
+**Approach.**
+
+1. `computeIfAbsent(id, new min-heap)`.
+2. `offer(score)`; if the size is > 5, `poll()`.
+3. For each id in order, sum the heap and divide by 5.
+
+```java
+--8<-- "java/solutions/Heaps.java:highFive"
+```
+
+**Complexity.** Time **O(n log 5 + s log s)** · Space **O(s)**
+
+**Edge cases & follow-ups.**
+
+- The problem says integer division: `(87+...)/5` rounds down.
+- Scores are 0–100, so 5 small counting arrays per student would also work.
+- This is the same top-K pattern as LC 215, applied per key.
 
 ## Run every solution on this page
 
