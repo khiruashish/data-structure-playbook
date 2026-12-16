@@ -12,6 +12,7 @@ A senior-engineer guide to **data structures, algorithms, time and space complex
 | **Interview Prep** | 20 coding patterns, question banks for Amazon, Google, Microsoft, Meta, Apple, Netflix, Uber, Adobe, Flipkart, Goldman and service-based companies (TCS, Infosys, Wipro, Accenture, Cognizant…), the 45-minute framework |
 | **Animations** | 71 step-by-step visualizers (sorting, searching, two pointers, graphs, trees, DP tables, backtracking boards, string matching, greedy) with play/pause/step, speed control and your own input |
 | **Runnable Java** | `java/`: one complete program per topic, one method per algorithm, each printing input → output (`java SortingAlgorithms.java`) |
+| **Solved Questions** | 66 most-asked interview problems (asked by 2+ companies, plus must-know classics), each with brute force → key insight → approach → tested Java → complexity → follow-ups; company lists link to them |
 | **Master Prompt** | A copy-paste LLM prompt that turns any AI assistant into a DSA mentor and mock interviewer |
 
 ## Run locally
@@ -34,7 +35,7 @@ Each file in `java/` is a standalone program (Java 21 or newer, no build tool):
 java java/GraphAlgorithms.java
 ```
 
-`java/run-all.sh` runs all of them and saves the output to `java/output/`; the site shows those files. CI runs it before each deploy.
+Interview solutions live in `java/solutions/`; each file's `main` checks its solutions against known answers and exits non-zero on a failure. `java/run-all.sh` runs all of them and saves the output to `java/output/`; the site shows those files. CI runs it before each deploy.
 
 ## Deploy
 
@@ -54,6 +55,7 @@ docs/
   master-prompt.md          # the master prompt
   fundamentals/  data-structures/  algorithms/  interview/
 java/                       # complete runnable programs + output/
+  solutions/                # tested interview solutions (one file per pattern)
 ```
 
 ## Contributing

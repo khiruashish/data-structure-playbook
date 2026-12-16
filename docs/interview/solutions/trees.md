@@ -1,0 +1,197 @@
+# :material-file-tree: Trees: Solved Interview Questions
+
+Nearly every tree problem is one of two shapes. Either **DFS that returns information upward** (a postorder: compute the children, then combine), or **BFS level by level** (a queue plus the level size). Decide which shape fits before you write anything. Each solution below uses this node:
+
+```java
+--8<-- "java/solutions/Trees.java:treeNode"
+```
+
+!!! tip "How to use each answer in an interview"
+    1. **Restate and clarify** the input size, duplicates, negatives and empty input.
+    2. **Say the brute force** and its complexity. It shows you can always get *something* working.
+    3. **Name the key insight**: that one sentence is what the interviewer is listening for.
+    4. **Code it**, talking through each step.
+    5. **Test it** on the sample, then on the edge cases listed, and state the time and space complexity.
+
+| # | Problem | Level | Pattern | Time | Asked at |
+|---|---|---|---|---|---|
+| 104 | [Maximum Depth of Binary Tree](#lc-104) | <span class="e">Easy</span> | DFS (postorder) | O(n) | Microsoft |
+| 98 | [Validate Binary Search Tree](#lc-98) | <span class="m">Medium</span> | DFS with value bounds | O(n) | Amazon, Microsoft |
+| 124 | [Binary Tree Maximum Path Sum](#lc-124) | <span class="h">Hard</span> | Postorder: return one thing, record another | O(n) | Amazon, Microsoft, Flipkart / Walmart / PhonePe / Swiggy (India) |
+| 199 | [Binary Tree Right Side View](#lc-199) | <span class="m">Medium</span> | BFS level order | O(n) | Amazon, Meta, Adobe / Salesforce / Oracle |
+| 236 | [Lowest Common Ancestor of a Binary Tree](#lc-236) | <span class="m">Medium</span> | Postorder DFS | O(n) | Amazon, Microsoft, Meta, Adobe / Salesforce / Oracle |
+| 297 | [Serialize and Deserialize Binary Tree](#lc-297) | <span class="h">Hard</span> | Preorder with null markers | O(n) each way | Amazon, Microsoft, Meta |
+
+## 104. Maximum Depth of Binary Tree {#lc-104}
+
+<span class="e">Easy</span> · **Pattern:** DFS (postorder) · **Asked at:** Microsoft
+
+**Problem.** Return the number of nodes on the longest root-to-leaf path.
+
+**Brute force.** This is already optimal. It's a warm-up to check you can write tree recursion cleanly.
+
+**Key insight.** The depth of a tree is 1 plus the deeper of its subtrees. The base case `null → 0` does the rest.
+
+**Approach.**
+
+1. `return root == null ? 0 : 1 + max(depth(left), depth(right))`.
+
+```java
+--8<-- "java/solutions/Trees.java:maxDepth"
+```
+
+**Complexity.** Time **O(n)** · Space **O(h): h = log n balanced, n skewed**
+
+**Edge cases & follow-ups.**
+
+- For a very deep, skewed tree, use BFS counting levels to avoid stack overflow.
+- Minimum depth (LC 111) is a trap: a node with one child isn't a leaf.
+
+## 98. Validate Binary Search Tree {#lc-98}
+
+<span class="m">Medium</span> · **Pattern:** DFS with value bounds · **Asked at:** Amazon, Microsoft
+
+**Problem.** Is the tree a valid BST (strict ordering)?
+
+**Brute force.** Checking only `left < node < right` at each node is **wrong**: a value deep in the right subtree can still be smaller than the root.
+
+**Key insight.** Each node must lie in an open interval `(low, high)` inherited from all its ancestors. Going left tightens `high`; going right tightens `low`.
+
+**Approach.**
+
+1. Start with the bounds `(-∞, +∞)`. Use `long` so that nodes equal to `Integer.MIN_VALUE` or `MAX_VALUE` work.
+2. Fail if `val ≤ low || val ≥ high`.
+3. Recurse: `left` in `(low, val)`, `right` in `(val, high)`.
+
+```java
+--8<-- "java/solutions/Trees.java:isValidBST"
+```
+
+**Complexity.** Time **O(n)** · Space **O(h)**
+
+**Edge cases & follow-ups.**
+
+- Alternative: an inorder traversal must be strictly increasing; keep `prev`.
+- Clarify whether duplicates are allowed, and on which side.
+
+## 124. Binary Tree Maximum Path Sum {#lc-124}
+
+<span class="h">Hard</span> · **Pattern:** Postorder: return one thing, record another · **Asked at:** Amazon, Microsoft, Flipkart / Walmart / PhonePe / Swiggy (India)
+
+**Problem.** Find the maximum sum of any path. A path can start and end at any nodes, but can't branch.
+
+**Brute force.** Try every pair of endpoints: O(n²) or worse.
+
+**Key insight.** At each node, **two different quantities** matter. The **best path through it** can use both children (this updates the global answer). The **best path extending to its parent** can use only one child (this is what it returns). Drop negative children with `max(0, …)`.
+
+**Approach.**
+
+1. `left = max(0, gain(left))`, `right = max(0, gain(right))`.
+2. `best = max(best, val + left + right)`.
+3. Return `val + max(left, right)`.
+
+```java
+--8<-- "java/solutions/Trees.java:maxPathSum"
+```
+
+**Complexity.** Time **O(n)** · Space **O(h)**
+
+**Edge cases & follow-ups.**
+
+- An all-negative tree: the answer is the largest single node, so start `best` at `MIN_VALUE`, not 0.
+- This return-one-record-another template also solves Diameter (LC 543) and Longest Univalue Path (LC 687).
+
+## 199. Binary Tree Right Side View {#lc-199}
+
+<span class="m">Medium</span> · **Pattern:** BFS level order · **Asked at:** Amazon, Meta, Adobe / Salesforce / Oracle
+
+**Problem.** Return the values you'd see standing to the right of the tree, top to bottom.
+
+**Brute force.** This is already optimal. The trap is only looking at right children: a left subtree can be deeper.
+
+**Key insight.** You see the **last node of each level**. Level-order BFS with a `size` snapshot gives you each level's boundaries.
+
+**Approach.**
+
+1. Queue the root.
+2. For each level, take `size = q.size()`, process that many nodes, and record the value at `i == size - 1`.
+3. Enqueue left then right.
+
+```java
+--8<-- "java/solutions/Trees.java:rightSideView"
+```
+
+**Complexity.** Time **O(n)** · Space **O(width)**
+
+**Edge cases & follow-ups.**
+
+- `[1,2,3,4]`: 4 is visible even though it's on the left.
+- DFS alternative: visit right first and record the first node at each new depth.
+- The left view, zigzag (LC 103) and level averages are the same template.
+
+## 236. Lowest Common Ancestor of a Binary Tree {#lc-236}
+
+<span class="m">Medium</span> · **Pattern:** Postorder DFS · **Asked at:** Amazon, Microsoft, Meta, Adobe / Salesforce / Oracle
+
+**Problem.** Find the lowest node that has both p and q as descendants. A node counts as its own descendant.
+
+**Brute force.** Record the root-to-p and root-to-q paths, then compare them: O(n) but two passes and O(n) space.
+
+**Key insight.** Return p or q upward as soon as you meet one. If a node receives non-null from **both** sides, it's where the paths split, so it's the LCA. If only one side is non-null, pass that result up.
+
+**Approach.**
+
+1. Base: `null`, `p` or `q` → return it.
+2. Recurse left and right.
+3. Both non-null → return the node; otherwise return the non-null side.
+
+```java
+--8<-- "java/solutions/Trees.java:lowestCommonAncestor"
+```
+
+**Complexity.** Time **O(n)** · Space **O(h)**
+
+**Edge cases & follow-ups.**
+
+- p is an ancestor of q: returns p immediately, which is correct.
+- In a BST (LC 235) use the values: go left or right until they split, O(h).
+- With parent pointers (LC 1650): this is the same as LC 160, intersecting two lists.
+
+## 297. Serialize and Deserialize Binary Tree {#lc-297}
+
+<span class="h">Hard</span> · **Pattern:** Preorder with null markers · **Asked at:** Amazon, Microsoft, Meta
+
+**Problem.** Convert a tree to a string and back.
+
+**Brute force.** Storing inorder plus preorder doubles the size and fails with duplicate values.
+
+**Key insight.** A preorder traversal **with explicit null markers** identifies the tree uniquely. To deserialize, replay the same recursion, consuming tokens from a queue.
+
+**Approach.**
+
+1. serialize: write `val,` or `#,`, then recurse left, then right.
+2. deserialize: poll a token; `#` → null; otherwise make a node and build left, then right.
+
+```java
+--8<-- "java/solutions/Trees.java:codec"
+```
+
+**Complexity.** Time **O(n) each way** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- Negative and multi-digit values are why we use a delimiter.
+- A BST variant (LC 449) can drop the null markers by using the value bounds.
+- A level-order (BFS) format also works and matches LeetCode's own format.
+
+## Run every solution on this page
+
+All of these are methods in [`java/solutions/Trees.java`](https://github.com/khiruashish/data-structure-playbook/blob/main/java/solutions/Trees.java). `main` runs each one on test cases with known answers and prints `PASS` or `FAIL`. CI runs it before every deploy, so a wrong solution can't reach the site.
+
+```bash
+java java/solutions/Trees.java
+```
+
+```text
+--8<-- "java/output/solutions/Trees.txt"
+```
