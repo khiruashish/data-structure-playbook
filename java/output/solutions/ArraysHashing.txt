@@ -11,4 +11,12 @@ PASS  LC 128  longestConsecutive([0,3,7,2,5,8,4,6,0,1]) -> 9
 PASS  LC 41   firstMissingPositive([1,2,0]) -> 3
 PASS  LC 41   firstMissingPositive([3,4,-1,1]) -> 2
 PASS  LC 41   firstMissingPositive([7,8,9,11,12]) -> 1
+PASS  LC 75   sortColors([2,0,2,1,1,0]) -> [0, 0, 1, 1, 2, 2]
+PASS  LC 189  rotate([1..7], 3) -> [5, 6, 7, 1, 2, 3, 4]
+PASS  LC 189  rotate([-1,-100,3,99], 6)  (k > n) -> [3, 99, -1, -100]
+PASS  LC 523  checkSubarraySum([23,2,4,6,7], 6) -> true
+PASS  LC 523  checkSubarraySum([23,2,6,4,7], 13) -> false
+PASS  LC 523  checkSubarraySum([5,0,0,0], 3) -> true
+PASS  LC 523  checkSubarraySum([0], 1)  (length 1) -> false
+PASS  LC 304  sumRegion (2,1)-(4,3), (1,1)-(2,2), (1,2)-(2,4) -> 8 11 12
 All tests passed.

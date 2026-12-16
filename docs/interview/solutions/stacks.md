@@ -15,6 +15,10 @@ Use a stack when the most recent unfinished thing is the one that matters: brack
 | 155 | [Min Stack](#lc-155) | <span class="m">Medium</span> | Stack of (value, running min) | O(1) per operation | Amazon |
 | 739 | [Daily Temperatures](#lc-739) | <span class="m">Medium</span> | Monotonic decreasing stack | O(n) | Amazon |
 | 84 | [Largest Rectangle in Histogram](#lc-84) | <span class="h">Hard</span> | Monotonic increasing stack | O(n) | Flipkart / Walmart / PhonePe / Swiggy (India) |
+| 1249 | [Minimum Remove to Make Valid Parentheses](#lc-1249) | <span class="m">Medium</span> | Stack of indices | O(n) | Meta |
+| 227 | [Basic Calculator II](#lc-227) | <span class="m">Medium</span> | Stack with operator precedence | O(n) | Meta |
+| 71 | [Simplify Path](#lc-71) | <span class="m">Medium</span> | Stack of directory names | O(n) | Meta |
+| 901 | [Online Stock Span](#lc-901) | <span class="m">Medium</span> | Monotonic stack with counts | amortised O(1) per call | Adobe / Salesforce / Oracle |
 
 ## 20. Valid Parentheses {#lc-20}
 
@@ -123,6 +127,117 @@ Use a stack when the most recent unfinished thing is the one that matters: brack
 
 - All equal heights, and strictly increasing heights: the sentinel handles both.
 - Builds into LC 85 (Maximal Rectangle): run this on each row's running heights.
+
+## 1249. Minimum Remove to Make Valid Parentheses {#lc-1249}
+
+<span class="m">Medium</span> · **Pattern:** Stack of indices · **Asked at:** Meta
+
+**Problem.** Remove as few parentheses as possible so that the string is valid. Return any valid result.
+
+**Brute force.** Try removing every subset of parentheses: exponential.
+
+**Key insight.** Each `)` either matches an earlier unmatched `(` or must go. After the scan, any `(` still unmatched must go too. Remove exactly those characters.
+
+**Approach.**
+
+1. Push the index of each `(`.
+2. On `)`: pop a `(` if there is one; otherwise mark this `)` for removal.
+3. Mark every index left on the stack, then build the string without the marked characters.
+
+```java
+--8<-- "java/solutions/Stacks.java:minRemoveToMakeValid"
+```
+
+**Complexity.** Time **O(n)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- This keeps letters, so it's not just a counting problem.
+- Without a stack: count unmatched `)` going left to right, then unmatched `(` going right to left.
+- Meta asks this very often, so practise writing it in under 10 minutes.
+
+## 227. Basic Calculator II {#lc-227}
+
+<span class="m">Medium</span> · **Pattern:** Stack with operator precedence · **Asked at:** Meta
+
+**Problem.** Evaluate a string with non-negative integers and `+ - * /` (no parentheses). Division truncates toward zero.
+
+**Brute force.** Build an expression tree, or convert to postfix: correct, but far more code than the interview allows.
+
+**Key insight.** `*` and `/` bind tighter, so apply them **immediately** to the previous number on the stack. Push `+n` and `-n` as signed numbers. The answer is the sum of the stack.
+
+**Approach.**
+
+1. Read the digits into `num`. On an operator or at the end of the string, apply the **previous** operator `op` to `num`.
+2. `+` pushes num, `-` pushes -num, `*` and `/` combine with `pop()`.
+3. Then set `op` to the current char and reset `num`.
+
+```java
+--8<-- "java/solutions/Stacks.java:calculate"
+```
+
+**Complexity.** Time **O(n)** · Space **O(n), or O(1) by keeping only the last term**
+
+**Edge cases & follow-ups.**
+
+- Spaces anywhere.
+- Java's `/` truncates toward zero, which is what's required.
+- With parentheses (LC 224, 772): recurse on each `(`, or keep a stack of (result, sign).
+
+## 71. Simplify Path {#lc-71}
+
+<span class="m">Medium</span> · **Pattern:** Stack of directory names · **Asked at:** Meta
+
+**Problem.** Turn a Unix path into its canonical form.
+
+**Brute force.** Repeated string replacements: fragile and wrong for names like `...`.
+
+**Key insight.** Split on `/` and process each part: empty parts and `.` mean nothing, `..` goes up one level (pops), and anything else is a directory name (pushes).
+
+**Approach.**
+
+1. `split("/")`.
+2. Skip `""` and `"."`. On `".."` pop if the stack isn't empty. Otherwise push.
+3. Join with `/` and add the leading `/`.
+
+```java
+--8<-- "java/solutions/Stacks.java:simplifyPath"
+```
+
+**Complexity.** Time **O(n)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- `/../` stays `/` (you can't go above the root).
+- `...` is a valid directory name.
+- Using a `Deque` as a queue at the end avoids reversing the stack.
+
+## 901. Online Stock Span {#lc-901}
+
+<span class="m">Medium</span> · **Pattern:** Monotonic stack with counts · **Asked at:** Adobe / Salesforce / Oracle
+
+**Problem.** For each new price, return how many consecutive days (including today) had a price ≤ today's.
+
+**Brute force.** Scan backwards each day: O(n) per call, O(n²) in total.
+
+**Key insight.** Keep `{price, span}` pairs with prices decreasing down the stack. When a price ≥ the top arrives, the top's whole span is covered too, so **absorb** it: pop it and add its span.
+
+**Approach.**
+
+1. `span = 1`.
+2. While the top's price ≤ the new price: `span += pop().span`.
+3. Push `{price, span}`.
+
+```java
+--8<-- "java/solutions/Stacks.java:stockSpanner"
+```
+
+**Complexity.** Time **amortised O(1) per call** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- This is LC 739 (Daily Temperatures) looking backwards, built online.
+- Storing spans is what makes it O(1) amortised: you never re-walk popped days.
 
 ## Run every solution on this page
 

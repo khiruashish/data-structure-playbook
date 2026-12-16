@@ -58,6 +58,41 @@ public class MatrixMath {
     private static void swap(int[] a, int i, int j) { int t = a[i]; a[i] = a[j]; a[j] = t; }
     // --8<-- [end:nextPermutation]
 
+    // --8<-- [start:setZeroes]
+    // LC 73 Set Matrix Zeroes in O(1) space: use the first row and first column as the marker arrays.
+    // Their own zeros are remembered in two booleans first, and they are cleared last. O(m·n).
+    static void setZeroes(int[][] m) {
+        int rows = m.length, cols = m[0].length;
+        boolean firstRowZero = false, firstColZero = false;
+        for (int c = 0; c < cols; c++) if (m[0][c] == 0) firstRowZero = true;
+        for (int r = 0; r < rows; r++) if (m[r][0] == 0) firstColZero = true;
+        for (int r = 1; r < rows; r++)
+            for (int c = 1; c < cols; c++)
+                if (m[r][c] == 0) { m[r][0] = 0; m[0][c] = 0; }  // mark row r and column c
+        for (int r = 1; r < rows; r++)
+            for (int c = 1; c < cols; c++)
+                if (m[r][0] == 0 || m[0][c] == 0) m[r][c] = 0;
+        if (firstRowZero) Arrays.fill(m[0], 0);
+        if (firstColZero) for (int r = 0; r < rows; r++) m[r][0] = 0;
+    }
+    // --8<-- [end:setZeroes]
+
+    // --8<-- [start:myPow]
+    // LC 50 Pow(x, n): fast exponentiation - square x and halve n; multiply into the result when the
+    // current bit of n is 1. Use a long for n: -Integer.MIN_VALUE overflows an int. O(log n).
+    static double myPow(double x, int n) {
+        long e = n;
+        if (e < 0) { x = 1 / x; e = -e; }
+        double result = 1;
+        while (e > 0) {
+            if ((e & 1) == 1) result *= x;
+            x *= x;
+            e >>= 1;
+        }
+        return result;
+    }
+    // --8<-- [end:myPow]
+
     public static void main(String[] args) {
         int[][] m = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
         rotate(m);
@@ -74,6 +109,18 @@ public class MatrixMath {
             nextPermutation(a);
             check("LC 31   nextPermutation(" + Arrays.toString(t[0]) + ")", a, t[1]);
         }
+
+        int[][] z1 = {{1, 1, 1}, {1, 0, 1}, {1, 1, 1}};
+        setZeroes(z1);
+        check("LC 73   setZeroes([[1,1,1],[1,0,1],[1,1,1]])", z1, new int[][]{{1, 0, 1}, {0, 0, 0}, {1, 0, 1}});
+        int[][] z2 = {{0, 1, 2, 0}, {3, 4, 5, 2}, {1, 3, 1, 5}};
+        setZeroes(z2);
+        check("LC 73   setZeroes([[0,1,2,0],[3,4,5,2],[1,3,1,5]])", z2, new int[][]{{0, 0, 0, 0}, {0, 4, 5, 0}, {0, 3, 1, 0}});
+
+        check("LC 50   myPow(2.0, 10)", String.format("%.5f", myPow(2.0, 10)), "1024.00000");
+        check("LC 50   myPow(2.1, 3)", String.format("%.5f", myPow(2.1, 3)), "9.26100");
+        check("LC 50   myPow(2.0, -2)", String.format("%.5f", myPow(2.0, -2)), "0.25000");
+        check("LC 50   myPow(1.0, Integer.MIN_VALUE)", String.format("%.5f", myPow(1.0, Integer.MIN_VALUE)), "1.00000");
         done();
     }
 

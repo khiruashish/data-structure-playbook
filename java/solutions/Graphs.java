@@ -1,12 +1,15 @@
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Queue;
+import java.util.Set;
 
 /**
  * Interview solutions: graphs & grids. Run (Java 21+):  java Graphs.java
@@ -199,6 +202,213 @@ public class Graphs {
     }
     // --8<-- [end:shortestPath]
 
+    // --8<-- [start:ladderLength]
+    // LC 127 Word Ladder: words are nodes, one-letter changes are edges; fewest steps = BFS.
+    // Generate neighbours by trying all 26 letters at each position (cheaper than comparing all word pairs).
+    // Remove a word from the set when it is enqueued, so it is never revisited. O(N · L · 26).
+    static int ladderLength(String begin, String end, List<String> wordList) {
+        Set<String> words = new HashSet<>(wordList);
+        if (!words.contains(end)) return 0;
+        Queue<String> q = new ArrayDeque<>(List.of(begin));
+        for (int steps = 1; !q.isEmpty(); steps++) {
+            for (int size = q.size(); size > 0; size--) {
+                char[] w = q.poll().toCharArray();
+                for (int i = 0; i < w.length; i++) {
+                    char original = w[i];
+                    for (char c = 'a'; c <= 'z'; c++) {
+                        w[i] = c;
+                        String next = new String(w);
+                        if (next.equals(end)) return steps + 1;
+                        if (words.remove(next)) q.offer(next);   // remove() == visited check + mark
+                    }
+                    w[i] = original;
+                }
+            }
+        }
+        return 0;
+    }
+    // --8<-- [end:ladderLength]
+
+    // --8<-- [start:cloneGraph]
+    static final class Node {
+        int val;
+        List<Node> neighbors = new ArrayList<>();
+        Node(int val) { this.val = val; }
+    }
+
+    // LC 133 Clone Graph: DFS with a map original -> copy. Creating the copy BEFORE visiting neighbours
+    // makes cycles safe: a revisit just returns the existing copy. O(V + E).
+    static Node cloneGraph(Node node) {
+        return clone(node, new HashMap<>());
+    }
+
+    private static Node clone(Node n, Map<Node, Node> copies) {
+        if (n == null) return null;
+        Node existing = copies.get(n);
+        if (existing != null) return existing;
+        Node copy = new Node(n.val);
+        copies.put(n, copy);
+        for (Node nb : n.neighbors) copy.neighbors.add(clone(nb, copies));
+        return copy;
+    }
+    // --8<-- [end:cloneGraph]
+
+    // --8<-- [start:findCircleNum]
+    // LC 547 Number of Provinces: Union-Find. Start with n groups; every successful union of two
+    // different groups removes one. Path compression + union by size: ~O(n² · α(n)).
+    static int findCircleNum(int[][] isConnected) {
+        int n = isConnected.length, groups = n;
+        int[] parent = new int[n], size = new int[n];
+        for (int i = 0; i < n; i++) { parent[i] = i; size[i] = 1; }
+        for (int i = 0; i < n; i++)
+            for (int j = i + 1; j < n; j++) {
+                if (isConnected[i][j] == 0) continue;
+                int a = root(parent, i), b = root(parent, j);
+                if (a == b) continue;
+                if (size[a] < size[b]) { int t = a; a = b; b = t; }
+                parent[b] = a;                                   // hang the smaller tree under the larger
+                size[a] += size[b];
+                groups--;
+            }
+        return groups;
+    }
+
+    private static int root(int[] parent, int x) {
+        while (parent[x] != x) { parent[x] = parent[parent[x]]; x = parent[x]; }   // path halving
+        return x;
+    }
+    // --8<-- [end:findCircleNum]
+
+    // --8<-- [start:networkDelayTime]
+    // LC 743 Network Delay Time: Dijkstra from k; the answer is the LARGEST shortest distance
+    // (the last node to hear the signal), or -1 if some node is unreachable. O(E log V).
+    static int networkDelayTime(int[][] times, int n, int k) {
+        List<List<int[]>> g = new ArrayList<>();
+        for (int i = 0; i <= n; i++) g.add(new ArrayList<>());
+        for (int[] t : times) g.get(t[0]).add(new int[]{t[1], t[2]});
+        int[] dist = new int[n + 1];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        dist[k] = 0;
+        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[1], b[1]));
+        pq.offer(new int[]{k, 0});
+        while (!pq.isEmpty()) {
+            int[] top = pq.poll();
+            if (top[1] > dist[top[0]]) continue;                 // stale entry
+            for (int[] e : g.get(top[0]))
+                if (top[1] + e[1] < dist[e[0]]) { dist[e[0]] = top[1] + e[1]; pq.offer(new int[]{e[0], dist[e[0]]}); }
+        }
+        int worst = 0;
+        for (int i = 1; i <= n; i++) worst = Math.max(worst, dist[i]);
+        return worst == Integer.MAX_VALUE ? -1 : worst;
+    }
+    // --8<-- [end:networkDelayTime]
+
+    // --8<-- [start:findCheapestPrice]
+    // LC 787 Cheapest Flights Within K Stops: Bellman-Ford limited to k+1 rounds (k stops = k+1 edges).
+    // Relax from a COPY of last round's prices so one round can't chain several flights. O(k · E).
+    static int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {
+        int[] price = new int[n];
+        Arrays.fill(price, Integer.MAX_VALUE);
+        price[src] = 0;
+        for (int round = 0; round <= k; round++) {
+            int[] next = price.clone();
+            for (int[] f : flights)
+                if (price[f[0]] != Integer.MAX_VALUE && price[f[0]] + f[2] < next[f[1]]) next[f[1]] = price[f[0]] + f[2];
+            price = next;
+        }
+        return price[dst] == Integer.MAX_VALUE ? -1 : price[dst];
+    }
+    // --8<-- [end:findCheapestPrice]
+
+    // --8<-- [start:pacificAtlantic]
+    // LC 417 Pacific Atlantic Water Flow: instead of asking "where can water from this cell go?" for every
+    // cell, flow BACKWARDS from each ocean's border uphill (to cells >= current). Cells reached from both
+    // oceans are the answer. Two BFS passes, O(m·n).
+    static List<List<Integer>> pacificAtlantic(int[][] h) {
+        int m = h.length, n = h[0].length;
+        boolean[][] pac = new boolean[m][n], atl = new boolean[m][n];
+        Queue<int[]> pq = new ArrayDeque<>(), aq = new ArrayDeque<>();
+        for (int r = 0; r < m; r++) { mark(pac, pq, r, 0); mark(atl, aq, r, n - 1); }
+        for (int c = 0; c < n; c++) { mark(pac, pq, 0, c); mark(atl, aq, m - 1, c); }
+        climb(h, pac, pq);
+        climb(h, atl, aq);
+        List<List<Integer>> out = new ArrayList<>();
+        for (int r = 0; r < m; r++)
+            for (int c = 0; c < n; c++) if (pac[r][c] && atl[r][c]) out.add(List.of(r, c));
+        return out;
+    }
+
+    private static void mark(boolean[][] seen, Queue<int[]> q, int r, int c) {
+        if (!seen[r][c]) { seen[r][c] = true; q.offer(new int[]{r, c}); }
+    }
+
+    private static void climb(int[][] h, boolean[][] seen, Queue<int[]> q) {
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        while (!q.isEmpty()) {
+            int[] cell = q.poll();
+            for (int[] d : dirs) {
+                int r = cell[0] + d[0], c = cell[1] + d[1];
+                if (r >= 0 && c >= 0 && r < h.length && c < h[0].length && h[r][c] >= h[cell[0]][cell[1]]) mark(seen, q, r, c);
+            }
+        }
+    }
+    // --8<-- [end:pacificAtlantic]
+
+    // --8<-- [start:alienOrder]
+    // LC 269 Alien Dictionary: each adjacent word pair gives ONE ordering rule - the first position where
+    // they differ. Topologically sort the letters (Kahn). Invalid input: a word before its own prefix
+    // ("abc" before "ab"), or a cycle. O(total characters).
+    static String alienOrder(String[] words) {
+        Map<Character, Set<Character>> next = new HashMap<>();
+        Map<Character, Integer> indegree = new java.util.TreeMap<>();   // sorted keys: deterministic output
+        for (String w : words) for (char c : w.toCharArray()) { next.putIfAbsent(c, new HashSet<>()); indegree.putIfAbsent(c, 0); }
+        for (int i = 0; i + 1 < words.length; i++) {
+            String a = words[i], b = words[i + 1];
+            if (a.length() > b.length() && a.startsWith(b)) return "";  // prefix after longer word: impossible
+            for (int j = 0; j < Math.min(a.length(), b.length()); j++) {
+                if (a.charAt(j) == b.charAt(j)) continue;
+                if (next.get(a.charAt(j)).add(b.charAt(j))) indegree.merge(b.charAt(j), 1, Integer::sum);
+                break;                                           // only the first difference tells us anything
+            }
+        }
+        Queue<Character> q = new ArrayDeque<>();
+        indegree.forEach((c, d) -> { if (d == 0) q.offer(c); });
+        StringBuilder order = new StringBuilder();
+        while (!q.isEmpty()) {
+            char c = q.poll();
+            order.append(c);
+            for (char d : next.get(c)) if (indegree.merge(d, -1, Integer::sum) == 0) q.offer(d);
+        }
+        return order.length() == indegree.size() ? order.toString() : "";   // leftover letters = cycle
+    }
+    // --8<-- [end:alienOrder]
+
+    // --8<-- [start:minimumEffortPath]
+    // LC 1631 Path With Minimum Effort: Dijkstra where a path's cost is its LARGEST single step,
+    // not the sum. The "settle the cheapest frontier cell first" argument still holds. O(m·n·log(m·n)).
+    static int minimumEffortPath(int[][] h) {
+        int m = h.length, n = h[0].length;
+        int[][] effort = new int[m][n];
+        for (int[] row : effort) Arrays.fill(row, Integer.MAX_VALUE);
+        effort[0][0] = 0;
+        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[2], b[2]));
+        pq.offer(new int[]{0, 0, 0});
+        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        while (!pq.isEmpty()) {
+            int[] cur = pq.poll();
+            if (cur[0] == m - 1 && cur[1] == n - 1) return cur[2];
+            if (cur[2] > effort[cur[0]][cur[1]]) continue;
+            for (int[] d : dirs) {
+                int r = cur[0] + d[0], c = cur[1] + d[1];
+                if (r < 0 || c < 0 || r >= m || c >= n) continue;
+                int e = Math.max(cur[2], Math.abs(h[r][c] - h[cur[0]][cur[1]]));
+                if (e < effort[r][c]) { effort[r][c] = e; pq.offer(new int[]{r, c, e}); }
+            }
+        }
+        return 0;
+    }
+    // --8<-- [end:minimumEffortPath]
+
     public static void main(String[] args) {
         char[][] g1 = {"11110".toCharArray(), "11010".toCharArray(), "11000".toCharArray(), "00000".toCharArray()};
         check("LC 200  numIslands(grid 1)", numIslands(g1), 1);
@@ -234,6 +444,56 @@ public class Graphs {
                 shortestPath(new int[][]{{0, 0, 0}, {1, 1, 0}, {0, 0, 0}, {0, 1, 1}, {0, 0, 0}}, 1), 6);
         check("LC 1293 shortestPath([[0,1,1],[1,1,1],[1,0,0]], 1)",
                 shortestPath(new int[][]{{0, 1, 1}, {1, 1, 1}, {1, 0, 0}}, 1), -1);
+
+        check("LC 127  ladderLength(hit -> cog)", ladderLength("hit", "cog", List.of("hot", "dot", "dog", "lot", "log", "cog")), 5);
+        check("LC 127  ladderLength(hit -> cog, cog missing)", ladderLength("hit", "cog", List.of("hot", "dot", "dog", "lot", "log")), 0);
+
+        Node[] g = new Node[5];
+        for (int i = 1; i <= 4; i++) g[i] = new Node(i);
+        int[][] adj = {{}, {2, 4}, {1, 3}, {2, 4}, {1, 3}};
+        for (int i = 1; i <= 4; i++) for (int j : adj[i]) g[i].neighbors.add(g[j]);
+        Node c1 = cloneGraph(g[1]);
+        Map<Integer, Node> seen = new HashMap<>();
+        Deque<Node> st = new ArrayDeque<>(List.of(c1));
+        boolean deep = true;
+        StringBuilder shape = new StringBuilder();
+        while (!st.isEmpty()) {
+            Node x = st.pop();
+            if (seen.putIfAbsent(x.val, x) != null) continue;
+            deep &= x != g[x.val];
+            for (Node nb : x.neighbors) st.push(nb);
+        }
+        for (int i = 1; i <= 4; i++) {
+            shape.append('[');
+            for (Node nb : seen.get(i).neighbors) shape.append(nb.val);
+            shape.append(']');
+        }
+        check("LC 133  cloneGraph([[2,4],[1,3],[2,4],[1,3]])", shape + (deep ? " deep copy" : " SHARED"), "[24][13][24][13] deep copy");
+
+        check("LC 547  findCircleNum([[1,1,0],[1,1,0],[0,0,1]])", findCircleNum(new int[][]{{1, 1, 0}, {1, 1, 0}, {0, 0, 1}}), 2);
+        check("LC 547  findCircleNum(identity 3x3)", findCircleNum(new int[][]{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}), 3);
+
+        check("LC 743  networkDelayTime([[2,1,1],[2,3,1],[3,4,1]], 4, 2)", networkDelayTime(new int[][]{{2, 1, 1}, {2, 3, 1}, {3, 4, 1}}, 4, 2), 2);
+        check("LC 743  networkDelayTime([[1,2,1]], 2, 2)  (1 unreachable)", networkDelayTime(new int[][]{{1, 2, 1}}, 2, 2), -1);
+
+        int[][] fl = {{0, 1, 100}, {1, 2, 100}, {2, 0, 100}, {1, 3, 600}, {2, 3, 200}};
+        check("LC 787  findCheapestPrice(4 cities, 0->3, k=1)", findCheapestPrice(4, fl, 0, 3, 1), 700);
+        int[][] fl2 = {{0, 1, 100}, {1, 2, 100}, {0, 2, 500}};
+        check("LC 787  findCheapestPrice(0->2, k=1)", findCheapestPrice(3, fl2, 0, 2, 1), 200);
+        check("LC 787  findCheapestPrice(0->2, k=0)", findCheapestPrice(3, fl2, 0, 2, 0), 500);
+
+        int[][] heights = {{1, 2, 2, 3, 5}, {3, 2, 3, 4, 4}, {2, 4, 5, 3, 1}, {6, 7, 1, 4, 5}, {5, 1, 1, 2, 4}};
+        check("LC 417  pacificAtlantic(5x5)", pacificAtlantic(heights), "[[0, 4], [1, 3], [1, 4], [2, 2], [3, 0], [3, 1], [4, 0]]");
+
+        check("LC 269  alienOrder([wrt,wrf,er,ett,rftt])", alienOrder(new String[]{"wrt", "wrf", "er", "ett", "rftt"}), "wertf");
+        check("LC 269  alienOrder([z,x])", alienOrder(new String[]{"z", "x"}), "zx");
+        check("LC 269  alienOrder([z,x,z])  (cycle)", alienOrder(new String[]{"z", "x", "z"}), "");
+        check("LC 269  alienOrder([abc,ab])  (prefix)", alienOrder(new String[]{"abc", "ab"}), "");
+
+        check("LC 1631 minimumEffortPath([[1,2,2],[3,8,2],[5,3,5]])", minimumEffortPath(new int[][]{{1, 2, 2}, {3, 8, 2}, {5, 3, 5}}), 2);
+        check("LC 1631 minimumEffortPath([[1,2,3],[3,8,4],[5,3,5]])", minimumEffortPath(new int[][]{{1, 2, 3}, {3, 8, 4}, {5, 3, 5}}), 1);
+        check("LC 1631 minimumEffortPath(all-1 corridor)",
+                minimumEffortPath(new int[][]{{1, 2, 1, 1, 1}, {1, 2, 1, 2, 1}, {1, 2, 1, 2, 1}, {1, 2, 1, 2, 1}, {1, 1, 1, 2, 1}}), 0);
         done();
     }
 

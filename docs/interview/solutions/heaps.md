@@ -15,6 +15,8 @@ Reach for a heap when you need **the best few** of something, or **the current e
 | 347 | [Top K Frequent Elements](#lc-347) | <span class="m">Medium</span> | Count + bucket sort | O(n) | Amazon |
 | 295 | [Find Median from Data Stream](#lc-295) | <span class="h">Hard</span> | Two heaps | add O(log n), median O(1) | Amazon, Google, Adobe / Salesforce / Oracle |
 | 973 | [K Closest Points to Origin](#lc-973) | <span class="m">Medium</span> | Max-heap of size k | O(n log k) | Amazon, Meta |
+| 692 | [Top K Frequent Words](#lc-692) | <span class="m">Medium</span> | Count + min-heap with a tie-breaker | O(n log k) | Amazon |
+| 1167 | [Minimum Cost to Connect Sticks](#lc-1167) | <span class="m">Medium</span> | Greedy + min-heap (Huffman) | O(n log n) | Amazon |
 
 ## 215. Kth Largest Element in an Array {#lc-215}
 
@@ -124,6 +126,59 @@ Reach for a heap when you need **the best few** of something, or **the current e
 - Compute `x*x + y*y` in `long` when coordinates can be large.
 - Quickselect gives O(n) on average.
 - Output order doesn't matter unless the interviewer says otherwise.
+
+## 692. Top K Frequent Words {#lc-692}
+
+<span class="m">Medium</span> · **Pattern:** Count + min-heap with a tie-breaker · **Asked at:** Amazon
+
+**Problem.** Return the k most frequent words, sorted by frequency, with ties broken alphabetically.
+
+**Brute force.** Count, then sort every word by (−count, word): O(n log n).
+
+**Key insight.** Same as LC 347, but the order matters, so buckets aren't enough. Keep a size-k **min**-heap whose smallest item is the *least wanted* word: a lower count, or on a tie, the word that comes **later** alphabetically. Pop into the answer from the back.
+
+**Approach.**
+
+1. Count with a map.
+2. Comparator: count ascending, then word **descending**.
+3. Keep the heap at size k, then pop everything into the front of the output.
+
+```java
+--8<-- "java/solutions/Heaps.java:topKFrequentWords"
+```
+
+**Complexity.** Time **O(n log k)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- Getting the tie-break direction right is the whole question. Test `[i, love]` vs `[love, i]`.
+- Pop order is worst first, so insert at the front, or reverse at the end.
+
+## 1167. Minimum Cost to Connect Sticks {#lc-1167}
+
+<span class="m">Medium</span> · **Pattern:** Greedy + min-heap (Huffman) · **Asked at:** Amazon
+
+**Problem.** Joining sticks of lengths x and y costs x + y. Find the minimum total cost to join them all into one.
+
+**Brute force.** Try every joining order: exponential.
+
+**Key insight.** Every stick's length gets paid once **per merge it takes part in**, so short sticks should be merged the most times. Always join the two shortest: this is Huffman coding.
+
+**Approach.**
+
+1. Put every length in a min-heap.
+2. While there's more than one: poll two, add their sum to the cost, push the sum back.
+
+```java
+--8<-- "java/solutions/Heaps.java:connectSticks"
+```
+
+**Complexity.** Time **O(n log n)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- One stick → 0.
+- Same as the service companies' 'minimum cost to connect ropes', and Huffman's total encoded length.
 
 ## Run every solution on this page
 

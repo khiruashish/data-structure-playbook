@@ -125,6 +125,141 @@ public class DynamicProgramming {
     }
     // --8<-- [end:jobScheduling]
 
+    // --8<-- [start:rob]
+    // LC 198 House Robber: at each house, either skip it (keep best so far) or rob it
+    // (its value + best up to two houses back). O(n), O(1).
+    static int rob(int[] nums) {
+        int twoBack = 0, oneBack = 0;
+        for (int x : nums) {
+            int cur = Math.max(oneBack, twoBack + x);
+            twoBack = oneBack;
+            oneBack = cur;
+        }
+        return oneBack;
+    }
+    // --8<-- [end:rob]
+
+    // --8<-- [start:uniquePaths]
+    // LC 62 Unique Paths: paths(r, c) = paths(from above) + paths(from left). One row is enough:
+    // before the update dp[c] still holds "above", dp[c-1] already holds "left". O(m·n), O(n).
+    static int uniquePaths(int m, int n) {
+        int[] dp = new int[n];
+        Arrays.fill(dp, 1);                                      // first row: one way to each cell
+        for (int r = 1; r < m; r++)
+            for (int c = 1; c < n; c++) dp[c] += dp[c - 1];
+        return dp[n - 1];
+    }
+    // --8<-- [end:uniquePaths]
+
+    // --8<-- [start:minPathSum]
+    // LC 64 Minimum Path Sum (moves right/down): dp[c] = grid value + min(from above, from left). O(m·n), O(n).
+    static int minPathSum(int[][] grid) {
+        int n = grid[0].length;
+        int[] dp = new int[n];
+        Arrays.fill(dp, Integer.MAX_VALUE);
+        dp[0] = 0;
+        for (int[] row : grid)
+            for (int c = 0; c < n; c++)
+                dp[c] = row[c] + (c == 0 ? dp[0] : Math.min(dp[c], dp[c - 1]));
+        return dp[n - 1];
+    }
+    // --8<-- [end:minPathSum]
+
+    // --8<-- [start:numDecodings]
+    // LC 91 Decode Ways ('1'->A ... '26'->Z): ways(i) = ways(i-1) if s[i] is a valid single digit (not '0')
+    // + ways(i-2) if s[i-1..i] is 10..26. Two rolling variables, O(n), O(1).
+    static int numDecodings(String s) {
+        int prev2 = 1, prev1 = s.charAt(0) == '0' ? 0 : 1;      // ways for "" and for the first char
+        for (int i = 1; i < s.length(); i++) {
+            int cur = 0;
+            if (s.charAt(i) != '0') cur += prev1;
+            int two = (s.charAt(i - 1) - '0') * 10 + (s.charAt(i) - '0');
+            if (two >= 10 && two <= 26) cur += prev2;
+            prev2 = prev1;
+            prev1 = cur;
+        }
+        return prev1;
+    }
+    // --8<-- [end:numDecodings]
+
+    // --8<-- [start:maxProduct]
+    // LC 152 Maximum Product Subarray: track the max AND min product ending here - a negative number
+    // turns the smallest product into the largest. O(n), O(1).
+    static int maxProduct(int[] nums) {
+        int max = nums[0], min = nums[0], best = nums[0];
+        for (int i = 1; i < nums.length; i++) {
+            int x = nums[i];
+            if (x < 0) { int t = max; max = min; min = t; }     // a negative flips the roles
+            max = Math.max(x, max * x);
+            min = Math.min(x, min * x);
+            best = Math.max(best, max);
+        }
+        return best;
+    }
+    // --8<-- [end:maxProduct]
+
+    // --8<-- [start:maximalSquare]
+    // LC 221 Maximal Square: dp[r][c] = side of the largest all-'1' square with its bottom-right corner here
+    // = 1 + min(up, left, up-left). O(m·n) time, O(n) space with one row + a saved diagonal.
+    static int maximalSquare(char[][] matrix) {
+        int n = matrix[0].length, best = 0;
+        int[] dp = new int[n + 1];
+        for (char[] row : matrix) {
+            int diag = 0;                                        // dp value up-left of the current cell
+            for (int c = 1; c <= n; c++) {
+                int up = dp[c];
+                dp[c] = row[c - 1] == '1' ? 1 + Math.min(diag, Math.min(up, dp[c - 1])) : 0;
+                diag = up;
+                best = Math.max(best, dp[c]);
+            }
+        }
+        return best * best;
+    }
+    // --8<-- [end:maximalSquare]
+
+    // --8<-- [start:isMatch]
+    // LC 10 Regular Expression Matching ('.' any char, 'x*' zero or more x): dp[i][j] = does s[0..i)
+    // match p[0..j)? For 'x*': use it zero times (dp[i][j-2]) or, if x matches s[i-1], once more (dp[i-1][j]).
+    // O(m·n).
+    static boolean isMatch(String s, String p) {
+        int m = s.length(), n = p.length();
+        boolean[][] dp = new boolean[m + 1][n + 1];
+        dp[0][0] = true;
+        for (int j = 2; j <= n; j++) dp[0][j] = p.charAt(j - 1) == '*' && dp[0][j - 2];   // "a*b*" matches ""
+        for (int i = 1; i <= m; i++)
+            for (int j = 1; j <= n; j++) {
+                char pc = p.charAt(j - 1);
+                if (pc == '*') {
+                    char prev = p.charAt(j - 2);
+                    dp[i][j] = dp[i][j - 2] || ((prev == '.' || prev == s.charAt(i - 1)) && dp[i - 1][j]);
+                } else {
+                    dp[i][j] = (pc == '.' || pc == s.charAt(i - 1)) && dp[i - 1][j - 1];
+                }
+            }
+        return dp[m][n];
+    }
+    // --8<-- [end:isMatch]
+
+    // --8<-- [start:maxCoins]
+    // LC 312 Burst Balloons (interval DP): choose the balloon k burst LAST in the open interval (i, j).
+    // Its neighbours at that moment are exactly i and j, so dp[i][j] = max(dp[i][k] + a[i]·a[k]·a[j] + dp[k][j]).
+    // Pad with 1s at both ends. O(n³).
+    static int maxCoins(int[] nums) {
+        int n = nums.length + 2;
+        int[] a = new int[n];
+        a[0] = a[n - 1] = 1;
+        System.arraycopy(nums, 0, a, 1, nums.length);
+        int[][] dp = new int[n][n];
+        for (int len = 2; len < n; len++)                        // interval length j - i
+            for (int i = 0; i + len < n; i++) {
+                int j = i + len;
+                for (int k = i + 1; k < j; k++)
+                    dp[i][j] = Math.max(dp[i][j], dp[i][k] + a[i] * a[k] * a[j] + dp[k][j]);
+            }
+        return dp[0][n - 1];
+    }
+    // --8<-- [end:maxCoins]
+
     public static void main(String[] args) {
         check("LC 70   climbStairs(2)", climbStairs(2), 2);
         check("LC 70   climbStairs(5)", climbStairs(5), 8);
@@ -150,6 +285,37 @@ public class DynamicProgramming {
                 jobScheduling(new int[]{1, 2, 3, 3}, new int[]{3, 4, 5, 6}, new int[]{50, 10, 40, 70}), 120);
         check("LC 1235 jobScheduling([1,2,3,4,6],[3,5,10,6,9],[20,20,100,70,60])",
                 jobScheduling(new int[]{1, 2, 3, 4, 6}, new int[]{3, 5, 10, 6, 9}, new int[]{20, 20, 100, 70, 60}), 150);
+
+        check("LC 198  rob([1,2,3,1])", rob(new int[]{1, 2, 3, 1}), 4);
+        check("LC 198  rob([2,7,9,3,1])", rob(new int[]{2, 7, 9, 3, 1}), 12);
+
+        check("LC 62   uniquePaths(3, 7)", uniquePaths(3, 7), 28);
+        check("LC 62   uniquePaths(3, 2)", uniquePaths(3, 2), 3);
+
+        check("LC 64   minPathSum([[1,3,1],[1,5,1],[4,2,1]])", minPathSum(new int[][]{{1, 3, 1}, {1, 5, 1}, {4, 2, 1}}), 7);
+        check("LC 64   minPathSum([[1,2,3],[4,5,6]])", minPathSum(new int[][]{{1, 2, 3}, {4, 5, 6}}), 12);
+
+        check("LC 91   numDecodings(\"12\")", numDecodings("12"), 2);
+        check("LC 91   numDecodings(\"226\")", numDecodings("226"), 3);
+        check("LC 91   numDecodings(\"06\")", numDecodings("06"), 0);
+        check("LC 91   numDecodings(\"11106\")", numDecodings("11106"), 2);
+
+        check("LC 152  maxProduct([2,3,-2,4])", maxProduct(new int[]{2, 3, -2, 4}), 6);
+        check("LC 152  maxProduct([-2,0,-1])", maxProduct(new int[]{-2, 0, -1}), 0);
+        check("LC 152  maxProduct([-2,3,-4])", maxProduct(new int[]{-2, 3, -4}), 24);
+
+        char[][] sq = {"10100".toCharArray(), "10111".toCharArray(), "11111".toCharArray(), "10010".toCharArray()};
+        check("LC 221  maximalSquare(4x5)", maximalSquare(sq), 4);
+        check("LC 221  maximalSquare([[0,1],[1,0]])", maximalSquare(new char[][]{"01".toCharArray(), "10".toCharArray()}), 1);
+
+        check("LC 10   isMatch(\"aa\", \"a\")", isMatch("aa", "a"), false);
+        check("LC 10   isMatch(\"aa\", \"a*\")", isMatch("aa", "a*"), true);
+        check("LC 10   isMatch(\"ab\", \".*\")", isMatch("ab", ".*"), true);
+        check("LC 10   isMatch(\"aab\", \"c*a*b\")", isMatch("aab", "c*a*b"), true);
+        check("LC 10   isMatch(\"mississippi\", \"mis*is*p*.\")", isMatch("mississippi", "mis*is*p*."), false);
+
+        check("LC 312  maxCoins([3,1,5,8])", maxCoins(new int[]{3, 1, 5, 8}), 167);
+        check("LC 312  maxCoins([1,5])", maxCoins(new int[]{1, 5}), 10);
         done();
     }
 

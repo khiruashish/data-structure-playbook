@@ -13,6 +13,10 @@
 |---|---|---|---|---|---|
 | 146 | [LRU Cache](#lc-146) | <span class="m">Medium</span> | HashMap + doubly linked list | O(1) per operation | Amazon, Microsoft, Apple |
 | 380 | [Insert Delete GetRandom O(1)](#lc-380) | <span class="m">Medium</span> | ArrayList + HashMap (swap-remove) | O(1) average | Microsoft, Apple |
+| 460 | [LFU Cache](#lc-460) | <span class="h">Hard</span> | Three hash maps + frequency buckets | O(1) per operation | Microsoft |
+| 981 | [Time Based Key-Value Store](#lc-981) | <span class="m">Medium</span> | HashMap of TreeMaps (floor lookup) | O(log n) per operation | Google |
+| 232 | [Implement Queue using Stacks](#lc-232) | <span class="e">Easy</span> | Two stacks (amortised transfer) | amortised O(1) | Microsoft |
+| 528 | [Random Pick with Weight](#lc-528) | <span class="m">Medium</span> | Prefix sums + binary search | build O(n), pick O(log n) | Meta |
 
 ## 146. LRU Cache {#lc-146}
 
@@ -68,6 +72,113 @@
 
 - Removing the last element itself: don't write it back (the `i < size` check).
 - With duplicates allowed (LC 381): map each value to a **set** of indices.
+
+## 460. LFU Cache {#lc-460}
+
+<span class="h">Hard</span> · **Pattern:** Three hash maps + frequency buckets · **Asked at:** Microsoft
+
+**Problem.** Build a fixed-capacity cache that evicts the **least frequently used** key, breaking ties by least recently used. `get` and `put` should be O(1).
+
+**Brute force.** A heap ordered by (frequency, time): O(log n) per operation.
+
+**Key insight.** Group the keys into **buckets by frequency**. Each bucket is a `LinkedHashSet`, which preserves insertion order, so its first key is the least recently used. A `minFreq` counter points at the bucket to evict from. A new key always resets `minFreq` to 1.
+
+**Approach.**
+
+1. Maps: key→value, key→freq, freq→LinkedHashSet of keys.
+2. `touch(key)`: move it from bucket f to f + 1; if bucket f is now empty and was `minFreq`, increase `minFreq`.
+3. `put` of a new key when full: evict the first key in the `minFreq` bucket, then insert with frequency 1.
+
+```java
+--8<-- "java/solutions/Design.java:lfuCache"
+```
+
+**Complexity.** Time **O(1) per operation** · Space **O(capacity)**
+
+**Edge cases & follow-ups.**
+
+- Capacity 0 must ignore every put.
+- Updating an existing key's value also counts as a use.
+- Compare it with LRU (LC 146): LFU = LRU inside each frequency bucket.
+
+## 981. Time Based Key-Value Store {#lc-981}
+
+<span class="m">Medium</span> · **Pattern:** HashMap of TreeMaps (floor lookup) · **Asked at:** Google
+
+**Problem.** `set(key, value, t)`; `get(key, t)` returns the value with the largest timestamp ≤ t.
+
+**Brute force.** Store a list per key and scan it backwards on each get: O(n) per get.
+
+**Key insight.** Each key keeps its versions sorted by timestamp, so `get` is a **floor** lookup. A `TreeMap` gives `floorEntry` in O(log n). On LeetCode timestamps only increase, so a list plus binary search works too.
+
+**Approach.**
+
+1. `set`: `store[key].put(t, value)`.
+2. `get`: `floorEntry(t)` → its value, or "" if there isn't one.
+
+```java
+--8<-- "java/solutions/Design.java:timeMap"
+```
+
+**Complexity.** Time **O(log n) per operation** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- A get before the first set → "".
+- This is the basis of MVCC-style versioned storage; Snapshot Array (LC 1146) is a close cousin.
+
+## 232. Implement Queue using Stacks {#lc-232}
+
+<span class="e">Easy</span> · **Pattern:** Two stacks (amortised transfer) · **Asked at:** Microsoft
+
+**Problem.** Build a FIFO queue using only stack operations.
+
+**Brute force.** Move everything to the other stack and back on every push: O(n) per push.
+
+**Key insight.** Push onto `in`. Pop from `out`, refilling it from `in` **only when it's empty**. Transferring reverses the order once, which is exactly FIFO. Each element is moved at most once.
+
+**Approach.**
+
+1. `push`: `in.push(x)`.
+2. `peek` and `pop`: if `out` is empty, move everything from `in` to `out`; then use `out`'s top.
+
+```java
+--8<-- "java/solutions/Design.java:myQueue"
+```
+
+**Complexity.** Time **amortised O(1)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- Refilling while `out` still has elements breaks the order.
+- The reverse question (LC 225, a stack from queues) rotates the queue after each push.
+
+## 528. Random Pick with Weight {#lc-528}
+
+<span class="m">Medium</span> · **Pattern:** Prefix sums + binary search · **Asked at:** Meta
+
+**Problem.** Pick index i with probability `w[i] / sum(w)`.
+
+**Brute force.** Expand each index into `w[i]` slots and pick a random slot: O(sum) memory.
+
+**Key insight.** Prefix sums turn the weights into **ranges on a number line**: index i owns `(prefix[i-1], prefix[i]]`. Draw a random integer in `[1, total]` and binary-search the first prefix ≥ it.
+
+**Approach.**
+
+1. Build `prefix`.
+2. `target = random(1..total)`.
+3. Return the first i with `prefix[i] >= target`.
+
+```java
+--8<-- "java/solutions/Design.java:randomPick"
+```
+
+**Complexity.** Time **build O(n), pick O(log n)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- Use 1-based targets, or the first index can be over-picked.
+- If the weights change, use a Fenwick tree. If there are many picks and no updates, the alias method gives O(1) per pick.
 
 ## Run every solution on this page
 

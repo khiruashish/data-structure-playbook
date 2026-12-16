@@ -25,15 +25,15 @@
 | 482 | License Key Formatting | <span class="e">Easy</span> |
 | 929 | Unique Email Addresses | <span class="e">Easy</span> |
 | 56 | [Merge Intervals](solutions/intervals-greedy.md#lc-56) | <span class="m">Medium</span> |
-| 57 | Insert Interval | <span class="m">Medium</span> |
+| 57 | [Insert Interval](solutions/intervals-greedy.md#lc-57) | <span class="m">Medium</span> |
 | 128 | [Longest Consecutive Sequence](solutions/arrays-hashing.md#lc-128) | <span class="m">Medium</span> |
-| 304 | Range Sum Query 2D | <span class="m">Medium</span> |
-| 846 | Hand of Straights | <span class="m">Medium</span> |
+| 304 | [Range Sum Query 2D](solutions/arrays-hashing.md#lc-304) | <span class="m">Medium</span> |
+| 846 | [Hand of Straights](solutions/intervals-greedy.md#lc-846) | <span class="m">Medium</span> |
 | 1048 | Longest String Chain | <span class="m">Medium</span> |
 | 853 | Car Fleet | <span class="m">Medium</span> |
 | 2034 | Stock Price Fluctuation | <span class="m">Medium</span> |
 | 68 | [Text Justification](solutions/strings.md#lc-68) | <span class="h">Hard</span> |
-| 4 | Median of Two Sorted Arrays | <span class="h">Hard</span> |
+| 4 | [Median of Two Sorted Arrays](solutions/binary-search.md#lc-4) | <span class="h">Hard</span> |
 | 843 | Guess the Word | <span class="h">Hard</span> |
 
 ### Graphs (Google's favourite)
@@ -41,12 +41,12 @@
 |---|---|---|
 | 200 | [Number of Islands](solutions/graphs.md#lc-200) | <span class="m">Medium</span> |
 | 399 | [Evaluate Division](solutions/graphs.md#lc-399) | <span class="m">Medium</span> |
-| 417 | Pacific Atlantic Water Flow | <span class="m">Medium</span> |
-| 743 | Network Delay Time | <span class="m">Medium</span> |
+| 417 | [Pacific Atlantic Water Flow](solutions/graphs.md#lc-417) | <span class="m">Medium</span> |
+| 743 | [Network Delay Time](solutions/graphs.md#lc-743) | <span class="m">Medium</span> |
 | 1101 | Earliest Moment When Everyone Become Friends | <span class="m">Medium</span> |
 | 1197 | Minimum Knight Moves | <span class="m">Medium</span> |
-| 1631 | Path With Minimum Effort | <span class="m">Medium</span> |
-| 269 | Alien Dictionary | <span class="h">Hard</span> |
+| 1631 | [Path With Minimum Effort](solutions/graphs.md#lc-1631) | <span class="m">Medium</span> |
+| 269 | [Alien Dictionary](solutions/graphs.md#lc-269) | <span class="h">Hard</span> |
 | 332 | [Reconstruct Itinerary](solutions/graphs.md#lc-332) | <span class="h">Hard</span> |
 | 329 | Longest Increasing Path in a Matrix | <span class="h">Hard</span> |
 | 778 | Swim in Rising Water | <span class="h">Hard</span> |
@@ -60,8 +60,8 @@
 | 222 | Count Complete Tree Nodes | <span class="e">Easy</span> |
 | 1110 | Delete Nodes and Return Forest | <span class="m">Medium</span> |
 | 1376 | Time Needed to Inform All Employees | <span class="m">Medium</span> |
-| 173 | BST Iterator | <span class="m">Medium</span> |
-| 981 | Time Based Key-Value Store | <span class="m">Medium</span> |
+| 173 | [BST Iterator](solutions/trees.md#lc-173) | <span class="m">Medium</span> |
+| 981 | [Time Based Key-Value Store](solutions/design.md#lc-981) | <span class="m">Medium</span> |
 | 1146 | Snapshot Array | <span class="m">Medium</span> |
 | 362 | Design Hit Counter | <span class="m">Medium</span> |
 | 729 / 731 | My Calendar I / II | <span class="m">Medium</span> |
@@ -74,17 +74,17 @@
 ### DP, binary search, backtracking
 | # | Problem | Level |
 |---|---|---|
-| 62 | Unique Paths | <span class="m">Medium</span> |
-| 91 | Decode Ways | <span class="m">Medium</span> |
+| 62 | [Unique Paths](solutions/dynamic-programming.md#lc-62) | <span class="m">Medium</span> |
+| 91 | [Decode Ways](solutions/dynamic-programming.md#lc-91) | <span class="m">Medium</span> |
 | 139 | [Word Break](solutions/dynamic-programming.md#lc-139) | <span class="m">Medium</span> |
 | 1027 | Longest Arithmetic Subsequence | <span class="m">Medium</span> |
 | 875 | [Koko Eating Bananas](solutions/binary-search.md#lc-875) | <span class="m">Medium</span> |
-| 162 | Find Peak Element | <span class="m">Medium</span> |
+| 162 | [Find Peak Element](solutions/binary-search.md#lc-162) | <span class="m">Medium</span> |
 | 1066 | Campus Bikes II | <span class="m">Medium</span> |
 | 410 | [Split Array Largest Sum](solutions/binary-search.md#lc-410) | <span class="h">Hard</span> |
 | 72 | [Edit Distance](solutions/dynamic-programming.md#lc-72) | <span class="m">Medium</span> |
-| 10 | Regular Expression Matching | <span class="h">Hard</span> |
-| 312 | Burst Balloons | <span class="h">Hard</span> |
+| 10 | [Regular Expression Matching](solutions/dynamic-programming.md#lc-10) | <span class="h">Hard</span> |
+| 312 | [Burst Balloons](solutions/dynamic-programming.md#lc-312) | <span class="h">Hard</span> |
 | 1235 | [Maximum Profit in Job Scheduling](solutions/dynamic-programming.md#lc-1235) | <span class="h">Hard</span> |
 | 2328 | Number of Increasing Paths in a Grid | <span class="h">Hard</span> |
 | 37 | [Sudoku Solver](solutions/backtracking.md#lc-37) | <span class="h">Hard</span> |

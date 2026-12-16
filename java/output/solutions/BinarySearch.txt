@@ -7,4 +7,13 @@ PASS  LC 875  minEatingSpeed([30,11,23,4,20], 5) -> 30
 PASS  LC 875  minEatingSpeed([30,11,23,4,20], 6) -> 23
 PASS  LC 410  splitArray([7,2,5,10,8], 2) -> 18
 PASS  LC 410  splitArray([1,2,3,4,5], 2) -> 9
+PASS  LC 162  findPeakElement([1,2,3,1]) -> 2
+PASS  LC 162  findPeakElement([1,2,1,3,5,6,4]) -> 5
+PASS  LC 240  searchMatrix(5x5, 5) -> true
+PASS  LC 240  searchMatrix(5x5, 20) -> false
+PASS  LC 4    findMedianSortedArrays([1,3], [2]) -> 2.0
+PASS  LC 4    findMedianSortedArrays([1,2], [3,4]) -> 2.5
+PASS  LC 4    findMedianSortedArrays([], [1]) -> 1.0
+PASS  LC 4    findMedianSortedArrays([0,0], [0,0]) -> 0.0
+PASS  LC 4    findMedianSortedArrays([1,5,9], [2,3,4,6,7,8]) -> 5.0
 All tests passed.

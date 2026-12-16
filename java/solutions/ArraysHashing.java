@@ -106,6 +106,70 @@ public class ArraysHashing {
     }
     // --8<-- [end:firstMissingPositive]
 
+    // --8<-- [start:sortColors]
+    // LC 75 Sort Colors (Dutch national flag): three regions [0..lo) = 0, [lo..mid) = 1, (hi..n-1] = 2.
+    // One pass, O(n) time, O(1) space.
+    static void sortColors(int[] a) {
+        int lo = 0, mid = 0, hi = a.length - 1;
+        while (mid <= hi) {
+            if (a[mid] == 0) swap(a, lo++, mid++);
+            else if (a[mid] == 1) mid++;
+            else swap(a, mid, hi--);                             // don't advance mid: the swapped-in value is unchecked
+        }
+    }
+
+    private static void swap(int[] a, int i, int j) { int t = a[i]; a[i] = a[j]; a[j] = t; }
+    // --8<-- [end:sortColors]
+
+    // --8<-- [start:rotateArray]
+    // LC 189 Rotate Array right by k: reverse all, then reverse the first k and the rest. O(n), O(1).
+    static void rotate(int[] a, int k) {
+        k %= a.length;                                           // k can exceed n
+        reverse(a, 0, a.length - 1);
+        reverse(a, 0, k - 1);
+        reverse(a, k, a.length - 1);
+    }
+
+    private static void reverse(int[] a, int l, int r) {
+        while (l < r) swap(a, l++, r--);
+    }
+    // --8<-- [end:rotateArray]
+
+    // --8<-- [start:checkSubarraySum]
+    // LC 523 Continuous Subarray Sum: a subarray sum is a multiple of k iff two prefix sums have the
+    // same remainder mod k. Store the FIRST index of each remainder; need length >= 2. O(n).
+    static boolean checkSubarraySum(int[] nums, int k) {
+        Map<Integer, Integer> firstIndex = new HashMap<>();
+        firstIndex.put(0, -1);                                   // empty prefix, "before index 0"
+        int sum = 0;
+        for (int i = 0; i < nums.length; i++) {
+            sum = (sum + nums[i]) % k;
+            Integer j = firstIndex.putIfAbsent(sum, i);          // keep the earliest index only
+            if (j != null && i - j >= 2) return true;
+        }
+        return false;
+    }
+    // --8<-- [end:checkSubarraySum]
+
+    // --8<-- [start:numMatrix]
+    // LC 304 Range Sum Query 2D: pre[r][c] = sum of the rectangle (0,0)..(r-1,c-1).
+    // Any rectangle = inclusion-exclusion of four prefix values. Build O(m·n), query O(1).
+    static final class NumMatrix {
+        private final int[][] pre;
+
+        NumMatrix(int[][] m) {
+            pre = new int[m.length + 1][m[0].length + 1];
+            for (int r = 0; r < m.length; r++)
+                for (int c = 0; c < m[0].length; c++)
+                    pre[r + 1][c + 1] = m[r][c] + pre[r][c + 1] + pre[r + 1][c] - pre[r][c];
+        }
+
+        int sumRegion(int r1, int c1, int r2, int c2) {
+            return pre[r2 + 1][c2 + 1] - pre[r1][c2 + 1] - pre[r2 + 1][c1] + pre[r1][c1];
+        }
+    }
+    // --8<-- [end:numMatrix]
+
     // ------------------------------------------------------------------ tests
     public static void main(String[] args) {
         check("LC 1    twoSum([2,7,11,15], 9)", twoSum(new int[]{2, 7, 11, 15}, 9), new int[]{0, 1});
@@ -128,6 +192,26 @@ public class ArraysHashing {
         check("LC 41   firstMissingPositive([1,2,0])", firstMissingPositive(new int[]{1, 2, 0}), 3);
         check("LC 41   firstMissingPositive([3,4,-1,1])", firstMissingPositive(new int[]{3, 4, -1, 1}), 2);
         check("LC 41   firstMissingPositive([7,8,9,11,12])", firstMissingPositive(new int[]{7, 8, 9, 11, 12}), 1);
+
+        int[] colors = {2, 0, 2, 1, 1, 0};
+        sortColors(colors);
+        check("LC 75   sortColors([2,0,2,1,1,0])", colors, new int[]{0, 0, 1, 1, 2, 2});
+
+        int[] r1 = {1, 2, 3, 4, 5, 6, 7};
+        rotate(r1, 3);
+        check("LC 189  rotate([1..7], 3)", r1, new int[]{5, 6, 7, 1, 2, 3, 4});
+        int[] r2 = {-1, -100, 3, 99};
+        rotate(r2, 6);
+        check("LC 189  rotate([-1,-100,3,99], 6)  (k > n)", r2, new int[]{3, 99, -1, -100});
+
+        check("LC 523  checkSubarraySum([23,2,4,6,7], 6)", checkSubarraySum(new int[]{23, 2, 4, 6, 7}, 6), true);
+        check("LC 523  checkSubarraySum([23,2,6,4,7], 13)", checkSubarraySum(new int[]{23, 2, 6, 4, 7}, 13), false);
+        check("LC 523  checkSubarraySum([5,0,0,0], 3)", checkSubarraySum(new int[]{5, 0, 0, 0}, 3), true);
+        check("LC 523  checkSubarraySum([0], 1)  (length 1)", checkSubarraySum(new int[]{0}, 1), false);
+
+        NumMatrix nm = new NumMatrix(new int[][]{{3, 0, 1, 4, 2}, {5, 6, 3, 2, 1}, {1, 2, 0, 1, 5}, {4, 1, 0, 1, 7}, {1, 0, 3, 0, 5}});
+        check("LC 304  sumRegion (2,1)-(4,3), (1,1)-(2,2), (1,2)-(2,4)",
+                nm.sumRegion(2, 1, 4, 3) + " " + nm.sumRegion(1, 1, 2, 2) + " " + nm.sumRegion(1, 2, 2, 4), "8 11 12");
         done();
     }
 

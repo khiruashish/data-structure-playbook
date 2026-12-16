@@ -18,6 +18,14 @@ First name what the nodes and edges are; often the graph is implicit (grid cells
 | 399 | [Evaluate Division](#lc-399) | <span class="m">Medium</span> | Weighted graph + DFS (or Union-Find) | O(Q · | Google, Uber / Lyft |
 | 1192 | [Critical Connections in a Network](#lc-1192) | <span class="h">Hard</span> | Bridges (Tarjan low-link) | O(V + E) | Amazon, Google |
 | 1293 | [Shortest Path in a Grid with Obstacles Elimination](#lc-1293) | <span class="h">Hard</span> | BFS over (cell, state) | O(m·n·k) | Google, Uber / Lyft |
+| 127 | [Word Ladder](#lc-127) | <span class="h">Hard</span> | BFS on an implicit graph | O(N · L · 26) | Amazon |
+| 133 | [Clone Graph](#lc-133) | <span class="m">Medium</span> | DFS + hash map original → copy | O(V + E) | Microsoft |
+| 547 | [Number of Provinces](#lc-547) | <span class="m">Medium</span> | Union-Find (or DFS) | O(n² · α(n)) | Goldman Sachs / Morgan Stanley / JPMorgan |
+| 743 | [Network Delay Time](#lc-743) | <span class="m">Medium</span> | Dijkstra | O(E log V) | Google |
+| 787 | [Cheapest Flights Within K Stops](#lc-787) | <span class="m">Medium</span> | Bellman-Ford limited to k+1 rounds | O(k · E) | Flipkart / Walmart / PhonePe / Swiggy (India) |
+| 417 | [Pacific Atlantic Water Flow](#lc-417) | <span class="m">Medium</span> | Reverse multi-source BFS | O(m·n) | Google |
+| 269 | [Alien Dictionary](#lc-269) | <span class="h">Hard</span> | Build the graph from adjacent words + topological sort | O(total characters) | Google |
+| 1631 | [Path With Minimum Effort](#lc-1631) | <span class="m">Medium</span> | Dijkstra on the maximum edge | O(m·n · log(m·n)) | Google |
 
 ## 200. Number of Islands {#lc-200}
 
@@ -209,6 +217,223 @@ First name what the nodes and edges are; often the graph is implicit (grid cells
 
 - Shrink the state space: keep only the best `left` per cell, and skip a state when a better `left` has already reached that cell.
 - This 'add a dimension to the state' trick also solves key-and-door grids (LC 864) and flights with at most k stops.
+
+## 127. Word Ladder {#lc-127}
+
+<span class="h">Hard</span> · **Pattern:** BFS on an implicit graph · **Asked at:** Amazon
+
+**Problem.** Find the length of the shortest transformation from `begin` to `end`, changing one letter at a time, where every intermediate word must be in the list.
+
+**Brute force.** Compare every pair of words to build the edges: O(N² · L).
+
+**Key insight.** Words are nodes and one-letter changes are edges, so fewest steps means BFS. Generate the neighbours by trying all 26 letters at each position, which is much faster than comparing all pairs when N is large.
+
+**Approach.**
+
+1. Put the words in a set; if `end` isn't there, return 0.
+2. BFS level by level; for each word try every `(position, letter)`.
+3. Removing a word from the set when it's enqueued doubles as the visited mark.
+
+```java
+--8<-- "java/solutions/Graphs.java:ladderLength"
+```
+
+**Complexity.** Time **O(N · L · 26)** · Space **O(N · L)**
+
+**Edge cases & follow-ups.**
+
+- The answer counts **words**, not edges (hit→hot→dot→dog→cog is 5).
+- Bidirectional BFS (from both ends) cuts the explored states hugely, which is a good senior-level follow-up.
+- Word Ladder II (LC 126): BFS to build parent links, then DFS to list every shortest path.
+
+## 133. Clone Graph {#lc-133}
+
+<span class="m">Medium</span> · **Pattern:** DFS + hash map original → copy · **Asked at:** Microsoft
+
+**Problem.** Deep-copy a connected undirected graph.
+
+**Brute force.** There's no simpler correct method; the trap is infinite recursion on cycles.
+
+**Key insight.** Map each original node to its copy. Create the copy **before** visiting the neighbours, so a cycle that comes back to this node finds the copy and stops.
+
+**Approach.**
+
+1. If `n` is already in the map, return its copy.
+2. Otherwise create the copy, map it, then add `clone(neighbor)` for every neighbour.
+
+```java
+--8<-- "java/solutions/Graphs.java:cloneGraph"
+```
+
+**Complexity.** Time **O(V + E)** · Space **O(V)**
+
+**Edge cases & follow-ups.**
+
+- A null input returns null.
+- BFS works the same way.
+- This is the same pattern as Copy List with Random Pointer (LC 138).
+
+## 547. Number of Provinces {#lc-547}
+
+<span class="m">Medium</span> · **Pattern:** Union-Find (or DFS) · **Asked at:** Goldman Sachs / Morgan Stanley / JPMorgan
+
+**Problem.** Given an adjacency matrix of cities, count the connected groups.
+
+**Brute force.** DFS from every unvisited city, counting how many times you start: O(n²). That's equally good, so mention it.
+
+**Key insight.** Union-Find: start with n groups, and each union that joins **two different** groups reduces the count by one. Path compression plus union by size makes each operation nearly O(1).
+
+**Approach.**
+
+1. `parent[i] = i`, `size[i] = 1`, `groups = n`.
+2. For each connected pair: find both roots; if they differ, attach the smaller tree to the larger and decrease `groups`.
+
+```java
+--8<-- "java/solutions/Graphs.java:findCircleNum"
+```
+
+**Complexity.** Time **O(n² · α(n))** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- Only scan `j > i`: the matrix is symmetric.
+- Union-Find shines when edges arrive **online** (LC 305 Number of Islands II, LC 1101 Earliest Moment Friends).
+
+## 743. Network Delay Time {#lc-743}
+
+<span class="m">Medium</span> · **Pattern:** Dijkstra · **Asked at:** Google
+
+**Problem.** A signal starts at node k. How long until every node receives it (or -1)?
+
+**Brute force.** Bellman-Ford: O(V · E). It's correct, but slower than needed with non-negative weights.
+
+**Key insight.** Every node gets the signal at its **shortest-path** time. Run Dijkstra from k; the answer is the **largest** of those times, because the last node to hear decides.
+
+**Approach.**
+
+1. Build an adjacency list.
+2. Dijkstra with a min-heap, skipping stale heap entries.
+3. Return the maximum distance, or -1 if any node is still at infinity.
+
+```java
+--8<-- "java/solutions/Graphs.java:networkDelayTime"
+```
+
+**Complexity.** Time **O(E log V)** · Space **O(V + E)**
+
+**Edge cases & follow-ups.**
+
+- Nodes are numbered 1..n, so size the arrays n + 1.
+- Negative weights rule out Dijkstra: say so, and fall back to Bellman-Ford.
+
+## 787. Cheapest Flights Within K Stops {#lc-787}
+
+<span class="m">Medium</span> · **Pattern:** Bellman-Ford limited to k+1 rounds · **Asked at:** Flipkart / Walmart / PhonePe / Swiggy (India)
+
+**Problem.** Find the cheapest price from src to dst using at most k stops.
+
+**Brute force.** DFS over all routes: exponential. Plain Dijkstra on cost alone can discard a pricier route that has fewer stops.
+
+**Key insight.** k stops means at most k + 1 flights, and Bellman-Ford's round r finds the cheapest routes using at most r edges. Run k + 1 rounds, relaxing from a **copy** of the previous round so one round can't chain two flights.
+
+**Approach.**
+
+1. `price[src] = 0`, everything else ∞.
+2. Repeat k + 1 times: `next = price.clone()`; relax every flight from `price` into `next`.
+3. Return `price[dst]`, or -1.
+
+```java
+--8<-- "java/solutions/Graphs.java:findCheapestPrice"
+```
+
+**Complexity.** Time **O(k · E)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- Without the copy you'd count too many flights in one round, which is the classic bug.
+- Alternative: Dijkstra or BFS over the state (city, stops used).
+
+## 417. Pacific Atlantic Water Flow {#lc-417}
+
+<span class="m">Medium</span> · **Pattern:** Reverse multi-source BFS · **Asked at:** Google
+
+**Problem.** Water flows to neighbours with height ≤ the current cell. Which cells can reach both oceans?
+
+**Brute force.** DFS from every cell to see which oceans it reaches: O((m·n)²).
+
+**Key insight.** Reverse the question. Start from each ocean's border cells and climb **uphill** (to neighbours ≥ the current height). Those are exactly the cells that can drain into that ocean. Intersect the two sets.
+
+**Approach.**
+
+1. Pacific starts: the top row and left column. Atlantic starts: the bottom row and right column.
+2. BFS from each set into neighbours of greater or equal height.
+3. Collect the cells marked by both.
+
+```java
+--8<-- "java/solutions/Graphs.java:pacificAtlantic"
+```
+
+**Complexity.** Time **O(m·n)** · Space **O(m·n)**
+
+**Edge cases & follow-ups.**
+
+- The reversed condition is `≥`, not `>`, because water flows across equal heights.
+- This multi-source reverse search is the same idea as Surrounded Regions (LC 130) and Walls and Gates.
+
+## 269. Alien Dictionary {#lc-269}
+
+<span class="h">Hard</span> · **Pattern:** Build the graph from adjacent words + topological sort · **Asked at:** Google
+
+**Problem.** Given words sorted in an unknown alphabet, find a valid letter order ("" if none exists).
+
+**Brute force.** Try letter permutations: factorial.
+
+**Key insight.** Each **adjacent pair** of words gives at most one rule: the first position where they differ (`a[j]` comes before `b[j]`). Those rules form a graph, and any topological order is a valid alphabet.
+
+**Approach.**
+
+1. Add every letter as a node (even letters with no rules).
+2. For each adjacent pair: if the longer word comes first and the shorter is its prefix ("abc" then "ab"), return "". Otherwise add an edge for the first difference.
+3. Run Kahn's algorithm. If some letters are never output, there's a cycle, so return "".
+
+```java
+--8<-- "java/solutions/Graphs.java:alienOrder"
+```
+
+**Complexity.** Time **O(total characters)** · Space **O(alphabet²)**
+
+**Edge cases & follow-ups.**
+
+- Only the **first** differing character gives information; later characters say nothing.
+- Use a set for each letter's edges so duplicate rules don't inflate the in-degrees.
+- Any valid order is accepted, so say this to the interviewer.
+
+## 1631. Path With Minimum Effort {#lc-1631}
+
+<span class="m">Medium</span> · **Pattern:** Dijkstra on the maximum edge · **Asked at:** Google
+
+**Problem.** A path's effort is its largest height difference between adjacent cells. Find the minimum effort to go from the top-left to the bottom-right.
+
+**Brute force.** Try every path: exponential.
+
+**Key insight.** This is Dijkstra with a different path cost: `max(effort so far, this step)` instead of a sum. It still works because the cost never decreases along a path, so the cheapest frontier cell can be settled safely.
+
+**Approach.**
+
+1. Min-heap ordered by effort, starting with `(0, 0, 0)`.
+2. Pop; if it's the target, return its effort.
+3. For each neighbour, `e = max(cur, |Δh|)`; push it if that improves the neighbour.
+
+```java
+--8<-- "java/solutions/Graphs.java:minimumEffortPath"
+```
+
+**Complexity.** Time **O(m·n · log(m·n))** · Space **O(m·n)**
+
+**Edge cases & follow-ups.**
+
+- Alternatives: binary search on the effort plus a BFS check, or Kruskal with Union-Find until the corners connect. All three are worth naming.
+- Swim in Rising Water (LC 778) is the same problem with node weights.
 
 ## Run every solution on this page
 

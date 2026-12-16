@@ -2,6 +2,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
@@ -80,6 +81,42 @@ public class Heaps {
     }
     // --8<-- [end:kClosest]
 
+    // --8<-- [start:topKFrequentWords]
+    // LC 692 Top K Frequent Words: count, then a min-heap of size k whose "smallest" is the LEAST wanted
+    // word: lower count, or alphabetically LATER on ties. Pop into the answer backwards. O(n log k).
+    static List<String> topKFrequentWords(String[] words, int k) {
+        Map<String, Integer> freq = new HashMap<>();
+        for (String w : words) freq.merge(w, 1, Integer::sum);
+        PriorityQueue<String> heap = new PriorityQueue<>((a, b) -> {
+            int byCount = Integer.compare(freq.get(a), freq.get(b));
+            return byCount != 0 ? byCount : b.compareTo(a);      // tie: the later word is "smaller" (evicted first)
+        });
+        for (String w : freq.keySet()) {
+            heap.offer(w);
+            if (heap.size() > k) heap.poll();
+        }
+        LinkedList<String> out = new LinkedList<>();
+        while (!heap.isEmpty()) out.addFirst(heap.poll());
+        return out;
+    }
+    // --8<-- [end:topKFrequentWords]
+
+    // --8<-- [start:connectSticks]
+    // LC 1167 Minimum Cost to Connect Sticks: always join the two SHORTEST sticks (Huffman coding):
+    // short sticks then get re-counted in the most merges. O(n log n).
+    static int connectSticks(int[] sticks) {
+        PriorityQueue<Integer> heap = new PriorityQueue<>();
+        for (int s : sticks) heap.offer(s);
+        int cost = 0;
+        while (heap.size() > 1) {
+            int joined = heap.poll() + heap.poll();
+            cost += joined;
+            heap.offer(joined);
+        }
+        return cost;
+    }
+    // --8<-- [end:connectSticks]
+
     public static void main(String[] args) {
         check("LC 215  findKthLargest([3,2,1,5,6,4], 2)", findKthLargest(new int[]{3, 2, 1, 5, 6, 4}, 2), 5);
         check("LC 215  findKthLargest([3,2,3,1,2,4,5,5,6], 4)", findKthLargest(new int[]{3, 2, 3, 1, 2, 4, 5, 5, 6}, 4), 4);
@@ -96,6 +133,15 @@ public class Heaps {
         int[][] close = kClosest(new int[][]{{3, 3}, {5, -1}, {-2, 4}}, 2);
         Arrays.sort(close, (a, b) -> Long.compare(dist(a), dist(b)));
         check("LC 973  kClosest([[3,3],[5,-1],[-2,4]], 2)", close, new int[][]{{3, 3}, {-2, 4}});
+
+        check("LC 692  topKFrequentWords([i,love,leetcode,i,love,coding], 2)",
+                topKFrequentWords(new String[]{"i", "love", "leetcode", "i", "love", "coding"}, 2), "[i, love]");
+        check("LC 692  topKFrequentWords([the,day,is,sunny,the,the,the,sunny,is,is], 4)",
+                topKFrequentWords(new String[]{"the", "day", "is", "sunny", "the", "the", "the", "sunny", "is", "is"}, 4), "[the, is, sunny, day]");
+
+        check("LC 1167 connectSticks([2,4,3])", connectSticks(new int[]{2, 4, 3}), 14);
+        check("LC 1167 connectSticks([1,8,3,5])", connectSticks(new int[]{1, 8, 3, 5}), 30);
+        check("LC 1167 connectSticks([5])", connectSticks(new int[]{5}), 0);
         done();
     }
 

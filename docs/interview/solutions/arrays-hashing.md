@@ -17,6 +17,10 @@ A hash map turns "have I seen X before?" from an O(n) scan into an O(1) lookup. 
 | 560 | [Subarray Sum Equals K](#lc-560) | <span class="m">Medium</span> | Prefix sum + hash map | O(n) | Amazon, Meta |
 | 128 | [Longest Consecutive Sequence](#lc-128) | <span class="m">Medium</span> | Hash set, start of run | O(n) | Google |
 | 41 | [First Missing Positive](#lc-41) | <span class="h">Hard</span> | Cyclic sort (index as hash) | O(n) | Amazon, Microsoft |
+| 75 | [Sort Colors](#lc-75) | <span class="m">Medium</span> | Dutch national flag (3 pointers) | O(n) | Microsoft |
+| 189 | [Rotate Array](#lc-189) | <span class="m">Medium</span> | Triple reversal | O(n) | Microsoft |
+| 523 | [Continuous Subarray Sum](#lc-523) | <span class="m">Medium</span> | Prefix sum mod k + hash map | O(n) | Meta |
+| 304 | [Range Sum Query 2D - Immutable](#lc-304) | <span class="m">Medium</span> | 2-D prefix sums | build O(m·n), query O(1) | Google |
 
 ## 1. Two Sum {#lc-1}
 
@@ -182,6 +186,114 @@ A hash map turns "have I seen X before?" from an O(n) scan into an O(1) lookup. 
 - The duplicate check `nums[v-1] != v` prevents an infinite swap loop.
 - Negatives, zeros and values above n are simply left where they are.
 - The same cyclic-sort idea solves LC 268, 448, 442 and 287.
+
+## 75. Sort Colors {#lc-75}
+
+<span class="m">Medium</span> · **Pattern:** Dutch national flag (3 pointers) · **Asked at:** Microsoft
+
+**Problem.** Sort an array of 0s, 1s and 2s in place, in one pass.
+
+**Brute force.** Counting sort: count the 0s, 1s and 2s, then rewrite the array. That's two passes. Mention it first; the follow-up asks for one pass.
+
+**Key insight.** Keep three regions: `[0, lo)` holds 0s, `[lo, mid)` holds 1s and `(hi, n-1]` holds 2s. `mid` scans the unknown middle part and sends each value to its region.
+
+**Approach.**
+
+1. 0: swap it to `lo`, advance both `lo` and `mid`.
+2. 1: just advance `mid`.
+3. 2: swap it to `hi` and decrease `hi`, but **don't** advance `mid`: the value swapped in hasn't been checked yet.
+
+```java
+--8<-- "java/solutions/ArraysHashing.java:sortColors"
+```
+
+**Complexity.** Time **O(n)** · Space **O(1)**
+
+**Edge cases & follow-ups.**
+
+- The loop condition is `mid <= hi`, not `<`.
+- This is the same 3-way partition quicksort uses for many duplicate keys (Dijkstra's 3-way partition).
+
+## 189. Rotate Array {#lc-189}
+
+<span class="m">Medium</span> · **Pattern:** Triple reversal · **Asked at:** Microsoft
+
+**Problem.** Rotate the array right by k steps, in place.
+
+**Brute force.** Rotate by one, k times: O(n·k). Or copy to `out[(i + k) % n]`: O(n) extra space.
+
+**Key insight.** Rotating right by k moves the last k elements to the front. Reversing the whole array puts them in front, but backwards. Reversing each of the two parts again fixes both orders.
+
+**Approach.**
+
+1. `k %= n` (k can be larger than n).
+2. Reverse all, then reverse `[0, k)`, then reverse `[k, n)`.
+
+```java
+--8<-- "java/solutions/ArraysHashing.java:rotateArray"
+```
+
+**Complexity.** Time **O(n)** · Space **O(1)**
+
+**Edge cases & follow-ups.**
+
+- Forgetting `k %= n` gives an out-of-bounds error when k > n.
+- Rotate left by k = rotate right by n − k.
+- This is the same reversal trick as LC 151 (reverse the words).
+
+## 523. Continuous Subarray Sum {#lc-523}
+
+<span class="m">Medium</span> · **Pattern:** Prefix sum mod k + hash map · **Asked at:** Meta
+
+**Problem.** Is there a subarray of **length at least 2** whose sum is a multiple of k?
+
+**Brute force.** Check every subarray's sum: O(n²).
+
+**Key insight.** Two prefix sums with the **same remainder mod k** enclose a subarray whose sum is divisible by k. Store the *first* index where each remainder appeared, and check that the distance is at least 2.
+
+**Approach.**
+
+1. Seed `{0: -1}` so that a valid prefix starting at index 0 counts.
+2. `sum = (sum + x) % k`.
+3. If the remainder was seen at index j and `i - j >= 2`, return true. Otherwise record it, keeping the first index only (`putIfAbsent`).
+
+```java
+--8<-- "java/solutions/ArraysHashing.java:checkSubarraySum"
+```
+
+**Complexity.** Time **O(n)** · Space **O(min(n, k))**
+
+**Edge cases & follow-ups.**
+
+- `[5,0,0,0]`, k = 3 → true because of `[0,0]`. Zero is a multiple of every k.
+- Keeping the **first** index matters: overwriting it can reject valid answers.
+- This is LC 560's prefix idea, using remainders instead of exact sums.
+
+## 304. Range Sum Query 2D - Immutable {#lc-304}
+
+<span class="m">Medium</span> · **Pattern:** 2-D prefix sums · **Asked at:** Google
+
+**Problem.** Answer many queries for the sum of a sub-rectangle.
+
+**Brute force.** Sum each rectangle cell by cell: O(m·n) per query.
+
+**Key insight.** Precompute `pre[r][c]` = the sum of everything above and to the left. Any rectangle is then four lookups: the whole area, minus the strip above, minus the strip to the left, plus the corner that was subtracted twice.
+
+**Approach.**
+
+1. Build: `pre[r+1][c+1] = m[r][c] + pre[r][c+1] + pre[r+1][c] - pre[r][c]`.
+2. Query: `pre[r2+1][c2+1] - pre[r1][c2+1] - pre[r2+1][c1] + pre[r1][c1]`.
+
+```java
+--8<-- "java/solutions/ArraysHashing.java:numMatrix"
+```
+
+**Complexity.** Time **build O(m·n), query O(1)** · Space **O(m·n)**
+
+**Edge cases & follow-ups.**
+
+- The extra row and column of zeros remove all the edge checks.
+- With updates (LC 308) you need a 2-D Fenwick tree: O(log m · log n) per operation.
 
 ## Run every solution on this page
 

@@ -90,6 +90,46 @@ public class Strings {
     }
     // --8<-- [end:compress]
 
+    // --8<-- [start:romanToInt]
+    // LC 13 Roman to Integer: add each value, but SUBTRACT it when a larger value follows (IV, IX, XL, CM).
+    // O(n) time, O(1) space.
+    static int romanToInt(String s) {
+        int total = 0;
+        for (int i = 0; i < s.length(); i++) {
+            int v = value(s.charAt(i));
+            if (i + 1 < s.length() && v < value(s.charAt(i + 1))) total -= v;
+            else total += v;
+        }
+        return total;
+    }
+
+    private static int value(char c) {
+        return switch (c) {
+            case 'I' -> 1; case 'V' -> 5; case 'X' -> 10; case 'L' -> 50;
+            case 'C' -> 100; case 'D' -> 500; case 'M' -> 1000;
+            default -> throw new IllegalArgumentException("not a Roman digit: " + c);
+        };
+    }
+    // --8<-- [end:romanToInt]
+
+    // --8<-- [start:reverseWords]
+    // LC 151 Reverse Words in a String: scan from the right, copying each word once;
+    // multiple and leading/trailing spaces disappear naturally. O(n) time.
+    static String reverseWords(String s) {
+        StringBuilder sb = new StringBuilder();
+        int i = s.length() - 1;
+        while (i >= 0) {
+            while (i >= 0 && s.charAt(i) == ' ') i--;            // skip spaces
+            if (i < 0) break;
+            int end = i;
+            while (i >= 0 && s.charAt(i) != ' ') i--;            // find the word's start
+            if (!sb.isEmpty()) sb.append(' ');
+            sb.append(s, i + 1, end + 1);
+        }
+        return sb.toString();
+    }
+    // --8<-- [end:reverseWords]
+
     public static void main(String[] args) {
         check("LC 5    longestPalindrome(\"babad\")", longestPalindrome("babad"), "bab");
         check("LC 5    longestPalindrome(\"cbbd\")", longestPalindrome("cbbd"), "bb");
@@ -111,6 +151,14 @@ public class Strings {
         char[] c2 = "abbbbbbbbbbbb".toCharArray();
         int n2 = compress(c2);
         check("LC 443  compress(\"abbbbbbbbbbbb\")", n2 + " " + new String(c2, 0, n2), "4 ab12");
+
+        check("LC 13   romanToInt(\"III\")", romanToInt("III"), 3);
+        check("LC 13   romanToInt(\"LVIII\")", romanToInt("LVIII"), 58);
+        check("LC 13   romanToInt(\"MCMXCIV\")", romanToInt("MCMXCIV"), 1994);
+
+        check("LC 151  reverseWords(\"the sky is blue\")", reverseWords("the sky is blue"), "blue is sky the");
+        check("LC 151  reverseWords(\"  hello world  \")", reverseWords("  hello world  "), "world hello");
+        check("LC 151  reverseWords(\"a good   example\")", reverseWords("a good   example"), "example good a");
         done();
     }
 

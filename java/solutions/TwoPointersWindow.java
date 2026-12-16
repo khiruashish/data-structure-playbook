@@ -1,5 +1,7 @@
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -91,6 +93,51 @@ public class TwoPointersWindow {
     }
     // --8<-- [end:minWindow]
 
+    // --8<-- [start:maxArea]
+    // LC 11 Container With Most Water: start with the widest container and move the SHORTER wall inward.
+    // Moving the taller wall can never help: the width shrinks and the height is still capped by the shorter one.
+    static int maxArea(int[] h) {
+        int l = 0, r = h.length - 1, best = 0;
+        while (l < r) {
+            best = Math.max(best, Math.min(h[l], h[r]) * (r - l));
+            if (h[l] < h[r]) l++; else r--;
+        }
+        return best;
+    }
+    // --8<-- [end:maxArea]
+
+    // --8<-- [start:validPalindrome]
+    // LC 680 Valid Palindrome II: two pointers; at the first mismatch, try skipping either side once.
+    // O(n) time, O(1) space.
+    static boolean validPalindrome(String s) {
+        for (int l = 0, r = s.length() - 1; l < r; l++, r--)
+            if (s.charAt(l) != s.charAt(r))
+                return isPal(s, l + 1, r) || isPal(s, l, r - 1);  // the one allowed deletion
+        return true;
+    }
+
+    private static boolean isPal(String s, int l, int r) {
+        while (l < r) if (s.charAt(l++) != s.charAt(r--)) return false;
+        return true;
+    }
+    // --8<-- [end:validPalindrome]
+
+    // --8<-- [start:maxSlidingWindow]
+    // LC 239 Sliding Window Maximum: a deque of indices with DECREASING values. The front is the max;
+    // drop it once it leaves the window. A new value evicts every smaller value from the back. O(n).
+    static int[] maxSlidingWindow(int[] nums, int k) {
+        int[] out = new int[nums.length - k + 1];
+        Deque<Integer> dq = new ArrayDeque<>();
+        for (int i = 0; i < nums.length; i++) {
+            if (!dq.isEmpty() && dq.peekFirst() <= i - k) dq.pollFirst();     // out of the window
+            while (!dq.isEmpty() && nums[dq.peekLast()] <= nums[i]) dq.pollLast(); // can never be a max again
+            dq.offerLast(i);
+            if (i >= k - 1) out[i - k + 1] = nums[dq.peekFirst()];
+        }
+        return out;
+    }
+    // --8<-- [end:maxSlidingWindow]
+
     public static void main(String[] args) {
         check("LC 15   threeSum([-1,0,1,2,-1,-4])", threeSum(new int[]{-1, 0, 1, 2, -1, -4}), "[[-1, -1, 2], [-1, 0, 1]]");
         check("LC 15   threeSum([0,0,0,0])", threeSum(new int[]{0, 0, 0, 0}), "[[0, 0, 0]]");
@@ -105,6 +152,18 @@ public class TwoPointersWindow {
 
         check("LC 76   minWindow(\"ADOBECODEBANC\", \"ABC\")", minWindow("ADOBECODEBANC", "ABC"), "BANC");
         check("LC 76   minWindow(\"a\", \"aa\")", minWindow("a", "aa"), "");
+
+        check("LC 11   maxArea([1,8,6,2,5,4,8,3,7])", maxArea(new int[]{1, 8, 6, 2, 5, 4, 8, 3, 7}), 49);
+        check("LC 11   maxArea([1,1])", maxArea(new int[]{1, 1}), 1);
+
+        check("LC 680  validPalindrome(\"aba\")", validPalindrome("aba"), true);
+        check("LC 680  validPalindrome(\"abca\")", validPalindrome("abca"), true);
+        check("LC 680  validPalindrome(\"abc\")", validPalindrome("abc"), false);
+        check("LC 680  validPalindrome(\"ebcbbececabbacecbbcbe\")", validPalindrome("ebcbbececabbacecbbcbe"), true);
+
+        check("LC 239  maxSlidingWindow([1,3,-1,-3,5,3,6,7], 3)", maxSlidingWindow(new int[]{1, 3, -1, -3, 5, 3, 6, 7}, 3),
+                new int[]{3, 3, 5, 5, 6, 7});
+        check("LC 239  maxSlidingWindow([9,8,7,6], 2)", maxSlidingWindow(new int[]{9, 8, 7, 6}, 2), new int[]{9, 8, 7});
         done();
     }
 

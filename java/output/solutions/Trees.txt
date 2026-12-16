@@ -12,4 +12,19 @@ PASS  LC 236  LCA(5, 1) in [3,5,1,6,2,0,8,null,null,7,4] -> 3
 PASS  LC 236  LCA(5, 4) -> 5
 PASS  LC 297  serialize([1,2,3,null,null,4,5]) -> 1,2,#,#,3,4,#,#,5,#,#,
 PASS  LC 297  serialize(deserialize(s)) == s -> 1,2,#,#,3,4,#,#,5,#,#,
+PASS  LC 101  isSymmetric([1,2,2,3,4,4,3]) -> true
+PASS  LC 101  isSymmetric([1,2,2,null,3,null,3]) -> false
+PASS  LC 103  zigzagLevelOrder([3,9,20,null,null,15,7]) -> [[3], [20, 9], [15, 7]]
+PASS  LC 103  zigzagLevelOrder([1,2,3,4,null,null,5]) -> [[1], [3, 2], [4, 5]]
+PASS  LC 105  buildTree(pre [3,9,20,15,7], in [9,3,15,20,7]) -> 3,9,#,#,20,15,#,#,7,#,#,
+PASS  LC 114  flatten([1,2,5,3,4,null,6]) -> 1 2 3 4 5 6 (all left = null)
+PASS  LC 173  BSTIterator([7,3,15,null,null,9,20]) -> 3 7 9 15 20
+PASS  LC 450  deleteNode([5,3,6,2,4,null,7], 3) inorder + valid -> [2, 4, 5, 6, 7] true
+PASS  LC 450  deleteNode(..., 5) (root, two children) -> [2, 3, 4, 6, 7] true
+PASS  LC 450  deleteNode(..., 0) (absent) -> [3, 5, 6]
+PASS  LC 863  distanceK(target 5, k 2) -> [1, 4, 7]
+PASS  LC 314  verticalOrder([3,9,20,null,null,15,7]) -> [[9], [3, 15], [20], [7]]
+PASS  LC 314  verticalOrder([3,9,8,4,0,1,7]) -> [[4], [9], [3, 0, 1], [8], [7]]
+PASS  LC 1650 LCA with parents (5, 1) -> 3
+PASS  LC 1650 LCA with parents (5, 4) -> 5
 All tests passed.

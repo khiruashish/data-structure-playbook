@@ -2,6 +2,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.PriorityQueue;
+import java.util.TreeMap;
 
 /**
  * Interview solutions: intervals, greedy & Kadane. Run (Java 21+):  java IntervalsGreedy.java
@@ -77,6 +78,58 @@ public class IntervalsGreedy {
     }
     // --8<-- [end:maxSubArray]
 
+    // --8<-- [start:insertInterval]
+    // LC 57 Insert Interval (input sorted, non-overlapping): copy intervals ending before the new one,
+    // absorb every interval that overlaps it, then copy the rest. One pass, O(n), no sort needed.
+    static int[][] insert(int[][] intervals, int[] add) {
+        List<int[]> out = new ArrayList<>();
+        int i = 0, n = intervals.length, start = add[0], end = add[1];
+        while (i < n && intervals[i][1] < start) out.add(intervals[i++]);          // entirely before
+        while (i < n && intervals[i][0] <= end) {                                  // overlapping: merge
+            start = Math.min(start, intervals[i][0]);
+            end = Math.max(end, intervals[i][1]);
+            i++;
+        }
+        out.add(new int[]{start, end});
+        while (i < n) out.add(intervals[i++]);                                     // entirely after
+        return out.toArray(new int[0][]);
+    }
+    // --8<-- [end:insertInterval]
+
+    // --8<-- [start:partitionLabels]
+    // LC 763 Partition Labels: record each letter's LAST index. Extend the current part's end to the last
+    // index of every letter inside it; when i reaches that end, the part is closed. O(n), O(1).
+    static List<Integer> partitionLabels(String s) {
+        int[] last = new int[26];
+        for (int i = 0; i < s.length(); i++) last[s.charAt(i) - 'a'] = i;
+        List<Integer> sizes = new ArrayList<>();
+        for (int i = 0, start = 0, end = 0; i < s.length(); i++) {
+            end = Math.max(end, last[s.charAt(i) - 'a']);
+            if (i == end) { sizes.add(end - start + 1); start = i + 1; }
+        }
+        return sizes;
+    }
+    // --8<-- [end:partitionLabels]
+
+    // --8<-- [start:isNStraightHand]
+    // LC 846 Hand of Straights: the SMALLEST remaining card must start a group (nothing smaller can
+    // precede it). Greedily take card, card+1, ..., card+size-1 using a sorted count map. O(n log n).
+    static boolean isNStraightHand(int[] hand, int groupSize) {
+        if (hand.length % groupSize != 0) return false;
+        TreeMap<Integer, Integer> count = new TreeMap<>();
+        for (int c : hand) count.merge(c, 1, Integer::sum);
+        while (!count.isEmpty()) {
+            int first = count.firstKey();
+            for (int c = first; c < first + groupSize; c++) {
+                Integer have = count.get(c);
+                if (have == null) return false;                  // a gap: no straight possible
+                if (have == 1) count.remove(c); else count.put(c, have - 1);
+            }
+        }
+        return true;
+    }
+    // --8<-- [end:isNStraightHand]
+
     public static void main(String[] args) {
         check("LC 56   merge([[1,3],[2,6],[8,10],[15,18]])", merge(new int[][]{{1, 3}, {2, 6}, {8, 10}, {15, 18}}),
                 new int[][]{{1, 6}, {8, 10}, {15, 18}});
@@ -94,6 +147,17 @@ public class IntervalsGreedy {
 
         check("LC 53   maxSubArray([-2,1,-3,4,-1,2,1,-5,4])", maxSubArray(new int[]{-2, 1, -3, 4, -1, 2, 1, -5, 4}), 6);
         check("LC 53   maxSubArray([-3,-1,-2])", maxSubArray(new int[]{-3, -1, -2}), -1);
+
+        check("LC 57   insert([[1,3],[6,9]], [2,5])", insert(new int[][]{{1, 3}, {6, 9}}, new int[]{2, 5}), new int[][]{{1, 5}, {6, 9}});
+        check("LC 57   insert([[1,2],[3,5],[6,7],[8,10],[12,16]], [4,8])",
+                insert(new int[][]{{1, 2}, {3, 5}, {6, 7}, {8, 10}, {12, 16}}, new int[]{4, 8}), new int[][]{{1, 2}, {3, 10}, {12, 16}});
+        check("LC 57   insert([], [5,7])", insert(new int[][]{}, new int[]{5, 7}), new int[][]{{5, 7}});
+
+        check("LC 763  partitionLabels(\"ababcbacadefegdehijhklij\")", partitionLabels("ababcbacadefegdehijhklij"), "[9, 7, 8]");
+        check("LC 763  partitionLabels(\"eccbbbbdec\")", partitionLabels("eccbbbbdec"), "[10]");
+
+        check("LC 846  isNStraightHand([1,2,3,6,2,3,4,7,8], 3)", isNStraightHand(new int[]{1, 2, 3, 6, 2, 3, 4, 7, 8}, 3), true);
+        check("LC 846  isNStraightHand([1,2,3,4,5], 4)", isNStraightHand(new int[]{1, 2, 3, 4, 5}, 4), false);
         done();
     }
 

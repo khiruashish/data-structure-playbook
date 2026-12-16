@@ -45,14 +45,14 @@ Covers **TCS (NQT / Digital / Prime), Infosys (InfyTQ / SP / DSE), Wipro (Elite 
 | 19 | Pair with a given sum | HashSet, O(n) |
 | 20 | [Maximum subarray sum](solutions/intervals-greedy.md#lc-53) | Kadane |
 | 21 | Leaders in an array | right-to-left max |
-| 22 | Sort 0s, 1s, 2s | Dutch flag |
+| 22 | [Sort 0s, 1s, 2s](solutions/arrays-hashing.md#lc-75) | Dutch flag |
 | 23 | Merge two sorted arrays | two pointers |
 | 24 | Matrix addition, multiplication, transpose, spiral print | nested loops |
 | 25 | Count vowels, consonants, digits, spaces | char checks |
 | 26 | Anagram check, pangram check | counting array |
 | 27 | First non-repeating character | LinkedHashMap / count array |
 | 28 | Remove duplicate characters from a string | LinkedHashSet |
-| 29 | Reverse the words in a sentence | split + reverse |
+| 29 | [Reverse the words in a sentence](solutions/strings.md#lc-151) | split + reverse |
 | 30 | Longest common prefix | vertical scan |
 | 31 | [String compression (`aaabb → a3b2`)](solutions/strings.md#lc-443) | run-length |
 | 32 | Toggle case, capitalize each word | `Character` APIs |
@@ -78,7 +78,7 @@ Covers **TCS (NQT / Digital / Prime), Infosys (InfyTQ / SP / DSE), Wipro (Elite 
 | 47 | [Longest palindromic substring](solutions/strings.md#lc-5) | expand around center |
 | 48 | [Stock buy/sell for maximum profit](solutions/intervals-greedy.md#lc-121) | greedy |
 | 49 | [Trapping rainwater](solutions/two-pointers-window.md#lc-42) | two pointers |
-| 50 | N-Queens / rat in a maze | backtracking |
+| 50 | [N-Queens / rat in a maze](solutions/backtracking.md#lc-51) | backtracking |
 
 ## Frequently reported company-specific themes
 

@@ -9,4 +9,10 @@ PASS  LC 8    myAtoi("words 987") -> 0
 PASS  LC 68   fullJustify([This,is,an,example,of,text,justification.], 16) -> [This    is    an, example  of text, justification.  ]
 PASS  LC 443  compress("aabbccc") -> 6 a2b2c3
 PASS  LC 443  compress("abbbbbbbbbbbb") -> 4 ab12
+PASS  LC 13   romanToInt("III") -> 3
+PASS  LC 13   romanToInt("LVIII") -> 58
+PASS  LC 13   romanToInt("MCMXCIV") -> 1994
+PASS  LC 151  reverseWords("the sky is blue") -> blue is sky the
+PASS  LC 151  reverseWords("  hello world  ") -> world hello
+PASS  LC 151  reverseWords("a good   example") -> example good a
 All tests passed.

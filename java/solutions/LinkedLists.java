@@ -123,6 +123,37 @@ public class LinkedLists {
     }
     // --8<-- [end:copyRandomList]
 
+    // --8<-- [start:detectCycle]
+    // LC 142 Linked List Cycle II: Floyd. Fast (2x) and slow (1x) meet inside the cycle; then a pointer
+    // from the head and one from the meeting point, both at 1x, meet at the cycle's start. O(n), O(1).
+    static ListNode detectCycle(ListNode head) {
+        ListNode slow = head, fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+            if (slow == fast) {                                  // inside the cycle
+                ListNode p = head;
+                while (p != slow) { p = p.next; slow = slow.next; }
+                return p;                                        // distance head->start == meet->start (mod cycle)
+            }
+        }
+        return null;
+    }
+    // --8<-- [end:detectCycle]
+
+    // --8<-- [start:getIntersectionNode]
+    // LC 160 Intersection of Two Linked Lists: walk A then B, and B then A. Both pointers travel
+    // lenA + lenB, so they line up at the shared node (or both reach null together). O(m + n), O(1).
+    static ListNode getIntersectionNode(ListNode a, ListNode b) {
+        ListNode p = a, q = b;
+        while (p != q) {
+            p = p == null ? b : p.next;
+            q = q == null ? a : q.next;
+        }
+        return p;
+    }
+    // --8<-- [end:getIntersectionNode]
+
     // ------------------------------------------------------------------ helpers & tests
     static ListNode list(int... vals) {
         ListNode dummy = new ListNode(0), t = dummy;
@@ -166,6 +197,21 @@ public class LinkedLists {
         }
         check("LC 138  copyRandomList([[7,null],[13,7],[11,1],[10,11],[1,7]])", sb + (deep ? " (deep copy)" : " (SHARED NODES)"),
                 "[7,null][13,7][11,1][10,11][1,7] (deep copy)");
+
+        ListNode cyc = list(3, 2, 0, -4);
+        cyc.next.next.next.next = cyc.next;                      // tail -> node at index 1
+        ListNode start = detectCycle(cyc);
+        check("LC 142  detectCycle([3,2,0,-4], tail->index 1)", start == cyc.next ? "node at index 1 (val 2)" : String.valueOf(start),
+                "node at index 1 (val 2)");
+        check("LC 142  detectCycle([1,2]) no cycle", detectCycle(list(1, 2)), "null");
+
+        ListNode shared = list(8, 4, 5);
+        ListNode la = list(4, 1), lb = list(5, 6, 1);
+        la.next.next = shared;
+        lb.next.next.next = shared;
+        ListNode meet = getIntersectionNode(la, lb);
+        check("LC 160  getIntersectionNode([4,1,8,4,5], [5,6,1,8,4,5])", meet == shared ? "shared node 8" : String.valueOf(meet), "shared node 8");
+        check("LC 160  getIntersectionNode([2,6,4], [1,5]) none", getIntersectionNode(list(2, 6, 4), list(1, 5)), "null");
         done();
     }
 

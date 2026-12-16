@@ -18,6 +18,14 @@ Say the **state** out loud first ("dp[i] = fewest coins to make amount i"). Then
 | 72 | [Edit Distance](#lc-72) | <span class="m">Medium</span> | 2-D DP on two strings | O(m·n) | Google, Microsoft |
 | 139 | [Word Break](#lc-139) | <span class="m">Medium</span> | 1-D DP over prefixes | O(n · maxLen · maxLen) | Amazon, Google |
 | 1235 | [Maximum Profit in Job Scheduling](#lc-1235) | <span class="h">Hard</span> | DP + binary search (weighted interval scheduling) | O(n log n) | Google, Flipkart / Walmart / PhonePe / Swiggy (India) |
+| 198 | [House Robber](#lc-198) | <span class="m">Medium</span> | 1-D DP: take or skip | O(n) | Microsoft |
+| 62 | [Unique Paths](#lc-62) | <span class="m">Medium</span> | Grid DP | O(m·n) | Google |
+| 64 | [Minimum Path Sum](#lc-64) | <span class="m">Medium</span> | Grid DP | O(m·n) | Goldman Sachs / Morgan Stanley / JPMorgan |
+| 91 | [Decode Ways](#lc-91) | <span class="m">Medium</span> | 1-D DP (Fibonacci-like) | O(n) | Google |
+| 152 | [Maximum Product Subarray](#lc-152) | <span class="m">Medium</span> | DP tracking both max and min | O(n) | Adobe / Salesforce / Oracle |
+| 221 | [Maximal Square](#lc-221) | <span class="m">Medium</span> | 2-D DP on the bottom-right corner | O(m·n) | Amazon |
+| 10 | [Regular Expression Matching](#lc-10) | <span class="h">Hard</span> | 2-D DP on string × pattern | O(m·n) | Google |
+| 312 | [Burst Balloons](#lc-312) | <span class="h">Hard</span> | Interval DP (choose the last one) | O(n³) | Google |
 
 ## 70. Climbing Stairs {#lc-70}
 
@@ -203,6 +211,220 @@ Say the **state** out loud first ("dp[i] = fewest coins to make amount i"). Then
 
 - A job may start exactly when another ends (hence `≤`).
 - This is the classic weighted interval scheduling problem. Related: LC 1751 (at most k events: add a dimension).
+
+## 198. House Robber {#lc-198}
+
+<span class="m">Medium</span> · **Pattern:** 1-D DP: take or skip · **Asked at:** Microsoft
+
+**Problem.** Rob houses for the maximum total without robbing two adjacent houses.
+
+**Brute force.** Try every subset of non-adjacent houses: O(2ⁿ).
+
+**Key insight.** At each house there are two choices: **skip** it (keep the best so far) or **rob** it (its value + the best up to two houses back). `dp[i] = max(dp[i-1], dp[i-2] + x)`, and only two values need keeping.
+
+**Approach.**
+
+1. `twoBack = oneBack = 0`.
+2. For each x: `cur = max(oneBack, twoBack + x)`, then shift.
+
+```java
+--8<-- "java/solutions/DynamicProgramming.java:rob"
+```
+
+**Complexity.** Time **O(n)** · Space **O(1)**
+
+**Edge cases & follow-ups.**
+
+- House Robber II (LC 213, houses in a circle): run this twice, once without the first house and once without the last.
+- House Robber III (LC 337, a tree): return a (rob, skip) pair from each subtree.
+
+## 62. Unique Paths {#lc-62}
+
+<span class="m">Medium</span> · **Pattern:** Grid DP · **Asked at:** Google
+
+**Problem.** Count the paths from the top-left to the bottom-right of an m×n grid, moving only right or down.
+
+**Brute force.** Recursion that tries both moves: O(2^(m+n)).
+
+**Key insight.** Every cell is reached from the cell above or the cell to the left, so `paths = above + left`. A single row array is enough: before updating, `dp[c]` still holds 'above', and `dp[c-1]` already holds 'left'.
+
+**Approach.**
+
+1. `dp = [1, 1, …, 1]` (the first row).
+2. For each later row: `dp[c] += dp[c-1]` for c from 1.
+
+```java
+--8<-- "java/solutions/DynamicProgramming.java:uniquePaths"
+```
+
+**Complexity.** Time **O(m·n)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- Math shortcut: C(m+n−2, m−1). Compute it with a running product to avoid overflow.
+- With obstacles (LC 63): set `dp[c] = 0` on blocked cells.
+
+## 64. Minimum Path Sum {#lc-64}
+
+<span class="m">Medium</span> · **Pattern:** Grid DP · **Asked at:** Goldman Sachs / Morgan Stanley / JPMorgan
+
+**Problem.** Find the minimum path sum from the top-left to the bottom-right, moving right or down.
+
+**Brute force.** Recursion over all paths: exponential.
+
+**Key insight.** `best(r, c) = grid[r][c] + min(best from above, best from the left)`. The first row and first column each have only one way in.
+
+**Approach.**
+
+1. Start the row array at ∞, except `dp[0] = 0`.
+2. For each cell: `dp[c] = grid + (c == 0 ? dp[0] : min(dp[c], dp[c-1]))`.
+
+```java
+--8<-- "java/solutions/DynamicProgramming.java:minPathSum"
+```
+
+**Complexity.** Time **O(m·n)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- You can modify the grid in place for O(1) extra space, if that's allowed.
+- If moves in all 4 directions were allowed, this would be Dijkstra, not DP.
+
+## 91. Decode Ways {#lc-91}
+
+<span class="m">Medium</span> · **Pattern:** 1-D DP (Fibonacci-like) · **Asked at:** Google
+
+**Problem.** With 'A' = 1 … 'Z' = 26, count the ways to decode a digit string.
+
+**Brute force.** Recursion that tries 1-digit and 2-digit splits: exponential without memoisation.
+
+**Key insight.** The last step used either one digit (valid if it isn't '0') or two digits (valid if they're between 10 and 26). So `ways(i) = ways(i-1)·[valid single] + ways(i-2)·[valid pair]`.
+
+**Approach.**
+
+1. `prev2 = 1` (empty string), `prev1 = s[0] == '0' ? 0 : 1`.
+2. For each i: add `prev1` if `s[i] != '0'`, add `prev2` if `s[i-1..i]` is in 10..26.
+3. Shift the two variables.
+
+```java
+--8<-- "java/solutions/DynamicProgramming.java:numDecodings"
+```
+
+**Complexity.** Time **O(n)** · Space **O(1)**
+
+**Edge cases & follow-ups.**
+
+- Zeros are the whole difficulty: "06" → 0, "10" → 1, "100" → 0.
+- Decode Ways II (LC 639) adds '*' wildcards: the same recurrence with counts.
+
+## 152. Maximum Product Subarray {#lc-152}
+
+<span class="m">Medium</span> · **Pattern:** DP tracking both max and min · **Asked at:** Adobe / Salesforce / Oracle
+
+**Problem.** Return the largest product of a contiguous subarray.
+
+**Brute force.** All subarrays: O(n²).
+
+**Key insight.** A negative number turns the **smallest** product into the largest. So track both the max and the min product ending here; when x is negative, swap them before extending.
+
+**Approach.**
+
+1. `max = min = best = nums[0]`.
+2. For each x: if x < 0, swap max and min. Then `max = max(x, max·x)`, `min = min(x, min·x)`.
+3. `best = max(best, max)`.
+
+```java
+--8<-- "java/solutions/DynamicProgramming.java:maxProduct"
+```
+
+**Complexity.** Time **O(n)** · Space **O(1)**
+
+**Edge cases & follow-ups.**
+
+- Zeros reset everything, which the `max(x, …)` handles.
+- Kadane's sum version (LC 53) only needs the max; this question checks whether you notice that the min matters too.
+
+## 221. Maximal Square {#lc-221}
+
+<span class="m">Medium</span> · **Pattern:** 2-D DP on the bottom-right corner · **Asked at:** Amazon
+
+**Problem.** Find the area of the largest square containing only '1's.
+
+**Brute force.** For every cell, grow a square while it stays all ones: O((m·n)²).
+
+**Key insight.** `side(r, c)` = the largest all-ones square with its bottom-right corner at (r, c) = `1 + min(up, left, up-left)`. The smallest of the three neighbouring squares limits this one.
+
+**Approach.**
+
+1. One row plus a saved `diag` value is enough.
+2. If the cell is '1': `dp[c] = 1 + min(diag, up, left)`; otherwise 0.
+3. Track the largest side and return side².
+
+```java
+--8<-- "java/solutions/DynamicProgramming.java:maximalSquare"
+```
+
+**Complexity.** Time **O(m·n)** · Space **O(n)**
+
+**Edge cases & follow-ups.**
+
+- Return the **area**, not the side.
+- Maximal Rectangle (LC 85) needs the histogram stack (LC 84) on each row instead.
+
+## 10. Regular Expression Matching {#lc-10}
+
+<span class="h">Hard</span> · **Pattern:** 2-D DP on string × pattern · **Asked at:** Google
+
+**Problem.** Match a string against a pattern with `.` (any char) and `x*` (zero or more of x), covering the whole string.
+
+**Brute force.** Recursion that tries 0, 1, 2, … repeats for each star: exponential without memoisation.
+
+**Key insight.** `dp[i][j]` = whether `s[0..i)` matches `p[0..j)`. A star either matches **zero** copies (drop `x*`: `dp[i][j-2]`) or, if x matches `s[i-1]`, **one more** copy (`dp[i-1][j]`, which keeps the star available).
+
+**Approach.**
+
+1. `dp[0][0] = true`. Row 0: `x*` can match the empty string, so `dp[0][j] = dp[0][j-2]` when `p[j-1] == '*'`.
+2. Plain char or `.`: `dp[i][j] = match && dp[i-1][j-1]`.
+3. Star: `dp[i][j-2] || (prevMatches && dp[i-1][j])`.
+
+```java
+--8<-- "java/solutions/DynamicProgramming.java:isMatch"
+```
+
+**Complexity.** Time **O(m·n)** · Space **O(m·n)**
+
+**Edge cases & follow-ups.**
+
+- "aab" vs "c*a*b" → true, because c* matches zero copies.
+- Wildcard Matching (LC 44) is similar, but '*' there matches any sequence by itself.
+- Explain the two star cases slowly. That's where interviewers probe.
+
+## 312. Burst Balloons {#lc-312}
+
+<span class="h">Hard</span> · **Pattern:** Interval DP (choose the last one) · **Asked at:** Google
+
+**Problem.** Bursting balloon i earns `left · i · right` from its current neighbours. Find the maximum total.
+
+**Brute force.** Try every bursting order: O(n!).
+
+**Key insight.** Thinking about which balloon to burst **first** fails, because the neighbours keep changing. Instead pick the balloon k burst **last** inside the open interval (i, j). At that moment its neighbours are exactly i and j, and the two sides become independent subproblems.
+
+**Approach.**
+
+1. Pad the array with 1 at both ends.
+2. For increasing interval length: `dp[i][j] = max over k of dp[i][k] + a[i]·a[k]·a[j] + dp[k][j]`.
+3. Return `dp[0][n-1]`.
+
+```java
+--8<-- "java/solutions/DynamicProgramming.java:maxCoins"
+```
+
+**Complexity.** Time **O(n³)** · Space **O(n²)**
+
+**Edge cases & follow-ups.**
+
+- The 'last one' reframing is the whole insight; say it explicitly.
+- The same interval-DP template solves Matrix Chain Multiplication and Minimum Cost to Cut a Stick (LC 1547).
 
 ## Run every solution on this page
 
